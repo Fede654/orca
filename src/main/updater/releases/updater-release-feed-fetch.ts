@@ -1,13 +1,15 @@
+import { FORK_BUILD, getAppReleaseRepo, isForkReleaseVersion } from "../../../shared/fork-build"
 import { net } from 'electron'
 import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import { compareVersions, isValidVersion } from './updater-fallback'
 import { raceWithAbort, type DatedReleaseTag } from './updater-release-delay'
 import { FETCH_TIMEOUT_MS } from './updater-release-readiness'
 
-const ATOM_FEED_URL = 'https://github.com/stablyai/orca/releases.atom'
+const RELEASE_REPO = getAppReleaseRepo()
+const ATOM_FEED_URL = `https://github.com/${RELEASE_REPO}/releases.atom`
 // Atom includes stable and prerelease tags without channel filtering.
 const ENTRY_RE = /<entry>([\s\S]*?)<\/entry>/g
-const TAG_HREF_RE = /href="https:\/\/github\.com\/stablyai\/orca\/releases\/tag\/([^"]+)"/
+const TAG_HREF_RE = /href="https:\/\/github\.com\/([^"]+)\/releases\/tag\/([^"]+)"/
 const ENTRY_UPDATED_RE = /<updated>([^<]+)<\/updated>/
 // Why: the feed is ~3 MB uncompressed and GitHub can take seconds to render it, so a total 5 s
 // deadline failed slow links mid-body (#55015). Only a body stall fails fast; retries and the
@@ -91,12 +93,13 @@ async function fetchReleaseFeedOnce(deadline: AbortSignal): Promise<DatedRelease
 function parseReleaseFeed(body: string): DatedReleaseTag[] {
   const tags: DatedReleaseTag[] = []
   for (const entry of body.matchAll(ENTRY_RE)) {
-    const tag = entry[1].match(TAG_HREF_RE)?.[1]
+    const match = entry[1].match(TAG_HREF_RE)
+    const tag = match?.[1] === RELEASE_REPO ? match[2] : undefined
     if (!tag) {
       continue
     }
     const version = normalizeTagToVersion(tag)
-    if (isValidVersion(version)) {
+    if (isValidVersion(version) && (!FORK_BUILD || isForkReleaseVersion(version))) {
       const releasedAt = Date.parse(entry[1].match(ENTRY_UPDATED_RE)?.[1] ?? '')
       tags.push({ tag, version, releasedAt: Number.isNaN(releasedAt) ? null : releasedAt })
     }
