@@ -1,3 +1,4 @@
+import { FORK_BUILD, getAppReleaseRepo, isForkReleaseVersion } from '../../../shared/fork-build'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import { isPrereleaseVersion, isValidVersion } from './updater-fallback'
@@ -16,19 +17,21 @@ export async function fetchLatestStableReleaseTag(
 ): Promise<LatestStableReleaseTagResult> {
   try {
     // Resolve only the release-page redirect; installer redirects continue on to signed storage URLs.
-    const latestUrl = 'https://github.com/stablyai/orca/releases/latest'
+    const releaseRepo = getAppReleaseRepo()
+    const latestUrl = `https://github.com/${releaseRepo}/releases/latest`
     const response = await requestReleaseHead(latestUrl)
     if (!response?.redirectUrl || response.statusCode < 300 || response.statusCode >= 400) {
       return { tag: null }
     }
     const target = new URL(response.redirectUrl, latestUrl)
-    const match = target.pathname.match(/^\/stablyai\/orca\/releases\/tag\/([^/]+)$/)
-    if (target.origin !== 'https://github.com' || !match) {
+    const match = target.pathname.match(/^\/(.+)\/releases\/tag\/([^/]+)$/)
+    if (target.origin !== 'https://github.com' || match?.[1] !== releaseRepo) {
       return { tag: null }
     }
-    const tag = decodeURIComponent(match[1])
+    const tag = decodeURIComponent(match[2])
     const version = normalizeTagToVersion(tag)
-    if (!isValidVersion(version) || isPrereleaseVersion(version)) {
+    const isStable = FORK_BUILD ? isForkReleaseVersion(version) : !isPrereleaseVersion(version)
+    if (!isValidVersion(version) || !isStable) {
       return { tag: null }
     }
     const manifest = await getPlatformManifestStatus(tag)

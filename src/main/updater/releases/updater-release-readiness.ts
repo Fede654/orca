@@ -1,10 +1,12 @@
 import { net } from 'electron'
 import { parse } from 'yaml'
+import { getAppReleaseRepo } from '../../../shared/fork-build'
 import { WINDOWS_ARM64_UPDATE_CHANNEL } from '../../../shared/updater/release-channel'
 import { readManifestDaemonProtocolVersion } from '../../../shared/updater/daemon-protocol-downgrade'
 import { isWindowsArm64 } from '../../windows-arm64'
 
-const RELEASES_DOWNLOAD_BASE = 'https://github.com/stablyai/orca/releases/download'
+// Fork: the fork's repo in fork builds (shared/fork-build.ts), upstream's otherwise.
+const RELEASES_DOWNLOAD_BASE = `https://github.com/${getAppReleaseRepo()}/releases/download`
 export const FETCH_TIMEOUT_MS = 5000
 
 export function getReleaseDownloadUrl(tag: string): string {
@@ -115,7 +117,7 @@ async function getReleaseAssetReadiness(tag: string, assetName: string): Promise
   const isGitHubReleaseAsset =
     process.platform === 'win32' &&
     (isRelativeAsset ||
-      /^https:\/\/github\.com\/stablyai\/orca\/releases\/download\//i.test(assetName))
+      assetName.toLowerCase().startsWith(`${RELEASES_DOWNLOAD_BASE.toLowerCase()}/`))
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, assetName.split('/').findLast(Boolean) ?? assetName)
     : assetName
