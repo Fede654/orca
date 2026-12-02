@@ -66,6 +66,8 @@ describe.skipIf(process.platform !== 'linux')('Linux dictation playback restorat
       { name: 'restarted', owner: ':1.40', status: 'Playing', track: '/original' },
       { name: 'changed', owner: ':1.50', status: 'Playing', track: '/original' }
     ]
+    let goodPausePending = false
+    let goodPauseReads = 0
     vi.mocked(runProcess).mockImplementation(async ({ args = [] }) => {
       const method = args.at(-1)
       const owner = args.at(-4)
@@ -94,8 +96,16 @@ describe.skipIf(process.platform !== 'linux')('Linux dictation playback restorat
           case 'Metadata':
             return reply(JSON.stringify({ data: { 'mpris:trackid': { data: player.track } } }))
           case 'PlaybackStatus':
+            if (player.name === 'good' && goodPausePending && ++goodPauseReads === 3) {
+              player.status = 'Paused'
+              goodPausePending = false
+            }
             return reply(`s "${player.status}"`)
           case 'Pause':
+            if (player.name === 'good') {
+              goodPausePending = true
+              return reply('')
+            }
             if (player.name !== 'failed') {
               player.status = 'Paused'
               return reply('')
@@ -111,7 +121,7 @@ describe.skipIf(process.platform !== 'linux')('Linux dictation playback restorat
 
     const restore = await beginLinuxDictationPlayback('pause')
     expect(players.map(({ status }) => status)).toEqual([
-      'Paused',
+      'Playing',
       'Paused',
       'Playing',
       'Paused',
@@ -127,5 +137,6 @@ describe.skipIf(process.platform !== 'linux')('Linux dictation playback restorat
       'Paused',
       'Paused'
     ])
+    expect(goodPausePending).toBe(false)
   })
 })

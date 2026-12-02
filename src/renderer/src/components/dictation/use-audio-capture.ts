@@ -1,4 +1,4 @@
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, useEffect } from 'react'
 import { openMicrophoneCaptureStream } from '@/components/dictation/microphone-devices'
 import captureWorkletUrl from '@/components/dictation/dictation-capture-worklet?worker&url'
 import {
@@ -9,6 +9,7 @@ import {
 import { DICTATION_SAMPLE_RATE } from '../../../../shared/rpc-contract/speech/speech-params'
 import { DICTATION_METER_WINDOW_MS } from '../../../../shared/speech/dictation/dictation-audio-meter'
 import { START_DICTATION_TIMEOUT_MS } from '../../../../shared/speech/dictation/dictation-finish-deadlines'
+import { beginCapturePlaybackControl } from './dictation-playback-bridge'
 import { useAudioCaptureMeter, type DictationMeterPublisher } from './use-audio-capture-meter'
 import { useAudioCaptureStopTail, type StopCaptureOptions } from './use-audio-capture-stop-tail'
 
@@ -19,6 +20,7 @@ type BufferedAudioChunk = {
 
 type StartAudioCaptureOptions = {
   bufferAudio?: boolean
+  controlPlayback?: boolean
   sessionId?: string
   /** null/undefined = system default input device */
   microphoneDeviceId?: string | null
@@ -59,6 +61,7 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
   const bufferedAudioSecondsRef = useRef(0)
   const capturedChunkCountRef = useRef(0)
   const sessionIdRef = useRef('desktop')
+  const releasePlaybackRef = useRef<(() => void) | null>(null)
   const trackLostCleanupRef = useRef<(() => void) | null>(null)
   const { resetMeter, measureLevel, getLastSpeechAt } = useAudioCaptureMeter(publishMeter)
 
@@ -72,12 +75,14 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
     sourceRef.current = null
 
     if (contextRef.current?.state !== 'closed') {
-      void contextRef.current?.close()
+      void contextRef.current?.close().catch(() => undefined)
     }
     contextRef.current = null
 
     streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
+    releasePlaybackRef.current?.()
+    releasePlaybackRef.current = null
   }, [])
 
   const resetBufferedAudio = useCallback(() => {
@@ -177,13 +182,18 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
             contextRef.current = null
           }
           if (context.state !== 'closed') {
-            void context.close()
+            void context.close().catch(() => undefined)
           }
           if (streamRef.current === stream) {
             streamRef.current = null
           }
           stream.getTracks().forEach((track) => track.stop())
           return
+        }
+
+        const audioTrack = stream.getAudioTracks()[0]
+        if (!audioTrack || audioTrack.readyState === 'ended') {
+          throw new Error('Microphone disconnected during startup')
         }
 
         source = context.createMediaStreamSource(stream)
@@ -215,12 +225,9 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
 
         processorRef.current = processor
         sourceRef.current = source
-        isCapturingRef.current = true
-
         // Device loss ends the track but leaves zero-filled processing alive; stop capture so dictation cannot appear healthy.
         const onCaptureLost = options.onCaptureLost
-        const audioTrack = stream.getAudioTracks()[0]
-        if (onCaptureLost && audioTrack) {
+        if (onCaptureLost) {
           const handleTrackEnded = (): void => {
             if (startRequestRef.current !== startRequest || !isCapturingRef.current) {
               return
@@ -232,6 +239,10 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
             audioTrack.removeEventListener('ended', handleTrackEnded)
           }
         }
+        if (options.controlPlayback) {
+          releasePlaybackRef.current = beginCapturePlaybackControl() ?? null
+        }
+        isCapturingRef.current = true
         return { fellBackToDefaultMicrophone }
       } catch (err) {
         processor?.disconnect()
@@ -246,13 +257,14 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
           contextRef.current = null
         }
         if (context && context.state !== 'closed') {
-          void context.close()
+          void context.close().catch(() => undefined)
         }
         stream.getTracks().forEach((track) => track.stop())
         if (streamRef.current === stream) {
           streamRef.current = null
         }
         if (startRequestRef.current === startRequest) {
+          cleanupCaptureResources()
           bufferAudioRef.current = false
           resetBufferedAudio()
         }
@@ -308,6 +320,8 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
     },
     [cleanupCaptureResources, resetBufferedAudio, resetMeter]
   )
+
+  useEffect(() => () => stop(), [stop])
 
   const finish = useAudioCaptureStopTail(isCapturingRef, startRequestRef, stop)
 

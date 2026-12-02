@@ -41,6 +41,7 @@ export function buildSwiftCliHelper({ nativeDir, executable, argv, minimumMacOSV
 }
 
 const DEV_SWIFT_CLI_HELPERS = [
+  ['dictation-playback-macos', 'orca-dictation-playback', 'dictation leaves playback alone'],
   [
     'keyboard-layout-macos',
     'orca-keyboard-layout',

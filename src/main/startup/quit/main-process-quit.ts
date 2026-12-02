@@ -1,4 +1,5 @@
 import { app, type Event } from 'electron'
+import { shutdownDictationPlayback } from '../../ipc/dictation-playback'
 import { disposeDesktopBrowserBridgeControl } from '../../ipc/browser/desktop-browser-bridge-reconcile'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
 import {
@@ -104,6 +105,7 @@ function installWillQuitHandler(): void {
     void import('../../plugins/installation/plugin-git-repository')
       .then(({ abortPluginGitForShutdown }) => abortPluginGitForShutdown())
       .catch(() => {})
+    const dictationPlaybackShutdown = shutdownDictationPlayback()
     const updateQuitInProgress = isQuittingForUpdate()
     void (async () => {
       try {
@@ -149,6 +151,7 @@ function installWillQuitHandler(): void {
         const { teardownsFulfilled } = await finishQuitTeardown({
           teardowns: [
             ...coreTeardowns,
+            { name: 'dictation-playback', promise: dictationPlaybackShutdown },
             // Set by afterPushStopped above; quit observes the helper's exit.
             { name: 'menu-bar-helper', promise: waitForMacMenuBarRetirement() },
             {

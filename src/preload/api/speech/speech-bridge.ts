@@ -1,6 +1,11 @@
 import type { SecretAtRestProtection } from '../../../shared/secure-storage/secret-at-rest-protection'
 import type { DictationCleanupResult } from '../../../shared/speech/dictation/dictation-cleanup'
 import { ipcRenderer } from 'electron'
+import {
+  DICTATION_PLAYBACK_AUTHORIZE_CHANNEL,
+  DICTATION_PLAYBACK_CAPTURE_CHANNEL,
+  DICTATION_PLAYBACK_WINDOW_ARGUMENT
+} from '../../../shared/speech/dictation/dictation-playback-mode'
 import type {
   DictationContext,
   OpenAiCompatibleSpeechProvider,
@@ -20,6 +25,15 @@ import type { PreloadApi } from '../../api-types'
 const audioPorts = new Map<string, MessagePort>()
 
 export const speechApi = {
+  ...(process.isMainFrame &&
+    process.argv.includes(DICTATION_PLAYBACK_WINDOW_ARGUMENT) && {
+      setDictationPlaybackCapture: (captureId: string, active: boolean): Promise<void> =>
+        ipcRenderer.invoke(DICTATION_PLAYBACK_CAPTURE_CHANNEL, captureId, active),
+      ...(process.platform === 'darwin' && {
+        authorizeDictationPlayback: (): Promise<boolean> =>
+          ipcRenderer.invoke(DICTATION_PLAYBACK_AUTHORIZE_CHANNEL)
+      })
+    }),
   getCatalog: (): Promise<SpeechModelManifest[]> => ipcRenderer.invoke('speech:getCatalog'),
   getModelStates: (): Promise<SpeechModelState[]> => ipcRenderer.invoke('speech:getModelStates'),
   getOpenAiApiKeyStatus: (): Promise<{

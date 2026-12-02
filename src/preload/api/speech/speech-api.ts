@@ -14,6 +14,8 @@ import type {
 } from '../../../shared/speech/speech-types'
 
 export type SpeechApi = {
+  setDictationPlaybackCapture?: (captureId: string, active: boolean) => Promise<void>
+  authorizeDictationPlayback?: () => Promise<boolean>
   getCatalog: () => Promise<SpeechModelManifest[]>
   getModelStates: () => Promise<SpeechModelState[]>
   getOpenAiApiKeyStatus: () => Promise<{

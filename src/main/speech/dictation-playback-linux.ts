@@ -1,4 +1,5 @@
 import { runProcess } from '@orca/process-host'
+import { setTimeout as delay } from 'node:timers/promises'
 
 type RestorePlayback = () => Promise<void>
 type MixerMode = 'duck' | 'mute'
@@ -7,6 +8,8 @@ const DEFAULT_SINK = '@DEFAULT_AUDIO_SINK@'
 const DUCK_FRACTION = 0.25
 const DBUS = 'org.freedesktop.DBus'
 const MPRIS = 'org.mpris.MediaPlayer2'
+const PAUSE_ACK_WINDOW_MS = 500
+const PAUSE_ACK_POLL_MS = 50
 
 async function command(program: string, args: string[]): Promise<string | undefined> {
   try {
@@ -197,6 +200,15 @@ async function playerTrackId(owner: string): Promise<string | undefined> {
   }
 }
 
+async function waitForPaused(owner: string, deadline: number): Promise<boolean> {
+  let status = await playerCommand(owner, 'PlaybackStatus')
+  while ((status === 's "Playing"' || status === undefined) && performance.now() < deadline) {
+    await delay(Math.min(PAUSE_ACK_POLL_MS, deadline - performance.now()))
+    status = await playerCommand(owner, 'PlaybackStatus')
+  }
+  return status === 's "Paused"'
+}
+
 async function beginPause(): Promise<RestorePlayback | undefined> {
   const busId = await sessionBusId()
   if (!busId) {
@@ -216,9 +228,11 @@ async function beginPause(): Promise<RestorePlayback | undefined> {
       if ((await playerCommand(owner, 'PlaybackStatus')) !== 's "Playing"') {
         return
       }
-      await playerCommand(owner, 'Pause')
-      if ((await playerCommand(owner, 'PlaybackStatus')) === 's "Paused"') {
-        return { owner, name, trackId }
+      const result = await playerCommand(owner, 'Pause')
+      const ackDeadline = performance.now() + PAUSE_ACK_WINDOW_MS
+      const confirmed = (await playerCommand(owner, 'PlaybackStatus')) === 's "Paused"'
+      if (result !== undefined || confirmed) {
+        return { owner, name, trackId, ackDeadline: confirmed ? 0 : ackDeadline }
       }
     })
   )
@@ -235,8 +249,11 @@ async function beginPause(): Promise<RestorePlayback | undefined> {
         if (!player) {
           return
         }
-        const { owner, name, trackId } = player
+        const { owner, name, trackId, ackDeadline } = player
+        // A player can reply to Pause before its playback state changes.
         if (
+          (await waitForPaused(owner, ackDeadline)) &&
+          (await sessionBusId()) === busId &&
           (await dbusCall('GetNameOwner', 's', name)) === `s "${owner}"` &&
           (trackId === undefined || (await playerTrackId(owner)) === trackId) &&
           (await playerCommand(owner, 'PlaybackStatus')) === 's "Paused"'
