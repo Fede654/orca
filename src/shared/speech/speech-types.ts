@@ -1,4 +1,6 @@
 import type { DictationTerm } from './dictation/dictation-dictionary'
+import type { DictationPlaybackMode } from './dictation/dictation-playback-mode'
+
 export type SpeechModelType =
   | 'transducer'
   | 'paraformer'
@@ -120,6 +122,7 @@ export type VoiceSettings = {
   dictationLanguage: string
   dictationMode: DictationMode
   dictationHoldToRecord: boolean
+  dictationPlaybackMode?: DictationPlaybackMode
   /** Drops "um", "uh" and their equivalents in the dictation language before text is inserted. */
   removeFillerWords: boolean
   terminalConfirmBeforeInsert: boolean

@@ -24171,6 +24171,18 @@
           "cleanupOff": "AI cleanup is off.",
           "afterCleanup": "After cleanup · {{agent}}, {{model}} · {{seconds}} s"
         },
+        "playback": {
+          "label": "Playback during dictation",
+          "off": "Off",
+          "duck": "Lower volume",
+          "mute": "Mute",
+          "pause": "Pause and resume",
+          "authorize": "Allow playback control",
+          "authorized": "Automation allowed",
+          "authorizationUnavailable": "Open Spotify or Music and check Automation in Privacy & Security.",
+          "macDescription": "Controls playback on this Mac while the mic is recording. Pausing supports Spotify and Music and may require Automation permission.",
+          "linuxDescription": "Controls playback on this computer while the mic is recording. Pausing requires a supported media player."
+        },
         "silenceStop": {
           "off": "Off",
           "label": "Stop after silence",

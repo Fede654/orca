@@ -23379,6 +23379,18 @@
           "cleanupOff": "La corrección con IA está desactivada.",
           "afterCleanup": "Tras la corrección · {{agent}}, {{model}} · {{seconds}} s"
         },
+        "playback": {
+          "label": "Reproducción durante el dictado",
+          "off": "Desactivada",
+          "duck": "Bajar el volumen",
+          "mute": "Silenciar",
+          "pause": "Pausar y reanudar",
+          "authorize": "Permitir control de reproducción",
+          "authorized": "Automatización permitida",
+          "authorizationUnavailable": "Abrí Spotify o Música y revisá Automatización en Privacidad y seguridad.",
+          "macDescription": "Controla la reproducción en este Mac mientras graba el micrófono. La pausa es compatible con Spotify y Música y puede requerir permiso de automatización.",
+          "linuxDescription": "Controla la reproducción en este equipo mientras graba el micrófono. Para pausar se requiere un reproductor compatible."
+        },
         "silenceStop": {
           "off": "Desactivado",
           "label": "Parar tras silencio",
