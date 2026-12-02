@@ -27,6 +27,7 @@ if (process.env.ORCA_REUSE_MACOS_NATIVE_HELPERS === '1') {
   const cachedOutputs = [
     'native/computer-use-macos/.build/release/orca-computer-use-macos',
     'native/computer-use-macos/.build/release/Orca Computer Use.app/Contents/MacOS/orca-computer-use-macos',
+    'native/dictation-playback-macos/.build/release/orca-dictation-playback',
     'native/keyboard-layout-macos/.build/release/orca-keyboard-layout',
     'native/menu-bar-macos/.build/release/Orca Menu Bar.app/Contents/MacOS/orca-menu-bar',
     'native/notification-status-macos/.build/release/orca-notification-status',
@@ -69,7 +70,16 @@ const exitCodes = await Promise.all(
     'build:process-footprint-macos',
     'build:menu-bar-macos',
     'build:socket-owner-macos'
-  ].map((scriptName) => runPnpmScript(scriptName))
+  ]
+    .map((scriptName) => {
+      const { command, prefixArgs, shell } = resolvePnpmCliInvocation()
+      return runBuild(scriptName, command, [...prefixArgs, 'run', scriptName], shell)
+    })
+    .concat(
+      runBuild('dictation-playback', process.execPath, [
+        path.resolve(import.meta.dirname, '../macos/build-dictation-playback-macos.mjs')
+      ])
+    )
 )
 clearTimeout(forceTimer)
 for (const [signal, handler] of signalHandlers) {
@@ -123,13 +133,12 @@ function terminateAll(signal) {
   }
 }
 
-function runPnpmScript(scriptName) {
+function runBuild(scriptName, command, args, shell) {
   if (stopping) {
     return Promise.resolve(1)
   }
   const label = scriptName.replace(/^build:|-macos$/g, '')
-  const { command, prefixArgs, shell } = resolvePnpmCliInvocation()
-  const child = spawn(command, [...prefixArgs, 'run', scriptName], {
+  const child = spawn(command, args, {
     detached: true,
     shell,
     stdio: ['ignore', 'pipe', 'pipe']

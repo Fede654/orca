@@ -30,6 +30,7 @@ import {
 import { useHoldDictationGesture } from './use-hold-dictation-gesture'
 import { publishDictationMeter } from './dictation-meter-store'
 import { useDictationSilenceStop } from './use-dictation-silence-stop'
+import { normalizeDictationPlaybackMode } from '../../../../shared/speech/dictation/dictation-playback-mode'
 import { stopAfterSilenceSeconds } from '../../../../shared/speech/dictation/dictation-silence-stop'
 import { useDictationSpeechEvents } from './use-dictation-speech-events'
 import { useDictationSpeechModelSetup } from './use-dictation-speech-model-setup'
@@ -240,9 +241,11 @@ export function DictationController() {
     // A stop that arrived while starting is still this run's stop.
     const stopQueued = (): boolean => isCurrent() && sessionRef.current.phase === 'stopping'
     const releaseStart = async (engineStarted: boolean, captureStarted = true): Promise<void> => {
-      discardBufferedAudio()
-      if (captureStarted) {
-        stopCapture()
+      if (isCurrent()) {
+        discardBufferedAudio()
+        if (captureStarted) {
+          stopCapture()
+        }
       }
       if (engineStarted) {
         await window.api.speech.cancelDictation(sessionId).catch(() => undefined)
@@ -257,12 +260,15 @@ export function DictationController() {
       const preferredMicrophoneDeviceId = settings?.voice?.microphoneDeviceId ?? null
       const captureResult = await startCapture({
         bufferAudio: true,
+        controlPlayback:
+          normalizeDictationPlaybackMode(settings.voice.dictationPlaybackMode) !== 'off',
         sessionId,
         microphoneDeviceId: preferredMicrophoneDeviceId,
         microphoneDeviceLabel: settings?.voice?.microphoneDeviceLabel ?? null,
         onFrame: kept.keep,
         onCaptureLost: () => {
           if (isCurrent()) {
+            stopCapture({ preserveBufferedAudio: true })
             showMicrophoneDisconnectedToast()
             void stopDictation()
           }

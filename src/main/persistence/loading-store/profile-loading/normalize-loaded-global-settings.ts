@@ -29,6 +29,7 @@ import { normalizeMachineName } from '../../../../shared/remote-runtime/host-met
 import { normalizeWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { replaceRetiredSpeechModelId } from '../../../speech/model-catalog'
 import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import { normalizeDictationPlaybackMode } from '../../../../shared/speech/dictation/dictation-playback-mode'
 import type { VoiceSettings } from '../../../../shared/speech/speech-types'
 import { dictationShortcutModeSettings } from '../../../../shared/speech/dictation/dictation-shortcut-mode'
 import type { PreparedLoadedTerminalSettings } from './prepare-loaded-terminal-settings'
@@ -82,7 +83,10 @@ export function normalizeLoadedGlobalSettings(
   const voice = {
     ...getDefaultVoiceSettings(),
     ...parsed.settings?.voice,
-    ...migrateDictationShortcutMode(parsed.settings)
+    ...migrateDictationShortcutMode(parsed.settings),
+    dictationPlaybackMode: normalizeDictationPlaybackMode(
+      parsed.settings?.voice?.dictationPlaybackMode
+    )
   }
   const matchTerminalSidebarInputs = {
     pluginAppThemeLight: pluginOwnedSettings.pluginAppThemeLight,

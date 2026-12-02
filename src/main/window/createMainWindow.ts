@@ -52,6 +52,11 @@ import { installWindowsPathRegistryChangeListener } from '../pty/environment/win
 import { recordAgentSessionRuntimeEnd } from '../runtime/agent-session/records/agent-session-runtime-end-record'
 import { installNativeUnloadCoordinator } from './renderer-relays/native-unload-coordinator'
 import { WEB_CONTENTS_MAX_LISTENERS_PER_EVENT } from './web-contents-listener-budget'
+import {
+  attachDictationPlaybackWindow,
+  dictationPlaybackSupported
+} from '../ipc/dictation-playback'
+import { DICTATION_PLAYBACK_WINDOW_ARGUMENT } from '../../shared/speech/dictation/dictation-playback-mode'
 import { setUnreadDockBadgeCount } from '../dock/unread-badge'
 
 export function loadMainWindow(mainWindow: BrowserWindow, observer?: MainWindowLoadObserver): void {
@@ -171,6 +176,7 @@ export function createMainWindow(
         ...(isSignInRequiredByManagedPolicy() ? ['--orca-managed-device'] : []),
         ...(windowMaterial === 'off' ? [] : [formatWindowMaterialArgument(windowMaterial)]),
         ...(pumpHiddenFrames ? [formatHiddenWindowFramePumpArgument()] : []),
+        ...(dictationPlaybackSupported ? [DICTATION_PLAYBACK_WINDOW_ARGUMENT] : []),
         ...wslHostsWindowArguments()
       ]
     }
@@ -182,6 +188,9 @@ export function createMainWindow(
   installWindowsPathRegistryChangeListener(mainWindow)
   // Native paste fallback is privileged; trust only the top-level renderer.
   setTrustedUIRendererWebContentsId(rendererWebContentsId)
+  if (nativeSettings && dictationPlaybackSupported) {
+    attachDictationPlaybackWindow(mainWindow, () => nativeSettings.getSettings().voice)
+  }
 
   // Unlike query-session-end, session-end cannot be canceled before this signal is recorded.
   if (process.platform === 'win32') {
