@@ -26,18 +26,20 @@ export function VoicePlaybackSetting({
   }
 
   const mode = normalizeDictationPlaybackMode(voiceSettings.dictationPlaybackMode)
-  const authorize = window.api.speech.authorizeDictationPlayback
+  const requestAccessibility = window.api.speech.requestDictationPlaybackAccessibility
   const grantPermission = async (): Promise<void> => {
     setPermissionPending(true)
-    const granted = await authorize?.().catch(() => false)
+    const granted = await requestAccessibility?.().catch(() => false)
     setPermissionPending(false)
     if (granted) {
-      toast.success(t('components.settings.voice.playback.authorized', 'Automation allowed'))
+      toast.success(
+        t('components.settings.voice.playback.authorized', 'Accessibility access is enabled')
+      )
     } else {
       toast.error(
         t(
           'components.settings.voice.playback.authorizationUnavailable',
-          'Open Spotify or Music and check Automation in Privacy & Security.'
+          'Allow Orca under System Settings → Privacy & Security → Accessibility.'
         )
       )
     }
@@ -58,7 +60,7 @@ export function VoicePlaybackSetting({
         window.api.platform.get().platform === 'darwin'
           ? t(
               'components.settings.voice.playback.macDescription',
-              'Controls playback on this Mac while the mic is recording. Pausing supports Spotify and Music and may require Automation permission.'
+              'Controls playback on this Mac while the mic is recording. To pause, pin Now Playing to the menu bar and grant Accessibility access.'
             )
           : t(
               'components.settings.voice.playback.linuxDescription',
@@ -67,14 +69,14 @@ export function VoicePlaybackSetting({
       }
       control={
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {mode === 'pause' && authorize ? (
+          {mode === 'pause' && requestAccessibility ? (
             <Button
               variant="outline"
               size="sm"
               disabled={permissionPending}
               onClick={() => void grantPermission()}
             >
-              {t('components.settings.voice.playback.authorize', 'Allow playback control')}
+              {t('components.settings.voice.playback.authorize', 'Request Accessibility access')}
             </Button>
           ) : null}
           <Select

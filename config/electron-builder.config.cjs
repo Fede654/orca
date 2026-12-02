@@ -275,7 +275,7 @@ const windowsRuntimeResources = existsSync(
 // Shared with the terminal host helper so its purpose strings cannot drift from the app's.
 const macUsageDescriptions = {
   NSAppleEventsUsageDescription:
-    'Orca can pause playback during dictation and allow terminal-launched developer tools to automate local apps when you request it.',
+    'Orca allows terminal-launched developer tools to automate local apps when you request it.',
   NSBluetoothAlwaysUsageDescription:
     'Orca allows terminal-launched developer tools to access Bluetooth devices when you request it.',
   NSBluetoothPeripheralUsageDescription:
@@ -742,8 +742,7 @@ module.exports = {
       await signMacStandaloneHelper(
         join(resourcesDir, '..', 'MacOS', 'orca-dictation-playback'),
         'orca-dictation-playback',
-        context.packager,
-        resolve(__dirname, '../resources/build/entitlements.dictation-playback.mac.plist')
+        context.packager
       )
       await signMacStandaloneHelper(
         join(resourcesDir, '..', 'MacOS', 'orca-keyboard-layout'),
