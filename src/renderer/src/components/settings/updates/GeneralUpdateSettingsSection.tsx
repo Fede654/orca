@@ -19,6 +19,7 @@ import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automa
 import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { UpdateStatusRow } from './UpdateStatusRow'
 import { getUpdateStatusRowModel } from './update-status-row-model'
+import { forkAwareAppVersion } from '../../../../../shared/fork-build'
 
 export function GeneralUpdateSettingsSection({
   headerAction
@@ -150,7 +151,7 @@ export function GeneralUpdateSettingsSection({
         <UpdateStatusRow
           model={model}
           status={updateStatus}
-          appVersion={appVersion}
+          appVersion={appVersion === null ? null : forkAwareAppVersion(appVersion)}
           iconUrl={getBuiltInAppIconUrl(appIcon)}
           onDownload={handleDownload}
           onRestart={handleRestartToUpdate}
