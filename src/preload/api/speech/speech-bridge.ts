@@ -2,7 +2,7 @@ import type { SecretAtRestProtection } from '../../../shared/secure-storage/secr
 import type { DictationCleanupResult } from '../../../shared/speech/dictation/dictation-cleanup'
 import { ipcRenderer } from 'electron'
 import {
-  DICTATION_PLAYBACK_AUTHORIZE_CHANNEL,
+  DICTATION_PLAYBACK_ACCESSIBILITY_CHANNEL,
   DICTATION_PLAYBACK_CAPTURE_CHANNEL,
   DICTATION_PLAYBACK_WINDOW_ARGUMENT
 } from '../../../shared/speech/dictation/dictation-playback-mode'
@@ -30,8 +30,8 @@ export const speechApi = {
       setDictationPlaybackCapture: (captureId: string, active: boolean): Promise<void> =>
         ipcRenderer.invoke(DICTATION_PLAYBACK_CAPTURE_CHANNEL, captureId, active),
       ...(process.platform === 'darwin' && {
-        authorizeDictationPlayback: (): Promise<boolean> =>
-          ipcRenderer.invoke(DICTATION_PLAYBACK_AUTHORIZE_CHANNEL)
+        requestDictationPlaybackAccessibility: (): Promise<boolean> =>
+          ipcRenderer.invoke(DICTATION_PLAYBACK_ACCESSIBILITY_CHANNEL)
       })
     }),
   getCatalog: (): Promise<SpeechModelManifest[]> => ipcRenderer.invoke('speech:getCatalog'),

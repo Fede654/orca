@@ -1,6 +1,6 @@
 import type { BrowserWindow } from 'electron'
 import {
-  DICTATION_PLAYBACK_AUTHORIZE_CHANNEL,
+  DICTATION_PLAYBACK_ACCESSIBILITY_CHANNEL,
   DICTATION_PLAYBACK_CAPTURE_CHANNEL,
   normalizeDictationPlaybackMode
 } from '../../shared/speech/dictation/dictation-playback-mode'
@@ -54,13 +54,17 @@ export function attachDictationPlaybackWindow(
     }
   )
   if (process.platform === 'darwin') {
-    contents.ipc.handle(DICTATION_PLAYBACK_AUTHORIZE_CHANNEL, async (event) => {
-      if (!event.senderFrame || event.senderFrame !== contents.mainFrame) {
+    contents.ipc.handle(DICTATION_PLAYBACK_ACCESSIBILITY_CHANNEL, async (event) => {
+      if (
+        !event.senderFrame ||
+        event.senderFrame !== contents.mainFrame ||
+        normalizeDictationPlaybackMode(readVoice()?.dictationPlaybackMode) !== 'pause'
+      ) {
         return false
       }
-      const { requestMacDictationPlaybackAutomationPermission } =
+      const { requestMacDictationPlaybackAccessibility } =
         await import('../speech/dictation-playback-macos')
-      return requestMacDictationPlaybackAutomationPermission()
+      return requestMacDictationPlaybackAccessibility()
     })
   }
   contents.on('did-navigate', release)

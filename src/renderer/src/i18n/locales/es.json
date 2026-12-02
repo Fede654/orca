@@ -23385,10 +23385,10 @@
           "duck": "Bajar el volumen",
           "mute": "Silenciar",
           "pause": "Pausar y reanudar",
-          "authorize": "Permitir control de reproducción",
-          "authorized": "Automatización permitida",
-          "authorizationUnavailable": "Abrí Spotify o Música y revisá Automatización en Privacidad y seguridad.",
-          "macDescription": "Controla la reproducción en este Mac mientras graba el micrófono. La pausa es compatible con Spotify y Música y puede requerir permiso de automatización.",
+          "authorize": "Solicitar acceso de Accesibilidad",
+          "authorized": "El acceso de Accesibilidad está habilitado",
+          "authorizationUnavailable": "Permití el acceso a Orca en Configuración del Sistema → Privacidad y seguridad → Accesibilidad.",
+          "macDescription": "Controla la reproducción en este Mac mientras graba el micrófono. Para pausar, fijá En reproducción en la barra de menús y concedé acceso de Accesibilidad.",
           "linuxDescription": "Controla la reproducción en este equipo mientras graba el micrófono. Para pausar se requiere un reproductor compatible."
         },
         "silenceStop": {

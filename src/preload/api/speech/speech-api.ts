@@ -15,7 +15,7 @@ import type {
 
 export type SpeechApi = {
   setDictationPlaybackCapture?: (captureId: string, active: boolean) => Promise<void>
-  authorizeDictationPlayback?: () => Promise<boolean>
+  requestDictationPlaybackAccessibility?: () => Promise<boolean>
   getCatalog: () => Promise<SpeechModelManifest[]>
   getModelStates: () => Promise<SpeechModelState[]>
   getOpenAiApiKeyStatus: () => Promise<{
