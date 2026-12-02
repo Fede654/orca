@@ -23379,6 +23379,18 @@
           "cleanupOff": "La corrección con IA está desactivada.",
           "afterCleanup": "Tras la corrección · {{agent}}, {{model}} · {{seconds}} s"
         },
+        "playback": {
+          "label": "Reproducción durante el dictado",
+          "off": "Desactivada",
+          "duck": "Bajar el volumen",
+          "mute": "Silenciar",
+          "pause": "Pausar y reanudar",
+          "authorize": "Solicitar acceso de Accesibilidad",
+          "authorized": "El acceso de Accesibilidad está habilitado",
+          "authorizationUnavailable": "Permití el acceso a Orca en Configuración del Sistema → Privacidad y seguridad → Accesibilidad.",
+          "macDescription": "Controla la reproducción en este Mac mientras graba el micrófono. Para pausar, fijá En reproducción en la barra de menús y concedé acceso de Accesibilidad.",
+          "linuxDescription": "Controla la reproducción en este equipo mientras graba el micrófono. Para pausar se requiere un reproductor compatible."
+        },
         "silenceStop": {
           "off": "Desactivado",
           "label": "Parar tras silencio",

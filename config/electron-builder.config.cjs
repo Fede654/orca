@@ -727,6 +727,11 @@ module.exports = {
         context.packager
       )
       await signMacStandaloneHelper(
+        join(resourcesDir, '..', 'MacOS', 'orca-dictation-playback'),
+        'orca-dictation-playback',
+        context.packager
+      )
+      await signMacStandaloneHelper(
         join(resourcesDir, '..', 'MacOS', 'orca-keyboard-layout'),
         'orca-keyboard-layout',
         context.packager
@@ -871,6 +876,10 @@ module.exports = {
       {
         from: 'native/notification-status-macos/.build/release/orca-notification-status',
         to: 'MacOS/orca-notification-status'
+      },
+      {
+        from: 'native/dictation-playback-macos/.build/release/orca-dictation-playback',
+        to: 'MacOS/orca-dictation-playback'
       },
       {
         from: 'native/keyboard-layout-macos/.build/release/orca-keyboard-layout',

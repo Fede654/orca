@@ -24171,6 +24171,18 @@
           "cleanupOff": "AI cleanup is off.",
           "afterCleanup": "After cleanup · {{agent}}, {{model}} · {{seconds}} s"
         },
+        "playback": {
+          "label": "Playback during dictation",
+          "off": "Off",
+          "duck": "Lower volume",
+          "mute": "Mute",
+          "pause": "Pause and resume",
+          "authorize": "Request Accessibility access",
+          "authorized": "Accessibility access is enabled",
+          "authorizationUnavailable": "Allow Orca under System Settings → Privacy & Security → Accessibility.",
+          "macDescription": "Controls playback on this Mac while the mic is recording. To pause, pin Now Playing to the menu bar and grant Accessibility access.",
+          "linuxDescription": "Controls playback on this computer while the mic is recording. Pausing requires a supported media player."
+        },
         "silenceStop": {
           "off": "Off",
           "label": "Stop after silence",

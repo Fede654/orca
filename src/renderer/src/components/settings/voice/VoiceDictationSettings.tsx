@@ -18,6 +18,7 @@ import { Switch } from '../../ui/switch'
 import { SettingsRow, SettingsSegmentedControl } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { isSpeechModelDownloading } from './voice-speech-model-rows'
+import { VoicePlaybackSetting } from './VoicePlaybackSetting'
 import { VOICE_SETTING_ANCHORS } from './voice-pane-search'
 
 type VoiceDictationSettingsProps = {
@@ -152,6 +153,10 @@ export function VoiceDictationSettings(props: VoiceDictationSettingsProps): Reac
             ]}
           />
         }
+      />
+      <VoicePlaybackSetting
+        voiceSettings={voiceSettings}
+        onUpdateVoiceSettings={onUpdateVoiceSettings}
       />
     </SettingsGroup>
   )
