@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "base": "v1.4.290",
   "baseCommit": "5c2e28d1e17ae3f61c89ba78c667e685485e3dab",
-  "seriesSha256": "2464eb615ad6d255ecd9cd93b1d1609ef9dfc1deaa2457dad0ae1cfbac741032",
+  "seriesSha256": "4a7494e7e6e48569e24905247239663df6873f6c4be1896eb76d83de1dd1053c",
   "topics": [
     {
-      "selector": "fork/tooling@adapt/tooling-v1.4.290-item9",
+      "selector": "fork/tooling@adapt/tooling-v1.4.290-item9-r2",
       "refs": {
         "fork/tooling": "702abdbc4f92b483233976dc4b116795e4074641",
-        "adapt/tooling-v1.4.290-item9": "24d342d98d5843d8de9b9f800e0b9cbda1c54ea6"
+        "adapt/tooling-v1.4.290-item9-r2": "a11e3361dbd97c6054cd2ad454630dd0aba46101"
       }
     },
     {
@@ -60,6 +60,7 @@
     "src/main/orcad/__fixtures__/fake-orcad-electron-sidecar.cjs": "04daa89ef6fe7f0cd4ebfa875d85cbe2def9a5b1aa083eb114e0f27d82843f9e",
     "src/main/orcad/browser-providers/electron/electron-sidecar-persistent-profile.test.ts": "23260be56a4dad5bdaff44e841d0f88ec7e296d9ed4d4e1395032cad17a44e30",
     "src/main/orcad/browser-providers/electron/electron-sidecar-profile.ts": "743e48084571e587a662bed424f2df84eeca5f8f2936d9e5d54c0c89876c56f8",
+    "src/main/rate-limits/providers/antigravity/antigravity-usage-response.test.ts": "87b4a3ea30b6d80c94cd6c847d6f8dbf0966f9e60b3d0c18d8b5ebf92bfc1370",
     "src/main/runtime/speech/runtime-mobile-dictation-controller.ts": "caa267da9a3b75559439b2b06babc54a6697e044e4739d14b304964ff7f7dd9b",
     "src/main/runtime/speech/runtime-mobile-dictation-pin.test.ts": "4dbb0045b1ab86ea03bdeaf595af9d90175eb6018760f69cc4168306cf3ff58c",
     "src/main/runtime/speech/runtime-mobile-speech-catalog.test.ts": "5458e778383961f347d6f80c18457293dc3508fe9bca891c809371d5f377296d",
@@ -124,6 +125,7 @@
     "src/renderer/src/components/settings/voice/VoicePane.tsx": "52e8a15628eea5b2b039e1c64c525c25edb849ff087ba40b5e444c0b4bf1a062",
     "src/renderer/src/components/settings/voice/remote-stt-default-url.ts": "35da7d8b57a97a96214e10ad88b46fb5817da3a8abdb9e2cc22072e24928b774",
     "src/renderer/src/components/settings/voice/use-remote-stt-endpoint.ts": "3ed60300e82ad746c8783328e4a1a826d91722eec87dcb5e2d5e5aafccb6ad8d",
+    "src/renderer/src/components/status-bar/AntigravityRelease.fixture.tsx": "2ec90b4a6460fd7691b25b4f5e03ad7592b77b0085a9dcc2ca38b9c28b8bbf4c",
     "src/renderer/src/i18n/locales/en.json": "8e271f3be798d859e5768d10780a2a87cf62717d9b183a14c68e17d156917ead",
     "src/renderer/src/web/preload-api/agents/web-speech-api.ts": "0ed3e80c40bd533c4e4feee0b21c3d515a56fc4c8a4ad9fad7805bfbd24d3f19",
     "src/shared/fork-build-stamp.ts": "18bad0956ab4abb885111199ee08782584ea53fa12c0b66d145a107e19ae3d2a",

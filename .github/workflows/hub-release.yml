@@ -43,12 +43,30 @@ jobs:
         with:
           native-runtime: electron
           node-version: '24'
+      - uses: ./.github/actions/install-mobile-dependencies
       - name: Fork release invariants
         run: |
           timeout 900 python3 fork/promote-release.test.py
           timeout 900 python3 fork/release-ledger.test.py
           timeout 900 python3 fork/staged-assets.test.py
           timeout 900 python3 fork/integration-guard.test.py
+      - name: Antigravity provider contracts
+        run: timeout 900 pnpm test src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts src/main/rate-limits/providers/antigravity/antigravity-usage-credential-gate.test.ts src/main/rate-limits/providers/antigravity/antigravity-usage-response.test.ts --maxWorkers=2
+      - name: Install isolated renderer browser
+        run: timeout 900 pnpm exec playwright install --with-deps chromium-headless-shell
+      - name: Render Antigravity usage lifecycle
+        run: timeout 900 pnpm fixtures:shot status-bar/AntigravityRelease:lifecycle --theme both --out .cache/antigravity-release
+      - name: Stop fixture browser
+        if: always()
+        run: timeout 60 pnpm fixtures:shot --stop
+      - name: Keep isolated renderer evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: antigravity-rendered-evidence
+          path: .cache/antigravity-release
+          if-no-files-found: warn
+          retention-days: 30
       - name: Changed code gate
         run: timeout 900 pnpm check:changed --base=v1.4.290
 
