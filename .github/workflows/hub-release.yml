@@ -217,6 +217,44 @@ jobs:
             || { echo "el template no declara linux-x64-glibc"; exit 1; }
           sha256sum "$app" | tee "$GITHUB_WORKSPACE/dist/orca-linux.AppImage.sha256"
 
+      - name: Inspect failed packaged fork identity
+        if: failure()
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import { extractFile, listPackage } from "@electron/asar";
+            const archive = process.argv[1];
+            const version = process.env.FORK_VERSION;
+            const entries = listPackage(archive).filter((entry) =>
+              /^out\/(main|renderer)\/.*\.js$/.test(entry.replace(/^\/+/, "")));
+            const files = entries.map((entry) => {
+              const source = extractFile(archive, entry.replace(/^\/+/, "")).toString("utf8");
+              const offset = source.indexOf(version);
+              return {
+                entry, bytes: Buffer.byteLength(source), versionOffset: offset,
+                before: offset >= 0 ? source.charCodeAt(offset - 1) : null,
+                after: offset >= 0 ? source.charCodeAt(offset + version.length) : null,
+                forkRepoPresent: source.includes("Fede654/orca")
+              };
+            });
+            fs.writeFileSync("dist/fork-stamp-diagnostic.json", JSON.stringify({
+              expectedVersion: version, expectedRepo: "Fede654/orca", files
+            }, null, 2));
+          ' "$RUNNER_TEMP/squashfs-root/resources/app.asar"
+
+      - name: Keep failed identity evidence privately
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnostic-fork-stamp
+          path: |
+            dist/orca-linux.AppImage
+            dist/latest-linux.yml
+            dist/fork-stamp-diagnostic.json
+            src/shared/fork-build-stamp.ts
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Record Linux candidate after smoke
         run: python3 fork/staged-assets.py record --root dist --platform linux --commit "$(git rev-parse HEAD)" --tag "${FORK_VERSION:+v$FORK_VERSION}" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
 
