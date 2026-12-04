@@ -10,6 +10,10 @@ on:
         description: Ref a construir sin publicar (rama, tag o sha)
         required: true
         default: feat/integration
+      validation_only:
+        description: Run candidate checks without building release artifacts
+        type: boolean
+        default: false
       fork_version:
         description: Versión X.Y.Z-hub.N a sellar (para probar el updater); vacío = sin sello
         required: false
@@ -23,8 +27,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  appimage:
+  validation:
     if: github.repository == 'Fede654/orca'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: electron
+          node-version: '24'
+      - name: Fork release invariants
+        run: |
+          timeout 900 python3 fork/promote-release.test.py
+          timeout 900 python3 fork/release-ledger.test.py
+          timeout 900 python3 fork/staged-assets.test.py
+          timeout 900 python3 fork/integration-guard.test.py
+      - name: Changed code gate
+        run: timeout 900 pnpm check:changed --base=v1.4.290
+
+  appimage:
+    needs: validation
+    if: github.repository == 'Fede654/orca' && !inputs.validation_only
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     outputs:
