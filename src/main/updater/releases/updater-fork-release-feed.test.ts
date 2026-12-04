@@ -46,7 +46,7 @@ function serveForkReleases(tags: string[], latest: string, older: string[] = [])
       })
     }
     if (url === `${FORK}/releases.atom`) {
-      return Promise.resolve({ ok: true, text: () => Promise.resolve(atomFeed(tags)) })
+      return Promise.resolve(new Response(atomFeed(tags)))
     }
     if (url === `${FORK}/releases/latest`) {
       return Promise.resolve({
@@ -117,9 +117,11 @@ describe('updater release feed in a fork build', () => {
 
   it('treats the fork latest release as stable for the no-newer fallback', async () => {
     serveForkReleases(['v1.4.253-hub.4'], 'v1.4.253-hub.4')
-    const { fetchLatestStableReleaseTag } = await import('./updater-prerelease-feed')
+    const { fetchLatestStableReleaseTag } = await import('./updater-latest-stable-release')
 
-    await expect(fetchLatestStableReleaseTag()).resolves.toBe('v1.4.253-hub.4')
+    await expect(fetchLatestStableReleaseTag('1.4.253-hub.3')).resolves.toEqual({
+      tag: 'v1.4.253-hub.4'
+    })
   })
 
   it('offers stable fork builds meeting a team minimum without accepting upstream tags', async () => {

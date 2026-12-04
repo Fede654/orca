@@ -1,5 +1,5 @@
-import { isForkReleaseVersion } from "../../../shared/fork-build"
-import { meetsReleaseMinimumVersion } from "./updater-release-policy"
+import { isForkReleaseVersion } from '../../../shared/fork-build'
+import { meetsReleaseMinimumVersion } from './updater-release-policy'
 import { compareVersions, isPrereleaseVersion } from './updater-fallback'
 import { fetchReleaseFeedTags } from './updater-release-feed-fetch'
 import { getPlatformManifestStatus, type PlatformManifestStatus } from './updater-release-readiness'

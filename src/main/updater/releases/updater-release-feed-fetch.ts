@@ -1,4 +1,4 @@
-import { FORK_BUILD, getAppReleaseRepo, isForkReleaseVersion } from "../../../shared/fork-build"
+import { FORK_BUILD, getAppReleaseRepo, isForkReleaseVersion } from '../../../shared/fork-build'
 import { net } from 'electron'
 import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import { compareVersions, isValidVersion } from './updater-fallback'
