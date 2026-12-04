@@ -1,3 +1,4 @@
+import { prepareRichMarkdownFootnoteDefinitions } from '../footnotes/rich-markdown-footnote-context'
 import { createDetailsMatcher, isEditableDetailsHtmlBlock } from '../details/details-markdown-html'
 import {
   formatMarkdownDocLinkBody,
@@ -128,7 +129,9 @@ export function encodeRawMarkdownHtmlForRichEditor(
   codec: RichMarkdownEditorCodec,
   options: RawMarkdownHtmlEncodeOptions = {}
 ): string {
-  return encodeMarkdownSource(normalizeMarkdownReferenceLinks(content), codec, options)
+  const normalizedContent = normalizeMarkdownReferenceLinks(content)
+  prepareRichMarkdownFootnoteDefinitions(codec, normalizedContent)
+  return encodeMarkdownSource(normalizedContent, codec, options)
 }
 
 /** Encode without reference inlining, recording where each envelope ends in both strings. */
