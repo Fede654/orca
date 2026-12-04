@@ -66,6 +66,6 @@ export function createRichMarkdownTable(htmlSuperscriptLinks: boolean) {
           const markdown = h.renderChildren(nodes, separator)
           return markdown.includes('|') ? escapeCellPipes(markdown, htmlSuperscriptLinks) : markdown
         }
-      })
+      }).trim()
   })
 }
