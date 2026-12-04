@@ -7,8 +7,6 @@ import {
   hasRichMarkdownReferenceDefinition,
   preservesEmbeddedHtml
 } from './markdown-round-trip'
-import { createMarkdownFenceTracker } from '../../../../../../shared/markdown/markdown-fence-scanner'
-import { replaceInlineCodeSpans } from '../../../../../../shared/markdown/markdown-inline-code-spans'
 import { extractFrontMatter } from '../../../../../../shared/markdown/markdown-front-matter'
 import {
   canRenderMarkdownAtSize,
@@ -17,6 +15,9 @@ import {
 import { translate } from '@/i18n/i18n'
 import { encodeRawMarkdownHtmlForRichEditor } from '../../rich-markdown/raw-source/raw-markdown-html'
 import { createRichMarkdownEditorCodec } from '../../rich-markdown/document/rich-markdown-source-transport'
+import { preservesRichMarkdownFootnoteMarkers } from '../../rich-markdown/footnotes/rich-markdown-footnote-source'
+import { stripMarkdownCode, stripInlineCodeByLine } from './markdown-rich-mode-code-strip'
+import { getGfmDefinitionReason } from './markdown-rich-definition-probe'
 
 // Why: eligibility re-runs on every edit, so this caps full-document parser cost.
 const FULL_ROUND_TRIP_MAX_CODE_UNITS = 50_000
@@ -67,7 +68,7 @@ const UNSUPPORTED_PATTERNS: UnsupportedMatch[] = [
         'Editable only in code mode because this file contains footnotes.'
       )
     },
-    pattern: /^ {0,3}\[\^[^\]]+\]:\s+/m
+    pattern: /^ {0,3}\[\^[^\]]+\]:/m
   },
   {
     reason: 'reference-links',
@@ -78,7 +79,7 @@ const UNSUPPORTED_PATTERNS: UnsupportedMatch[] = [
       )
     },
     // Why: `[label]: ` also opens prose, so the rich parser confirms a real definition.
-    pattern: /^ {0,3}\[[^\]]+\]:\s+\S+/m
+    pattern: /^ {0,3}\[(?!\^)[^\]]+\]:\s+\S+/m
   }
 ]
 
@@ -107,18 +108,27 @@ export function getMarkdownRichModeUnsupportedReason(
 
   const contentWithoutCode = stripMarkdownCode(body)
 
-  // Only documents containing embedded HTML need a preservation proof.
+  // Embedded HTML and footnotes need a preservation proof before visual editing.
   const htmlMatcher = UNSUPPORTED_PATTERNS.find((m) => m.reason === 'html-or-jsx')
   const hasHtml = htmlMatcher && hasHtmlOrJsx(contentWithoutCode, htmlMatcher.pattern)
   // Why: footnote and reference definitions both need `]:`; this literal scan skips their
   // indent-tolerant line patterns, which V8 cannot prefilter, on ordinary documents.
   const mayHaveDefinition = contentWithoutCode.includes(']:')
+  const definitionReason = getGfmDefinitionReason(body)
+  if (definitionReason === 'reference-links') {
+    return definitionReason
+  }
 
+  let hasFootnotes = false
   for (const matcher of UNSUPPORTED_PATTERNS) {
     if (matcher.reason === 'html-or-jsx') {
       continue
     }
     if (!mayHaveDefinition || !matcher.pattern.test(contentWithoutCode)) {
+      continue
+    }
+    if (matcher.reason === 'footnotes') {
+      hasFootnotes = true
       continue
     }
     if (
@@ -131,7 +141,38 @@ export function getMarkdownRichModeUnsupportedReason(
     return matcher.reason
   }
 
-  if (!hasHtml) {
+  if (
+    definitionReason === 'footnotes-unsupported' ||
+    (definitionReason === 'footnotes' && !hasFootnotes)
+  ) {
+    return 'footnotes'
+  }
+
+  if (hasFootnotes) {
+    const roundTripOutput =
+      body.length > FULL_ROUND_TRIP_MAX_CODE_UNITS
+        ? getLargeMarkdownRoundTripOutput(body, htmlMatcher!.pattern)
+        : getRichMarkdownRoundTripOutput(body)
+    if (
+      hasFootnotes &&
+      (!roundTripOutput ||
+        !preservesRichMarkdownFootnoteMarkers(
+          contentWithoutCode,
+          stripMarkdownCode(roundTripOutput)
+        ))
+    ) {
+      return 'footnotes'
+    }
+    if (
+      hasHtml &&
+      (!roundTripOutput ||
+        !preservesEmbeddedHtml(contentWithoutCode, stripInlineCodeByLine(roundTripOutput)))
+    ) {
+      return htmlMatcher!.reason
+    }
+  }
+
+  if (!hasHtml || hasFootnotes) {
     return null
   }
   if (body.length > FULL_ROUND_TRIP_MAX_CODE_UNITS) {
@@ -140,7 +181,6 @@ export function getMarkdownRichModeUnsupportedReason(
       ? null
       : htmlMatcher!.reason
   }
-
   // The proof is all we need on a revisit. Keep the serialized document temporary.
   let preserved = roundTripCache.peek(body)
   if (preserved === undefined) {
@@ -222,51 +262,4 @@ function isHtmlOrJsxFragment(fragment: string): boolean {
 
   const suffix = fragment.slice(tagName.length + 1, -1)
   return suffix.length > 0 || KNOWN_MARKDOWN_HTML_TAG_NAMES.has(tagName.toLowerCase())
-}
-
-function stripMarkdownCode(content: string): string {
-  if (!content.includes('`') && !content.includes('~')) {
-    return content
-  }
-  const tracker = createMarkdownFenceTracker()
-  let sanitized = ''
-  let lineStart = 0
-
-  while (lineStart <= content.length) {
-    const newlineIndex = content.indexOf('\n', lineStart)
-    const index = newlineIndex === -1 ? content.length : newlineIndex
-    const lineEnd = index > lineStart && content.charCodeAt(index - 1) === 13 ? index - 1 : index
-    const wasInside = tracker.insideFence
-    const isFenceLine = tracker.consumeRange(content, lineStart, lineEnd)
-    if (!wasInside && !isFenceLine) {
-      const line = content.slice(lineStart, lineEnd)
-      // Keep the line's own `\r\n`: the round trip keeps it inside a multi-line comment.
-      sanitized += stripInlineCode(line) + content.slice(lineEnd, index + 1)
-    } else if (index < content.length) {
-      sanitized += '\n'
-    }
-    lineStart = index + 1
-  }
-
-  return sanitized
-}
-
-function stripInlineCodeByLine(text: string): string {
-  if (!text.includes('`')) {
-    return text
-  }
-  return text
-    .split(/(?<=\n)/)
-    .map(stripInlineCode)
-    .join('')
-}
-
-function stripInlineCode(line: string): string {
-  if (!line.includes('`')) {
-    return line
-  }
-  // With only single-backtick runs this regex pairs spans exactly as CommonMark does.
-  return line.includes('``')
-    ? replaceInlineCodeSpans(line, () => '')
-    : line.replace(/`[^`\n]*`/g, '')
 }
