@@ -39,7 +39,9 @@ function ReleaseUsage(): React.JSX.Element | null {
 async function until(check: () => boolean, message: string): Promise<void> {
   const deadline = performance.now() + 5000
   while (!check()) {
-    if (performance.now() > deadline) throw new Error(message)
+    if (performance.now() > deadline) {
+      throw new Error(message)
+    }
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
   }
 }
@@ -71,8 +73,7 @@ export const lifecycle = defineFixture({
   interact: async (frame) => {
     const row = () => frame.querySelector<HTMLElement>('[data-usage-row]')
     const text = () => row()?.innerText ?? ''
-    const hasPercentages = (values: number[]) =>
-      values.every((n) => text().includes(`${n}%`))
+    const hasPercentages = (values: number[]) => values.every((n) => text().includes(`${n}%`))
     await until(() => hasPercentages([11, 32, 53, 74]), 'Initial four quotas were not rendered')
     for (const group of ['Gemini models', 'Claude/GPT models']) {
       if (!row()?.querySelector(`[title="${group}"]`)) {
@@ -92,7 +93,10 @@ export const lifecycle = defineFixture({
     useAppStore.setState({ statusBarItems: ['antigravity'] })
     await until(() => hasPercentages([21, 42, 63, 84]), 'Enabled toggle did not restore usage')
     useAppStore.setState({ detectedAgentIds: [] })
-    await until(() => !frame.querySelector('[data-usage-trigger]'), 'Undetected agy kept usage visible')
+    await until(
+      () => !frame.querySelector('[data-usage-trigger]'),
+      'Undetected agy kept usage visible'
+    )
     for (const failure of ['unavailable', 'signed-out', 'invalid-payload'] as const) {
       useAppStore.setState({
         detectedAgentIds: ['antigravity'],
@@ -119,10 +123,7 @@ export const lifecycle = defineFixture({
           'Parse failure lost its error indicator'
         )
       }
-      await until(
-        () => !/\d+%/.test(text()),
-        `${failure} displayed stale or invented percentages`
-      )
+      await until(() => !/\d+%/.test(text()), `${failure} displayed stale or invented percentages`)
     }
     useAppStore.setState({ rateLimits: createEmptyRateLimitState({ antigravity: reading(true) }) })
     await until(() => hasPercentages([21, 42, 63, 84]), 'Recovery did not render current quotas')

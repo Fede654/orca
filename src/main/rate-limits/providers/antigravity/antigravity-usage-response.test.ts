@@ -18,7 +18,9 @@ it('preserves four model-window quotas and rejects a later invalid reading', () 
   ])
   const invalid = structuredClone(sample)
   for (const group of invalid.command.data.groups) {
-    for (const bucket of group.buckets) bucket.remaining_fraction = Number.NaN
+    for (const bucket of group.buckets) {
+      bucket.remaining_fraction = Number.NaN
+    }
   }
   expect(parseAntigravityUsageStdout(JSON.stringify(invalid))).toBeNull()
 })

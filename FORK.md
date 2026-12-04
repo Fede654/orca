@@ -260,7 +260,7 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
     existen en el fork por diseño, sin depender de `actions-guard.sh`.
   - Lo que no resuelve: un push usa los workflows del commit pusheado, no los de la rama
     por defecto. Por eso `main` se sigue sincronizando solo con `--sync-main`.
-- **Validación del fork en CI.** Tests/suites, gates, typechecks amplios y builds se ejecutan en CI; `check:changed` local no es requisito para push. Solo se permite la excepción puntual y justificada para tooling/parches propios descrita en la [política de validación](#política-de-validación-del-fork). La recomendación histórica de ejecutar tests por archivo en la laptop queda reemplazada por esa política.
+- **Validación del fork en CI.** Tests/suites, gates, typechecks amplios y builds se ejecutan en CI; `check:changed` local no es requisito para push. Antes del push se esperan formato, sintaxis y lint básicos sobre archivos tocados; los límites y excepciones se describen en la [política de validación](#política-de-validación-del-fork). La recomendación histórica de ejecutar tests por archivo en la laptop queda reemplazada por esa política.
 
 ## 8. Serie actual
 
@@ -678,11 +678,12 @@ fork/promote-release.test.py ejecuta main con doble controlado de subprocess/Git
 
 ## Política de validación del fork
 
-Esta política permanente de Fede reemplaza las indicaciones anteriores de este documento, AGENTS.md y CONTRIBUTING.md que pedían suites, gates, typechecks amplios o builds locales. Los registros de validaciones locales de releases anteriores describen hechos históricos, no autorizan repetirlos ni son requisitos actuales.
+Esta política permanente incorpora la aclaración más reciente de Fede: los checks básicos locales evitan fallos mecánicos; las pruebas funcionales y pesadas quedan en CI. Reemplaza tanto las antiguas exigencias de gate local como la interpretación intermedia de CI exclusivo para absolutamente todo. Los registros de releases anteriores son historia, no reglas actuales.
 
-- Tests/suites, gates (incluido `pnpm check:changed`), typechecks amplios y builds corren en CI. No se exige un gate local antes del push. No se restauran workflows upstream ni se multiplican pipelines para cumplir esta política.
-- Se permite revisión git/estática y edición local. Una excepción local debe ser puntual, acotada y justificada sobre tooling o parches propios del fork; debe informar propósito, comando exacto, archivos/alcance, límites de recursos y resultado. La excepción no habilita suites upstream, barridos de tests afectados, typechecks amplios ni builds. Una instrucción explícita de tarea que exija exclusivamente CI prevalece sobre la excepción.
-- El job validation de hub-release mantiene contratos del tooling, gate y validación renderizada aislada. Las dependencias necesarias, incluidas mobile y Chromium para fixtures, se instalan en CI. Una comprobación local puntual nunca sustituye esos controles.
-- La política no reduce smokes ni revisión previa de artifacts: Linux AppImage y latest-linux.yml, DMG ARM64, recibos exactos e integridad deben comprobarse antes de publicar. Se mantienen staging privado, promoción separada por ID, evidencia durable, lease/fence/CAS y publicación del SHA aprobado exacto.
+- Antes del push se esperan revisión git/estática, formato, sintaxis y lint básicos sobre los archivos tocados. Usar herramientas disponibles, recursos acotados y ejecución foreground con timeout; informar comandos, alcance, límites y resultado. No instalar ni reparar un toolchain grande: si un check básico lo necesita, informar la limitación y delegarlo a CI.
+- No ejecutar localmente pruebas funcionales, suites upstream, barridos de tests afectados, lint de todo el repositorio, análisis type-aware pesado, `pnpm check:changed` completo, typechecks amplios ni builds. No se exige un gate local antes del push.
+- Una validación excepcional de tooling/parches propios debe ser puntual, acotada y justificada, e informarse antes de ejecutarla. La excepción no habilita pruebas funcionales ni pesadas por defecto.
+- CI ejecuta pruebas funcionales, checks transitivos, gate completo, paquetes y smokes. El único hub-release mantiene validation, validation_only y builds dependientes, con contents:read. Las dependencias necesarias, incluidas mobile y Chromium para fixtures, se instalan en CI. No restaurar workflows upstream ni multiplicar pipelines.
+- Se mantienen smokes y revisión prepublicación de AppImage Linux, latest-linux.yml y DMG ARM64, recibos exactos y hashes; staging privado, promoción separada por ID, evidencia durable, lease/fence/CAS y publicación del SHA aprobado exacto. Los checks básicos locales nunca sustituyen estos controles.
 
-Para v1.4.290 sigue vigente la instrucción más estricta de no ejecutar tests, gates, typechecks ni builds locales; esta actualización documental no ejecuta validaciones. Orky revisa candidato/pins/plan antes de autorizar CI/tag y activa explícitamente hub-release si está disabled_manually. Se conserva un único workflow propio con contents:read, validation_only y builds dependientes de validation. La investigación del indicador Antigravity se documenta como item10 separado en fork/review-290.md.
+La misma política rige v1.4.290: básicos focalizados locales, funcionales y pesados en CI. Orky revisa candidato/pins/plan antes de autorizar CI/tag y activa explícitamente hub-release si está disabled_manually. La investigación del indicador Antigravity se documenta como item10 separado en fork/review-290.md.

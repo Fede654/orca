@@ -68,7 +68,13 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Changed code gate
-        run: timeout 900 pnpm check:changed --base=v1.4.290
+        env:
+          ORCA_CODE_QUALITY_BASE: 5c2e28d1e17ae3f61c89ba78c667e685485e3dab
+        run: |
+          set -euo pipefail
+          git cat-file -e "$ORCA_CODE_QUALITY_BASE^{commit}"
+          test "$(git merge-base "$ORCA_CODE_QUALITY_BASE" HEAD)" = "$ORCA_CODE_QUALITY_BASE"
+          timeout 900 pnpm check:changed --base="$ORCA_CODE_QUALITY_BASE"
 
   appimage:
     needs: validation

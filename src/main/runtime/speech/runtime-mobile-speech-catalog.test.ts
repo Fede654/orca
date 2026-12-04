@@ -23,7 +23,10 @@ const REMOTE_IDS = SPEECH_MODEL_CATALOG.filter((m) => m.id === 'remote-parakeet-
   (m) => m.id
 )
 
-function host(states: SpeechModelState[] = [], overrides: Partial<VoiceSettings> = {}): RuntimeStore {
+function host(
+  states: SpeechModelState[] = [],
+  overrides: Partial<VoiceSettings> = {}
+): RuntimeStore {
   const factories = {
     createModelManager: () => ({ getModelStates: async () => states, deleteModel: vi.fn() }),
     createSttService: () => ({ prepareModelForDeletion: vi.fn() })

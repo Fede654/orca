@@ -147,10 +147,9 @@ export function VoicePane({
   }, [refreshModelStates, updateVoiceSettings, voiceSettings.openAiApiKeyConfigured, setRemoteUrl])
 
   useEffect(() => {
-    const cleanup = window.api.speech.onDownloadProgress(() => {
+    return window.api.speech.onDownloadProgress(() => {
       refreshModelStates()
     })
-    return cleanup
   }, [refreshModelStates])
 
   const toggleVoiceDictation = async (alongside?: Partial<VoiceSettings>): Promise<void> => {

@@ -31,13 +31,18 @@ async function resolveLatestStableTagName(signal?: AbortSignal): Promise<string 
       }
       const target = new URL(response.redirectUrl, LATEST_RELEASE_URL)
       const prefix = `/${RELEASE_REPO}/releases/tag/`
-      const match = target.pathname.startsWith(prefix) ? target.pathname.slice(prefix.length).match(/^([^/]+)$/) : null
+      const match = target.pathname.startsWith(prefix)
+        ? target.pathname.slice(prefix.length).match(/^([^/]+)$/)
+        : null
       if (target.origin !== 'https://github.com' || !match) {
         return null
       }
       const tag = decodeURIComponent(match[1])
       const version = normalizeTagToVersion(tag)
-      return !isValidVersion(version) || (FORK_BUILD ? !isForkReleaseVersion(version) : isPrereleaseVersion(version)) ? null : tag
+      return !isValidVersion(version) ||
+        (FORK_BUILD ? !isForkReleaseVersion(version) : isPrereleaseVersion(version))
+        ? null
+        : tag
     } catch {
       return null
     }
