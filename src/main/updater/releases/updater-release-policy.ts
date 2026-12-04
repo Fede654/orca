@@ -1,6 +1,7 @@
 import { managesUpdates } from '../../../shared/orca-profiles/orca-cloud-team-policy'
 import { isDeepStrictEqual } from 'node:util'
 import { isPerfPrereleaseAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
+import { forkAwareAppVersion, isForkReleaseVersion } from '../../../shared/fork-build'
 import type { OrcaCloudTeamPolicy } from '../../../shared/orca-profiles/orca-cloud-team-policy'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
@@ -71,7 +72,10 @@ export function applyEmergencyUpdateFloor(
     return team
   }
   const channel = getVersionChannel(minimum)
-  if ((channel !== 'stable' && channel !== 'rc') || compareVersions(currentVersion, minimum) >= 0) {
+  if (
+    (channel !== 'stable' && channel !== 'rc') ||
+    meetsReleaseMinimumVersion(forkAwareAppVersion(currentVersion), minimum)
+  ) {
     return team
   }
   return {
@@ -83,12 +87,22 @@ export function applyEmergencyUpdateFloor(
   }
 }
 
+export function meetsReleaseMinimumVersion(version: string, minimum: string): boolean {
+  const comparable =
+    isForkReleaseVersion(version) && !isForkReleaseVersion(minimum)
+      ? version.replace(/-hub\.\d+$/, '')
+      : version
+  return compareVersions(comparable, minimum) >= 0
+}
+
 export function requiredMinimumVersion(
   policy: TeamUpdatePolicy | undefined,
   currentVersion: string
 ): string | undefined {
   const minimum = policy?.minimumVersion
-  return minimum && isValidVersion(currentVersion) && compareVersions(currentVersion, minimum) < 0
+  return minimum &&
+    isValidVersion(currentVersion) &&
+    !meetsReleaseMinimumVersion(forkAwareAppVersion(currentVersion), minimum)
     ? minimum
     : undefined
 }
@@ -102,8 +116,9 @@ export function requiresTeamRelease(
     return false
   }
   const minimum = requiredMinimumVersion(policy, currentVersion)
-  return (minimum || policy?.forceUpdates === true) && compareVersions(version, currentVersion) > 0
-    ? !minimum || compareVersions(version, minimum) >= 0
+  return (minimum || policy?.forceUpdates === true) &&
+    compareVersions(version, forkAwareAppVersion(currentVersion)) > 0
+    ? !minimum || meetsReleaseMinimumVersion(version, minimum)
     : false
 }
 
@@ -118,7 +133,7 @@ export function teamAllowsUpdate(
     // A required minimumVersion outranks disableUpdates, matching isTeamUpdatesDisabled;
     // only releases that satisfy the minimum may pass the veto.
     const minimum = requiredMinimumVersion(policy, currentVersion)
-    if (minimum === undefined || compareVersions(version, minimum) < 0) {
+    if (minimum === undefined || !meetsReleaseMinimumVersion(version, minimum)) {
       return false
     }
   }
@@ -210,7 +225,10 @@ export function validatePinnedInstallPolicy(
   if (!expected || !isValidVersion(expected)) {
     return 'policy-blocked'
   }
-  if (isValidVersion(currentVersion) && compareVersions(expected, currentVersion) <= 0) {
+  if (
+    isValidVersion(currentVersion) &&
+    compareVersions(expected, forkAwareAppVersion(currentVersion)) <= 0
+  ) {
     return 'policy-blocked'
   }
   const channel = getVersionChannel(expected)
@@ -223,5 +241,5 @@ export function validatePinnedInstallPolicy(
     return 'policy-blocked'
   }
   const minimum = requiredMinimumVersion(effectiveTeam, currentVersion)
-  return minimum && compareVersions(expected, minimum) < 0 ? 'policy-blocked' : 'allow'
+  return minimum && !meetsReleaseMinimumVersion(expected, minimum) ? 'policy-blocked' : 'allow'
 }
