@@ -208,9 +208,7 @@ jobs:
           fi
           # Build sellada: el sello está en la app (main y renderer).
           if [ -n "${FORK_VERSION:-}" ]; then
-            grep -rqsF -e "\"$FORK_VERSION\"" -e "'$FORK_VERSION'" \
-              "$root/resources/app.asar" "$root/resources/app.asar.unpacked/out" \
-              || { echo "el sello $FORK_VERSION no está en la app"; exit 1; }
+            node "$GITHUB_WORKSPACE/fork/verify-packaged-fork-identity.mjs" "$root/resources/app.asar" "$FORK_VERSION" "$GITHUB_REPOSITORY"
             grep -q "^version: $FORK_VERSION$" "$GITHUB_WORKSPACE/dist/latest-linux.yml"
           fi
           grep -q '"linux-x64-glibc"' "$root/resources/orcad-template/orcad-template.json" \
@@ -335,8 +333,7 @@ jobs:
           grep -q '"linux-x64-glibc"' "$res/orcad-template/orcad-template.json" \
             || { echo "el template no declara linux-x64-glibc"; exit 1; }
           if [ -n "${FORK_VERSION:-}" ]; then
-            grep -rqsF -e "\"$FORK_VERSION\"" -e "'$FORK_VERSION'" "$res/app.asar" "$res/app.asar.unpacked/out" \
-              || { echo "el sello $FORK_VERSION no está en la app"; exit 1; }
+            node "$GITHUB_WORKSPACE/fork/verify-packaged-fork-identity.mjs" "$res/app.asar" "$FORK_VERSION" "$GITHUB_REPOSITORY"
           fi
           shasum -a 256 "$dmg" | tee "$dmg.sha256"
 
