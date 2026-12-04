@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "base": "v1.4.290",
   "baseCommit": "5c2e28d1e17ae3f61c89ba78c667e685485e3dab",
-  "seriesSha256": "4d8e149145bed78c6e77db95e603f5a4c8ba689e6e4615c4e923c52e9a63b198",
+  "seriesSha256": "1e182b6fff803844e58c0ef4f22028eeb4fc3f5723516d5f6150d0d18bf04675",
   "topics": [
     {
-      "selector": "fork/tooling@adapt/tooling-v1.4.290-item9-r4",
+      "selector": "fork/tooling@adapt/tooling-v1.4.290-item9-r5",
       "refs": {
         "fork/tooling": "702abdbc4f92b483233976dc4b116795e4074641",
-        "adapt/tooling-v1.4.290-item9-r4": "7343167697336b9b61a8371ca277fe5ee8589bff"
+        "adapt/tooling-v1.4.290-item9-r5": "fd0938440b97a79435b37655883c7b31d4e6ba69"
       }
     },
     {
@@ -56,6 +56,9 @@
     "config/scripts/desktop-build/output-contracts/fork-identity.test.mjs": "295363ef7eccf15fe869b0df4225f72c20398c6ba38723db248533e0d6cda1d7",
     "config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs": "4fa5665f447f93ba2cc133edbcd32299dc545f5da85b477bb127704ee832a40f",
     "docs/reference/remote-dictation-contextual-correction.md": "52eb0693e74545a3336c55c1cac8c8f7e1ff7fc59da3476a0ae0788921013eab",
+    "fork/promote-release.py": "a2c49712a537c786801fa27af1101109bd5b4492f849f791dcca97320a080136",
+    "fork/promote-release.test.py": "9d51f035d1cb25bc85fcab59ee6aa9de9c9c11299ef5787d13fc1c75fdc424ba",
+    "fork/verify-packaged-fork-identity.mjs": "807ce6d26795f14cceebac33c72e5a75651c692ea674d6a533437f6d83f771bb",
     "package.json": "f14ac0276622c02a19042f87c284687ac0f5bb10e334ec71c257d143d937500d",
     "pnpm-lock.yaml": "0037512acb69de2d5355d3d841f1a0c869e9aadcc3bf4b8b80431de33c9a2655",
     "src/main/ipc/speech-provider-handlers.ts": "629e31b48ba5b90cb4b621cad4b068acf55101fa250ec29665ad3c0161ccf113",

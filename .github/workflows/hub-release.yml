@@ -50,6 +50,19 @@ jobs:
           timeout 900 python3 fork/release-ledger.test.py
           timeout 900 python3 fork/staged-assets.test.py
           timeout 900 python3 fork/integration-guard.test.py
+      - name: Packaged fork identity contract
+        run: |
+          set -euo pipefail
+          mkdir -p .cache
+          timeout 900 pnpm test config/scripts/desktop-build/output-contracts/fork-identity.test.mjs --maxWorkers=2 --reporter=verbose 2>&1 | tee .cache/fork-identity-contract.log
+      - name: Keep ASAR contract receipt
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fork-identity-contract
+          path: .cache/fork-identity-contract.log
+          if-no-files-found: warn
+          retention-days: 30
       - name: Antigravity provider contracts
         run: timeout 900 pnpm test src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts src/main/rate-limits/providers/antigravity/antigravity-usage-credential-gate.test.ts src/main/rate-limits/providers/antigravity/antigravity-usage-response.test.ts --maxWorkers=2
       - name: Install isolated renderer browser
