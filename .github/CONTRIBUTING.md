@@ -37,7 +37,7 @@ Put project-owned types in `.ts` files. `.d.ts` is reserved for ambient shims (e
 
 ## Checks Before Opening a PR
 
-Run the same checks CI runs, after the `mobile/` install above:
+In this fork, run tests/suites, gates, broad typechecks and builds in CI, with the `mobile/` dependencies installed there. A local `pnpm check:changed` pass is not required before pushing or opening a PR. The governing policy is [FORK.md](../FORK.md#política-de-validación-del-fork); CI checks, platform smokes and review of both release artifact sets remain mandatory. These are CI commands:
 
 ```bash
 pnpm lint
@@ -46,21 +46,15 @@ pnpm test
 pnpm build
 ```
 
-For faster repeat typechecks use `pnpm tc` (or `pnpm tc:node`, `pnpm tc:web`, `pnpm tc:cli`); run `pnpm tc:node` after editing shared tests.
+CI can select the applicable typecheck (`pnpm tc`, `pnpm tc:node`, `pnpm tc:web` or `pnpm tc:cli`); these commands are not local prerequisites in the fork.
 
 Tests are the exception: add one only for logic where a silent regression is costly (parsers, security boundaries, data integrity, concurrency invariants), never for UI behavior or wiring; see [test anti-patterns](../docs/agents-md-refs/test-antipatterns.md). If your change affects UI or interaction behavior, verify it on the platforms it could impact.
 
 ### Targeting Local Tests
 
-Use `pnpm test`, not raw `vitest`: only it keeps the transform cache that makes repeat runs fast.
+Local validation is an exception limited to a concrete tooling change or patch owned by the fork. Justify why the narrow check is useful, bound its files and resources, and report the command, scope and result. An explicit task instruction requiring CI only overrides the exception. Git review, static inspection and editing are permitted without running suites.
 
-```bash
-pnpm test src/shared/automations/scheduling/automation-cron-input-validation.test.ts --maxWorkers=2
-pnpm test:changed src/main/runtime --maxWorkers=2   # staged, unstaged, and untracked changes
-pnpm test --changed=origin/main --maxWorkers=2      # also commits since the merge base
-```
-
-Affected tests follow Vitest's static import graph, so run suites explicitly for dynamic imports, fixtures, or subprocess inputs. Local affected tests do not replace CI. If a file passes alone but fails after others, add `// @orca-isolated-worker` to it.
+Use `pnpm test <owned-file.test.ts> --maxWorkers=2` for an authorized narrow test, rather than raw Vitest. Do not turn that exception into upstream suites, `test:changed` sweeps, broad typechecks, gates or builds. Run checks in the foreground with `timeout 900`. CI remains responsible for transitive coverage, dynamic imports, fixtures and subprocess inputs; a local pass cannot replace CI or release smokes.
 
 ## Pull Requests
 

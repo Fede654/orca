@@ -128,14 +128,14 @@ línea por entrada, campos separados por tabs, `#` para comentarios.
   **Ojo:** un cherry-pick puede aplicar mal sin dar conflicto. La detección de renombres
   lleva los cambios a las rutas viejas, pero un archivo nuevo queda en una carpeta que en
   el tag no existe y con imports que no resuelven: pasó con #38706. Todo backport se
-  verifica con sus tests sobre el tag antes de entrar a la serie.
+  verifica en CI con sus tests sobre el tag antes de entrar a la serie.
 - `topic <rama>@<adaptada>`: para un tema que, rebasado sobre `main`, ya no encaja con el
   tag base. Pasa cuando `main` reescribió o borró lo que el tema toca y el tag es
   anterior a eso. La rama `adapt/<tema>` se crea sobre el tag con el tema rearmado para
   él; suele bastar el commit del tema previo al rebase. `integrate.sh` la usa solo si
   está basada exactamente en el tag que integra. Con la próxima base vuelve a usar la
   rama de tema y avisa que hay que sacar la adaptación de la serie y retirar la rama: la
-  adaptación caduca sola. Se prueba con sus tests sobre el tag antes de entrar a la
+  adaptación caduca sola. Se prueba en CI con sus tests sobre el tag antes de entrar a la
   serie, igual que un backport.
   **No se resuelve a mano en la integración** algo que no sea un conflicto textual:
   `rerere` repite solo hunks en conflicto. Un ajuste fuera de ellos, como editar un test
@@ -260,12 +260,7 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
     existen en el fork por diseño, sin depender de `actions-guard.sh`.
   - Lo que no resuelve: un push usa los workflows del commit pusheado, no los de la rama
     por defecto. Por eso `main` se sigue sincronizando solo con `--sync-main`.
-- **No se compila ni se corren suites completas en la laptop** (13 GB). El lint completo
-  de Orca (`pnpm run lint`, con oxlint type-aware) la dejó sin memoria el 2026-11-05. En
-  la laptop: tests puntuales por archivo, oxlint y oxfmt sobre los archivos tocados,
-  siempre con tope de memoria
-  (`systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 …`). Lo completo va
-  al CI.
+- **Validación del fork en CI.** Tests/suites, gates, typechecks amplios y builds se ejecutan en CI; `check:changed` local no es requisito para push. Solo se permite la excepción puntual y justificada para tooling/parches propios descrita en la [política de validación](#política-de-validación-del-fork). La recomendación histórica de ejecutar tests por archivo en la laptop queda reemplazada por esa política.
 
 ## 8. Serie actual
 
@@ -397,7 +392,7 @@ Un hash no demuestra semántica: fuerza a revisar explícitamente el contenido.
 
 Para otra base, portar todos los temas a nuevas adaptaciones y revisar cambios
 de selectores, commits y hashes en un PR. No regenerar hashes para silenciar
-pérdidas. Ejecutar dry-run y tests de los dueños de los comportamientos cambiados.
+pérdidas. Ejecutar el dry-run del integrador y los tests de los comportamientos cambiados en CI. La reproducción local del árbol por operaciones git es revisión estática permitida.
 Canarios también requieren plan revisado. El integrador copia `fork/` y FORK.md
 del commit de preparación en un commit separado: así viajan los selectores,
 verificador y plan actualizados sin reescribir la adaptación histórica.
@@ -681,6 +676,13 @@ Pasar --evidence /ruta/privada/promocion281.json al promotor. Ese archivo fija r
 
 fork/promote-release.test.py ejecuta main con doble controlado de subprocess/GitHub y efectos persistentes entre invocaciones: barreras previas sin mutaciones, draft parcial sin clobber, respuestas perdidas tras create/upload/edit, bytes remotos distintos y rechazo del lease antes de publicar. Las pruebas del ledger no sustituyen estas pruebas del promotor.
 
-## Excepción de validación para v1.4.290
+## Política de validación del fork
 
-Por instrucción explícita de Fede, todos los tests, gate, typechecks y builds de esta preparación corren exclusivamente en CI. La preparación local se limita a lectura segura, edición, revisión estática y reproducción de árboles por git. Orky revisa candidato/pins/plan antes de autorizar CI/tag y activa explícitamente hub-release si está disabled_manually. El diseño mantiene un único workflow propio, contents:read, validation_only y builds dependientes de validation. La restauración del indicador Antigravity de290 se documenta como item10 separado en fork/review-290.md; no se retira un parche del fork por esa restauración.
+Esta política permanente de Fede reemplaza las indicaciones anteriores de este documento, AGENTS.md y CONTRIBUTING.md que pedían suites, gates, typechecks amplios o builds locales. Los registros de validaciones locales de releases anteriores describen hechos históricos, no autorizan repetirlos ni son requisitos actuales.
+
+- Tests/suites, gates (incluido `pnpm check:changed`), typechecks amplios y builds corren en CI. No se exige un gate local antes del push. No se restauran workflows upstream ni se multiplican pipelines para cumplir esta política.
+- Se permite revisión git/estática y edición local. Una excepción local debe ser puntual, acotada y justificada sobre tooling o parches propios del fork; debe informar propósito, comando exacto, archivos/alcance, límites de recursos y resultado. La excepción no habilita suites upstream, barridos de tests afectados, typechecks amplios ni builds. Una instrucción explícita de tarea que exija exclusivamente CI prevalece sobre la excepción.
+- El job validation de hub-release mantiene contratos del tooling, gate y validación renderizada aislada. Las dependencias necesarias, incluidas mobile y Chromium para fixtures, se instalan en CI. Una comprobación local puntual nunca sustituye esos controles.
+- La política no reduce smokes ni revisión previa de artifacts: Linux AppImage y latest-linux.yml, DMG ARM64, recibos exactos e integridad deben comprobarse antes de publicar. Se mantienen staging privado, promoción separada por ID, evidencia durable, lease/fence/CAS y publicación del SHA aprobado exacto.
+
+Para v1.4.290 sigue vigente la instrucción más estricta de no ejecutar tests, gates, typechecks ni builds locales; esta actualización documental no ejecuta validaciones. Orky revisa candidato/pins/plan antes de autorizar CI/tag y activa explícitamente hub-release si está disabled_manually. Se conserva un único workflow propio con contents:read, validation_only y builds dependientes de validation. La investigación del indicador Antigravity se documenta como item10 separado en fork/review-290.md.
