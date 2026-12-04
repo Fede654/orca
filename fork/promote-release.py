@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import zipfile
@@ -27,6 +28,28 @@ def api(path):
 
 def pages(path):
     return json.loads(command('gh', 'api', '--paginate', '--slurp', path))
+
+
+def approved_dispatch(args, run, tag_object):
+    if run['event'] == 'push' and args.approved_dispatch is None:
+        return None
+    if (run['event'] != 'workflow_dispatch' or args.approved_dispatch is None
+            or args.approved_dispatch_sha256 is None):
+        raise ValueError('run event requires explicit approved dispatch evidence')
+    raw = args.approved_dispatch.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != args.approved_dispatch_sha256:
+        raise ValueError('approved dispatch evidence digest mismatch')
+    expected = dict(schemaVersion=1, approvedBy='Orky', repoId=1432470272,
+                    workflowId=409894392, workflowPath='.github/workflows/hub-release.yml',
+                    event='workflow_dispatch', run=args.run, attempt=run['run_attempt'],
+                    commit=args.commit, tag=args.tag, tagObject=tag_object,
+                    inputs=dict(ref=args.tag, fork_version=args.tag.removeprefix('v'),
+                                validation_only=False))
+    if (json.loads(raw) != expected or str(run.get('id')) != args.run
+            or run.get('head_branch') != args.tag
+            or run.get('path') != expected['workflowPath'] or not tag_object):
+        raise ValueError('dispatch is not the explicitly approved immutable tag build')
+    return dict(sha256=args.approved_dispatch_sha256, approval=expected)
 
 
 def download_staging(root, args, run):
@@ -70,6 +93,12 @@ def download_staging(root, args, run):
                 or job['head_sha'] != args.commit or len(smoke) != 1
                 or smoke[0]['status'] != 'completed' or smoke[0]['conclusion'] != 'success'):
             raise ValueError('platform job/smoke is not successful: ' + job_name)
+        if args.approved_dispatch is not None:
+            logs = command('gh', 'api', f'repos/{REPO}/actions/jobs/{job["id"]}/logs')
+            for name, value in [('ref', args.tag if platform == 'linux' else args.commit),
+                                ('FORK_VERSION_IN', args.tag.removeprefix('v'))]:
+                if not re.search(r'(?m)^.*\b' + name + ': ' + re.escape(value) + r'\s*$', logs):
+                    raise ValueError('dispatch platform inputs are not proven by job logs: ' + name)
         evidence[platform] = dict(artifactId=artifact['id'], digest=artifact['digest'],
                                   attempt=attempt, jobId=job['id'])
     return evidence
@@ -88,7 +117,11 @@ def main():
         parser.add_argument('--' + name, required=True)
     parser.add_argument('--publish', action='store_true')
     parser.add_argument('--evidence', type=Path, required=True)
+    parser.add_argument('--approved-dispatch', type=Path)
+    parser.add_argument('--approved-dispatch-sha256')
     args = parser.parse_args()
+    if bool(args.approved_dispatch) != bool(args.approved_dispatch_sha256):
+        raise ValueError('dispatch approval file and digest must be supplied together')
     ledger = ['python3', str(HERE / 'release-ledger.py'), '--db', args.db]
     identity = ['--repo', 'stablyai/orca', '--release-id', args.release_id]
     row = json.loads(command(*ledger, 'get', *identity))['result']['release']
@@ -103,21 +136,25 @@ def main():
         raise ValueError('repository identity changed')
     run = api(f'repos/{REPO}/actions/runs/{args.run}')
     if (run['head_sha'] != args.commit or run['status'] != 'completed' or run['conclusion'] != 'success'
-            or run['event'] != 'push' or run['workflow_id'] != 409894392
+            or run['workflow_id'] != 409894392
             or run['head_repository']['id'] != 1432470272
             or run['run_attempt'] != row['attempt']):
         raise ValueError('run is not the approved successful candidate/attempt')
     tag = api(f'repos/{REPO}/git/ref/tags/{args.tag}')['object']
+    tag_object = tag['sha'] if tag['type'] == 'tag' else None
     if tag['type'] == 'tag':
         tag = api(f'repos/{REPO}/git/tags/{tag["sha"]}')['object']
     if tag['type'] != 'commit' or tag['sha'] != args.commit:
         raise ValueError('immutable tag does not name candidate')
+    dispatch = approved_dispatch(args, run, tag_object)
     with tempfile.TemporaryDirectory(prefix='orca-promote-') as temp:
         root = Path(temp)
         platforms = download_staging(root, args, run)
         expected = assets.verify(root, args.commit, args.tag, args.run)
         evidence = dict(repoId=repo['id'], commit=args.commit, tag=args.tag,
                         run=args.run, attempt=run['run_attempt'], platforms=platforms, assets=expected)
+        if dispatch is not None:
+            evidence['approvedDispatch'] = dispatch
         save_evidence(args.evidence, evidence)
         print(json.dumps(evidence))
         if not args.publish:

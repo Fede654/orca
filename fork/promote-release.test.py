@@ -22,6 +22,9 @@ class GitHubWorld:
     def __init__(self):
         self.run = dict(head_sha=COMMIT, status='completed', conclusion='success', event='push',
                         workflow_id=409894392, head_repository={'id': 1432470272}, run_attempt=2)
+        self.tag = {'type': 'commit', 'sha': COMMIT}
+        self.job_logs = {201: f'ref: {TAG}\nFORK_VERSION_IN: {TAG[1:]}\n',
+                         202: f'ref: {COMMIT}\nFORK_VERSION_IN: {TAG[1:]}\n'}
         self.row = dict(state='building', integration_commit=COMMIT, fork_tag=TAG, run_id='99',
                         intent_kind='release-promote', intent_id='promote-99', attempt=2)
         self.files = {'orca-linux.AppImage': b'appimage', 'orca-macos-arm64.dmg': b'dmg'}
@@ -95,11 +98,15 @@ class GitHubWorld:
             elif path.endswith('/actions/runs/99'):
                 result = self.run
             elif '/git/ref/tags/' in path:
+                result = {'object': self.tag}
+            elif '/git/tags/' in path:
                 result = {'object': {'type': 'commit', 'sha': COMMIT}}
             elif '/artifacts?' in path:
                 result = [{'artifacts': self.artifacts}]
             elif '/jobs?' in path:
                 result = [{'jobs': self.jobs[int(path.split('/attempts/')[1].split('/')[0])]}]
+            elif '/jobs/' in path and path.endswith('/logs'):
+                return self.job_logs[int(path.split('/jobs/')[1].split('/')[0])]
             elif '/releases?' in path:
                 result = [[self.release_data()] if self.release else []]
             elif '/releases/tags/' in path and self.release['draft']:
@@ -149,12 +156,71 @@ class PromotionTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def promote(self):
+    def promote(self, approval=None, digest=None):
         argv = ['promote-release.py', '--commit', COMMIT, '--tag', TAG, '--run', '99',
                 '--db', '/unused/state.sqlite', '--release-id', '42', '--owner', 'worker',
                 '--token', 'token', '--fence', '2', '--evidence', str(self.evidence), '--publish']
+        if approval is not None:
+            argv += ['--approved-dispatch', str(approval), '--approved-dispatch-sha256', digest]
         with patch('sys.argv', argv), patch.object(promoter.subprocess, 'check_output', self.world.execute), redirect_stdout(io.StringIO()):
             promoter.main()
+
+    def dispatch_approval(self):
+        self.world.run.update(event='workflow_dispatch', id=99, head_branch=TAG,
+                              path='.github/workflows/hub-release.yml')
+        self.world.tag = {'type': 'tag', 'sha': 'c' * 40}
+        data = dict(schemaVersion=1, approvedBy='Orky', repoId=1432470272,
+                    workflowId=409894392, workflowPath='.github/workflows/hub-release.yml',
+                    event='workflow_dispatch', run='99', attempt=2, commit=COMMIT,
+                    tag=TAG, tagObject='c' * 40,
+                    inputs=dict(ref=TAG, fork_version=TAG[1:], validation_only=False))
+        approval = Path(self.temp.name) / 'approved-dispatch.json'
+        approval.write_text(json.dumps(data))
+        return approval, hashlib.sha256(approval.read_bytes()).hexdigest()
+
+    def test_explicit_dispatch_retains_receipts_retry_attempts_and_remote_byte_guards(self):
+        approval, digest = self.dispatch_approval()
+        self.world.seed_draft({'orca-linux.AppImage': b'appimage'})
+        self.promote(approval, digest)
+        saved = json.loads(self.evidence.read_text())
+        self.assertEqual(saved['approvedDispatch']['sha256'], digest)
+        self.assertEqual(saved['platforms']['linux']['attempt'], 1)
+        self.assertEqual(saved['platforms']['macos']['attempt'], 2)
+        self.assertEqual(self.world.remote, self.world.files)
+        self.assertFalse(self.world.release['draft'])
+
+    def test_dispatch_requires_approval_and_exact_run_inputs_tag_and_job_evidence(self):
+        for failure in ['no-approval', 'digest', 'event', 'branch', 'path', 'run-id',
+                        'tag-object', 'inputs', 'linux-log', 'macos-log']:
+            with self.subTest(failure=failure):
+                self.world = GitHubWorld()
+                approval, digest = self.dispatch_approval()
+                if failure == 'no-approval':
+                    approval = None
+                elif failure == 'digest':
+                    digest = '0' * 64
+                elif failure == 'event':
+                    self.world.run['event'] = 'pull_request'
+                elif failure == 'branch':
+                    self.world.run['head_branch'] = 'feat/integration'
+                elif failure == 'path':
+                    self.world.run['path'] = '.github/workflows/other.yml'
+                elif failure == 'run-id':
+                    self.world.run['id'] = 100
+                elif failure == 'tag-object':
+                    self.world.tag['sha'] = 'd' * 40
+                elif failure == 'inputs':
+                    data = json.loads(approval.read_text())
+                    data['inputs']['validation_only'] = True
+                    approval.write_text(json.dumps(data))
+                    digest = hashlib.sha256(approval.read_bytes()).hexdigest()
+                else:
+                    job = 201 if failure == 'linux-log' else 202
+                    self.world.job_logs[job] = 'ref: wrong\nFORK_VERSION_IN: wrong\n'
+                with self.assertRaises(ValueError):
+                    self.promote(approval, digest)
+                self.assertEqual(self.world.mutations, [])
+                self.assertEqual(self.world.row['intent_id'], 'promote-99')
 
     def test_rejects_incomplete_run_platform_smoke_or_archive_before_mutation(self):
         for failure in ['run-status', 'run-failure', 'run-sha', 'job-status', 'job-failure', 'smoke', 'missing-macos', 'asset', 'manifest']:
