@@ -91,7 +91,7 @@ export function createRichMarkdownTable(htmlSuperscriptLinks: boolean) {
         }
       })
       let index = 0
-      return original ? table.replace(/\0/g, () => original[index++]) : table
+      return (original ? table.replace(/\0/g, () => original[index++]) : table).trim()
     }
   })
 }
