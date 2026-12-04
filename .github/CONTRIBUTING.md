@@ -37,7 +37,7 @@ Put project-owned types in `.ts` files. `.d.ts` is reserved for ambient shims (e
 
 ## Checks Before Opening a PR
 
-Run the same checks CI runs, after the `mobile/` install above:
+In this fork, run functional tests, suites, the complete gate, broad typechecks and builds in CI, with the `mobile/` dependencies installed there. A local `pnpm check:changed` pass is not required before pushing or opening a PR. The governing policy is [FORK.md](../FORK.md#política-de-validación-del-fork); CI checks, platform smokes and review of both release artifact sets remain mandatory. Before pushing, run basic formatting, syntax checks and lint on touched files with bounded resources, using available tools. These broad commands belong in CI:
 
 ```bash
 pnpm lint
@@ -46,21 +46,15 @@ pnpm test
 pnpm build
 ```
 
-For faster repeat typechecks use `pnpm tc` (or `pnpm tc:node`, `pnpm tc:web`, `pnpm tc:cli`); run `pnpm tc:node` after editing shared tests.
+CI can select the applicable typecheck (`pnpm tc`, `pnpm tc:node`, `pnpm tc:web` or `pnpm tc:cli`); these commands are not local prerequisites in the fork.
 
 Tests are the exception: add one only for logic where a silent regression is costly (parsers, security boundaries, data integrity, concurrency invariants), never for UI behavior or wiring; see [test anti-patterns](https://github.com/stablyai/orca/blob/main/docs/agents-md-refs/test-antipatterns.md). If your change affects UI or interaction behavior, verify it on the platforms it could impact.
 
 ### Targeting Local Tests
 
-Use `pnpm test`, not raw `vitest`: only it keeps the transform cache that makes repeat runs fast.
+Basic local checks are expected before pushing: formatting, syntax and lint restricted to touched files. Use available tools in the foreground with a timeout and bounded resources, and report each command, scope and result. Do not install or repair a large toolchain just to run them; report the limitation and use CI when that would be necessary. Git review, static inspection and editing remain permitted.
 
-```bash
-pnpm test src/shared/automations/scheduling/automation-cron-input-validation.test.ts --maxWorkers=2
-pnpm test:changed src/main/runtime --maxWorkers=2   # staged, unstaged, and untracked changes
-pnpm test --changed=origin/main --maxWorkers=2      # also commits since the merge base
-```
-
-Affected tests follow Vitest's static import graph, so run suites explicitly for dynamic imports, fixtures, or subprocess inputs. Local affected tests do not replace CI. If a file passes alone but fails after others, add `// @orca-isolated-worker` to it.
+Do not run functional tests, upstream suites, affected-test sweeps, repository-wide lint, heavy type-aware analysis, the full `check:changed` gate, broad typechecks or builds locally. Exceptional validation of fork tooling or patches must be narrow and justified, and reported before execution; it does not authorize functional or heavy checks by default. CI owns functional tests, transitive coverage, the full gate, packages and smokes. Local basic checks cannot replace CI or review of release artifacts.
 
 ## Pull Requests
 
