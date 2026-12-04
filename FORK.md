@@ -680,3 +680,7 @@ La promoción ahora exige status completed del run aprobado y consulta los jobs 
 Pasar --evidence /ruta/privada/promocion281.json al promotor. Ese archivo fija repoID, candidato/tag/run/attempt aprobado, IDs/digests de artifacts, jobIDs y attempts por plataforma; su sidecar .release.json fija releaseID. Una recuperación debe coincidir con esos datos; no se reemplazan al reintentar. La intención sigue pendiente hasta reconciliación externa comprobada.
 
 fork/promote-release.test.py ejecuta main con doble controlado de subprocess/GitHub y efectos persistentes entre invocaciones: barreras previas sin mutaciones, draft parcial sin clobber, respuestas perdidas tras create/upload/edit, bytes remotos distintos y rechazo del lease antes de publicar. Las pruebas del ledger no sustituyen estas pruebas del promotor.
+
+## Excepción de validación para v1.4.290
+
+Por instrucción explícita de Fede, todos los tests, gate, typechecks y builds de esta preparación corren exclusivamente en CI. La preparación local se limita a lectura segura, edición, revisión estática y reproducción de árboles por git. Orky revisa candidato/pins/plan antes de autorizar CI/tag y activa explícitamente hub-release si está disabled_manually. El diseño mantiene un único workflow propio, contents:read, validation_only y builds dependientes de validation. La restauración del indicador Antigravity de290 se documenta como item10 separado en fork/review-290.md; no se retira un parche del fork por esa restauración.

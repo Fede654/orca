@@ -1,4 +1,4 @@
-# Preparación v1.4.290: borrador, no autoriza publicación
+# Preparación v1.4.290: revisión previa a CI, sin autorización de publicación
 
 Upstream releaseID 468864176; tag commit 5c2e28d1e17ae3f61c89ba78c667e685485e3dab. Fork repoID 1432470272. Base publicada anterior 1da19a74907b7f5a7d0ad8c3c104fe2128e08c0f.
 
@@ -6,7 +6,7 @@ Se conservan tooling, template parcial, perfil configurable, STT OggOpus segment
 
 CI propuesto en único workflow propio: job validation con invariantes Python y gate, input validation_only para revisión sin artifacts; builds dependen del job. Permisos contents:read conservados. Workflow remoto disabled_manually, no activado. No se ejecutaron tests, typechecks ni builds locales por instrucción explícita de Fede. Setup automático falló en bun postinstall por falta de @oven/bun-linux-x64, sin suites observadas.
 
-PENDIENTE antes de candidato aprobable: separar adaptaciones290 y publicar pins nuevos sin reescribir281; actualizar series/plan/hashes retenidos; demostrar reproducción del árbol completo por git; revisar pruebas updater ante módulos extraídos; revisar comandos CI con instalación real; registrar identidad290/lease y soltar en handoff. El plan281 presente todavía NO es válido para290. Este borrador no está listo para tag/build.
+Preparación completada: seis adaptaciones290 nuevas con pins remotos, series/plan/hashes actualizados y árbol completo reproducido por git apply --cached --3way en índice temporal. Resultado idéntico a candidato63af7786fe: tree01e62e1bb74af720858ba038531fb1d82991c794; los cambios posteriores a ese punto son documentación. No se ejecutó el verificador ni suites locales. Pruebas del updater ajustadas a módulos extraídos y streaming del feed. Pendiente validación CI autorizada por Orky, incluida instalación y comprobación renderizada; no afirmar resultados que todavía no existen.
 
 Publicación: Orky revisa candidato exacto, autoriza CI/tag y activa explícitamente workflow; después revisa AppImage/latest-linux.yml/DMG ARM64 privados y sus recibos. Mantener building hasta promoción separada, intención previa por ledger único, inspección sin --publish y evidencia durable, reconciliar draft por ID y bytes remotos antes de público. No ancestry merge, nuevos tags por capacidad ni runs duplicados.
 
