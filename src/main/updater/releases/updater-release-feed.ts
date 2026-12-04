@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { forkAwareAppVersion } from '../../../shared/fork-build'
 import { holdForDaemonProtocol } from './updater-daemon-protocol-hold'
 import { getReleaseDownloadUrl } from './updater-release-readiness'
 import { resolveDefaultReleaseFeed } from './resolve-default-release-feed'
@@ -13,7 +14,7 @@ export abstract class UpdaterReleaseFeed extends UpdaterInstallExecution {
   ): Promise<'ready' | 'not-available'> {
     const attemptId = this.checkAttempts.activeId
     // Pin the concrete tag because latest/download can move between check and download; stable checks exclude prereleases.
-    const currentVersion = app.getVersion()
+    const currentVersion = forkAwareAppVersion(app.getVersion())
     const team = this.getTeamUpdatePolicy?.()
     let resolved
     try {
