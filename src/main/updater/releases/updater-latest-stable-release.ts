@@ -1,3 +1,4 @@
+import { FORK_BUILD, getAppReleaseRepo, isForkReleaseVersion } from '../../../shared/fork-build'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import { isPrereleaseVersion, isValidVersion } from './updater-fallback'
@@ -9,7 +10,8 @@ import {
 import { raceWithAbort } from './updater-release-delay'
 import { isHeldForDaemonProtocol } from './updater-daemon-protocol-hold'
 
-const LATEST_RELEASE_URL = 'https://github.com/stablyai/orca/releases/latest'
+const RELEASE_REPO = getAppReleaseRepo()
+const LATEST_RELEASE_URL = `https://github.com/${RELEASE_REPO}/releases/latest`
 let inFlightLatestReleaseTag: Promise<string | null> | null = null
 
 async function resolveLatestStableTagName(signal?: AbortSignal): Promise<string | null> {
@@ -28,13 +30,19 @@ async function resolveLatestStableTagName(signal?: AbortSignal): Promise<string 
         return null
       }
       const target = new URL(response.redirectUrl, LATEST_RELEASE_URL)
-      const match = target.pathname.match(/^\/stablyai\/orca\/releases\/tag\/([^/]+)$/)
+      const prefix = `/${RELEASE_REPO}/releases/tag/`
+      const match = target.pathname.startsWith(prefix)
+        ? target.pathname.slice(prefix.length).match(/^([^/]+)$/)
+        : null
       if (target.origin !== 'https://github.com' || !match) {
         return null
       }
       const tag = decodeURIComponent(match[1])
       const version = normalizeTagToVersion(tag)
-      return !isValidVersion(version) || isPrereleaseVersion(version) ? null : tag
+      return !isValidVersion(version) ||
+        (FORK_BUILD ? !isForkReleaseVersion(version) : isPrereleaseVersion(version))
+        ? null
+        : tag
     } catch {
       return null
     }
