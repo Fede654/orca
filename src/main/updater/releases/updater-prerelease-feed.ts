@@ -1,3 +1,5 @@
+import { isForkReleaseVersion } from '../../../shared/fork-build'
+import { meetsReleaseMinimumVersion } from './updater-release-policy'
 import { compareVersions, isPrereleaseVersion } from './updater-fallback'
 import { fetchReleaseFeedTags } from './updater-release-feed-fetch'
 import { getPlatformManifestStatus, type PlatformManifestStatus } from './updater-release-readiness'
@@ -118,7 +120,7 @@ export async function fetchNewerReleaseTagsWithReadiness(
   const candidates = (list: ReleaseFeedTag[]): ReleaseFeedTag[] => {
     const channel = selectChannelCandidates(list, includePrerelease, options.releaseFilter)
     return minimum
-      ? channel.filter(({ version }) => compareVersions(version, minimum) >= 0)
+      ? channel.filter(({ version }) => meetsReleaseMinimumVersion(version, minimum))
       : channel
   }
   const resolveOptions = {
@@ -222,7 +224,7 @@ function selectChannelCandidates(
   }
   return includePrerelease
     ? tags.filter(({ tag }) => !isPerfPrereleaseTag(tag))
-    : tags.filter(({ version }) => !isPrereleaseVersion(version))
+    : tags.filter(({ version }) => !isPrereleaseVersion(version) || isForkReleaseVersion(version))
 }
 
 async function resolveNewerReleaseTags(
