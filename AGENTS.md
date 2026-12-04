@@ -4,8 +4,11 @@
 
 # Checks
 
-- Gate: `pnpm check:changed` runs format, lint, typecheck and the tests your change affects. Run it once when done. Never `--no-verify`.
-- **While iterating**: run only what you touched: `pnpm test <file.test.ts> --maxWorkers=2`, `pnpm tc:node|tc:web|tc:cli`, `pnpm exec oxlint <files>`, `pnpm exec oxfmt --write <files>`. Transitive tests and the full suite are CI's job ([details](.github/CONTRIBUTING.md#targeting-local-tests)).
+- **Fork policy**: Follow [FORK.md](FORK.md#política-de-validación-del-fork). Before pushing, run basic formatting, syntax checks and lint on touched files only, with bounded resources. Tests, functional checks, suites, the complete gate (`pnpm check:changed`), broad typechecks and builds run in CI; a local gate is not required. Keep platform smokes and prepublication artifact review mandatory. Never `--no-verify`.
+- **Local scope**: Use available tools without installing or repairing a large toolchain. Do not run repository-wide lint, heavy type-aware analysis, affected-test sweeps, functional tests or builds locally. Report commands, scope, limits and results; if a basic check needs heavy setup, report the limit and leave it to CI. Report any exceptional tooling/patch validation before executing it; the exception does not authorize functional or heavy checks by default.
+- Run checks in the foreground with `timeout 900`. Don't background them and poll with `sleep`.
+- Stacked PRs: `ORCA_CODE_QUALITY_BASE=<ref>` or `--base=<ref>`; `--base=HEAD` covers only uncommitted edits.
+- CI: `gh pr checks --watch` or `gh run watch <id> --compact --exit-status` (no polling). Read failures with `gh run view <id> --log-failed`; for long logs, filter with `grep -nE "error|FAIL|✗"` instead of tailing.
 
 # Repo Rules
 
