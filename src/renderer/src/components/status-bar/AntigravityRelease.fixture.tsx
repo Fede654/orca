@@ -92,10 +92,32 @@ export const lifecycle = defineFixture({
     )
     useAppStore.setState({ statusBarItems: ['antigravity'] })
     await until(() => hasPercentages([21, 42, 63, 84]), 'Enabled toggle did not restore usage')
-    useAppStore.setState({ detectedAgentIds: [] })
+    // WSL can report a valid reading even when host PATH detection misses agy.
+    useAppStore.setState({
+      detectedAgentIds: [],
+      rateLimits: createEmptyRateLimitState({ antigravity: reading() })
+    })
+    await until(() => hasPercentages([11, 32, 53, 74]), 'Host detection hid a valid reading')
+    useAppStore.setState({
+      rateLimits: createEmptyRateLimitState({
+        antigravity: {
+          provider: 'antigravity',
+          session: null,
+          weekly: null,
+          updatedAt: 1_800_000_001_000,
+          status: 'unavailable',
+          error: 'The Antigravity CLI (agy) was not found on this machine.',
+          usageMetadata: {
+            source: 'cli',
+            attemptedSources: ['cli'],
+            failureKind: 'cli-unavailable'
+          }
+        }
+      })
+    })
     await until(
       () => !frame.querySelector('[data-usage-trigger]'),
-      'Undetected agy kept usage visible'
+      'Missing agy with unavailable usage kept the indicator visible'
     )
     for (const failure of ['unavailable', 'signed-out', 'invalid-payload'] as const) {
       useAppStore.setState({
