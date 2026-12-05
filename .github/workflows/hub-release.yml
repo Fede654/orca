@@ -30,7 +30,7 @@ jobs:
   validation:
     if: github.repository == 'Fede654/orca'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       ORCA_BACKGROUND_LAUNCH: '1'
     steps:
@@ -63,6 +63,19 @@ jobs:
           path: .cache/fork-identity-contract.log
           if-no-files-found: warn
           retention-days: 30
+      - name: Fork behavior contracts
+        run: >-
+          timeout 900 pnpm test
+          src/main/orcad/browser-providers/electron/electron-sidecar-persistent-profile.test.ts
+          src/main/runtime/speech/runtime-mobile-dictation-pin.test.ts
+          src/main/runtime/speech/runtime-mobile-speech-catalog.test.ts
+          src/main/speech/remote-stt-endpoint-store.test.ts
+          src/main/speech/remote-stt-opus.test.ts
+          src/main/speech/remote-stt-segmented-session.test.ts
+          src/main/updater/releases/updater-fork-release-feed.test.ts
+          src/renderer/src/components/editor/markdown/render-mode/markdown-rich-mode-footnotes.test.ts
+          src/renderer/src/components/editor/rich-markdown/footnotes/rich-markdown-footnotes.test.ts
+          --maxWorkers=2 --reporter=verbose
       - name: Antigravity provider contracts
         run: timeout 900 pnpm test src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts src/main/rate-limits/providers/antigravity/antigravity-usage-credential-gate.test.ts src/main/rate-limits/providers/antigravity/antigravity-usage-response.test.ts --maxWorkers=2
       - name: Install isolated renderer browser
@@ -80,14 +93,33 @@ jobs:
           path: .cache/antigravity-release
           if-no-files-found: warn
           retention-days: 30
-      - name: Changed code gate
-        env:
-          ORCA_CODE_QUALITY_BASE: 5c2e28d1e17ae3f61c89ba78c667e685485e3dab
+      - name: Verify remote speech setup through Electron
         run: |
           set -euo pipefail
-          git cat-file -e "$ORCA_CODE_QUALITY_BASE^{commit}"
-          test "$(git merge-base "$ORCA_CODE_QUALITY_BASE" HEAD)" = "$ORCA_CODE_QUALITY_BASE"
-          timeout 900 pnpm check:changed --base="$ORCA_CODE_QUALITY_BASE"
+          if ! command -v xvfb-run >/dev/null || ! command -v xauth >/dev/null; then
+            timeout 120 sudo apt-get update
+            timeout 180 sudo apt-get install -y --no-install-recommends xvfb xauth
+          fi
+          mkdir -p .cache
+          timeout 900 xvfb-run --auto-servernum pnpm run test:e2e \
+            tests/e2e/golden-journeys/golden-remote-speech-server.spec.ts \
+            --workers=1 --reporter=list 2>&1 | tee .cache/fork-remote-speech-golden.log
+      - name: Keep remote speech golden receipt
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fork-remote-speech-golden
+          path: .cache/fork-remote-speech-golden.log
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Changed code gate
+        run: |
+          set -euo pipefail
+          base="$(node -p "require('./fork/integration-plan.json').baseCommit")"
+          [[ "$base" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "$base^{commit}"
+          test "$(git merge-base "$base" HEAD)" = "$base"
+          ORCA_CODE_QUALITY_BASE="$base" timeout 900 pnpm check:changed --base="$base"
 
   appimage:
     needs: validation

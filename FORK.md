@@ -53,20 +53,23 @@ a diario. Cada parche de la serie es una deuda que se paga en cada integración.
    conflicto futuro.
 5. **No tocar** `package.json` (versión, scripts), lockfiles ni los workflows de upstream
    desde una rama de tema.
-6. **La integración no inventa código.** Si un tema no aplica, se arregla en su rama; en
-   la integración solo se resuelven diferencias entre `main` y el tag (sección 6).
+6. **La integración reproduce la serie revisada.** Si un tema no aplica o pierde
+   comportamiento, se corrige en su rama o en una adaptación para la base. Los conflictos
+   textuales entre `main` y el tag solo pueden resolverse dentro del integrador y con una
+   resolución revisada y reproducible (sección 6).
 
 ## 3. Ramas y tags
 
-| Ref                         | Qué es                                                                                                                                                                                                                                                                 | Quién la mueve                                                   |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `main`                      | Espejo de `stablyai/orca` `main`. **Nunca** se commitea en ella.                                                                                                                                                                                                       | `fork/actions-guard.sh --sync-main` (nunca el botón _Sync fork_) |
-| `feat/<tema>`, `fix/<tema>` | Ramas de tema, basadas en upstream `main`. Una por tema. Origen de los PRs a upstream.                                                                                                                                                                                 | Su dueño                                                         |
-| `backport/<tema>`           | Commit de upstream adaptado a un tag base, cuando no aplica tal cual. Sale cuando el tag lo contiene.                                                                                                                                                                  | Quien integra                                                    |
-| `adapt/<tema>`              | Rama de tema rearmada sobre el tag base, cuando la versión sobre `main` no aplica a ese tag. Vale solo para ese tag.                                                                                                                                                   | Quien integra                                                    |
-| `fork/tooling`              | Tema `fork-only`: esta doctrina, `fork/` y `.github/workflows/hub-release.yml`. Siempre primero en la serie.                                                                                                                                                           | Quien mantiene el fork                                           |
-| `feat/integration`          | **Rama destino y rama por defecto del fork**: tag de upstream + la serie, lineal. Muestra el estado que instalan los hubs. Se regenera (force push) en cada integración. **No es rama de trabajo**: lo que se commitea ahí a mano se pierde en la próxima integración. | `fork/integrate.sh`                                              |
-| `vX.Y.Z-hub.N`              | Tag anotado e **inmutable** sobre `feat/integration`. Dispara la build y la release. **Es lo que instalan los hubs.**                                                                                                                                                  | `fork/integrate.sh`                                              |
+| Ref                         | Qué es                                                                                                                                                                                                                                          | Quién la mueve                                                   |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `main`                      | Espejo de `stablyai/orca` `main`. **Nunca** se commitea en ella.                                                                                                                                                                                | `fork/actions-guard.sh --sync-main` (nunca el botón _Sync fork_) |
+| `feat/<tema>`, `fix/<tema>` | Ramas de tema, basadas en upstream `main`. Una por tema. Origen de los PRs a upstream.                                                                                                                                                          | Su dueño                                                         |
+| `backport/<tema>`           | Commit de upstream adaptado a un tag base, cuando no aplica tal cual. Sale cuando el tag lo contiene.                                                                                                                                           | Quien integra                                                    |
+| `adapt/<tema>`              | Rama de tema rearmada sobre el tag base, cuando la versión sobre `main` no aplica a ese tag. Vale solo para ese tag.                                                                                                                            | Quien integra                                                    |
+| `fork/tooling`              | Tema `fork-only`: esta doctrina, `fork/` y `.github/workflows/hub-release.yml`. Siempre primero en la serie.                                                                                                                                    | Quien mantiene el fork                                           |
+| `prepare/*`                 | Preparación de una base con rama, serie, plan fijado y referencia del árbol candidato para revisión.                                                                                                                                            | Quien integra                                                    |
+| `feat/integration`          | **Rama destino y rama por defecto del fork**: tag de upstream + la serie, lineal. Muestra el estado que instalan los hubs. Se regenera (force push) en cada integración. Se prohíben los commits directos y los movimientos manuales de la ref. | `fork/integrate.sh`                                              |
+| `vX.Y.Z-hub.N`              | Tag anotado e **inmutable** sobre `feat/integration`. Dispara la build y la release. **Es lo que instalan los hubs.**                                                                                                                           | `fork/integrate.sh`                                              |
 
 - `X.Y.Z` es la release de upstream usada como base (su tag `vX.Y.Z`). `N` arranca en 1
   por cada base y sube en cada reintegración sobre la misma base (otro tema, otro fix).
@@ -128,15 +131,16 @@ línea por entrada, campos separados por tabs, `#` para comentarios.
   **Ojo:** un cherry-pick puede aplicar mal sin dar conflicto. La detección de renombres
   lleva los cambios a las rutas viejas, pero un archivo nuevo queda en una carpeta que en
   el tag no existe y con imports que no resuelven: pasó con #38706. Todo backport se
-  verifica en CI con sus tests sobre el tag antes de entrar a la serie.
+  verifica sobre el tag con las pruebas locales aplicables y la cobertura de CI que
+  corresponda.
 - `topic <rama>@<adaptada>`: para un tema que, rebasado sobre `main`, ya no encaja con el
   tag base. Pasa cuando `main` reescribió o borró lo que el tema toca y el tag es
   anterior a eso. La rama `adapt/<tema>` se crea sobre el tag con el tema rearmado para
   él; suele bastar el commit del tema previo al rebase. `integrate.sh` la usa solo si
   está basada exactamente en el tag que integra. Con la próxima base vuelve a usar la
   rama de tema y avisa que hay que sacar la adaptación de la serie y retirar la rama: la
-  adaptación caduca sola. Se prueba en CI con sus tests sobre el tag antes de entrar a la
-  serie, igual que un backport.
+  adaptación caduca sola. Se verifica sobre el tag con la misma política de pruebas que
+  un backport.
   **No se resuelve a mano en la integración** algo que no sea un conflicto textual:
   `rerere` repite solo hunks en conflicto. Un ajuste fuera de ellos, como editar un test
   que en `main` ya no existe, se perdería en la próxima corrida sin aviso.
@@ -152,56 +156,57 @@ Reglas de salida, que `integrate.sh` aplica y avisa:
 
 ## 6. Integración
 
-`fork/integrate.sh` arma la rama destino. Hace solo cherry-picks, no compila ni corre
-suites, así que es liviano para la laptop.
+`fork/integrate.sh` reproduce la serie con `cherry-pick -x` desde un worktree desacoplado
+en el tag base. Verifica el plan y los archivos retenidos, incorpora la metadata de
+preparación y deja solo `hub-release.yml` entre los workflows. El dry-run imprime el SHA
+y el árbol resultantes antes de descartar el worktree.
 
-```sh
-fork/integrate.sh v1.4.250            # arma feat/integration y el tag v1.4.250-hub.N, sin push
-fork/integrate.sh v1.4.250 --push     # arma y publica en un paso
-fork/integrate.sh --publish v1.4.250-hub.1  # publica lo ya armado y revisado (dispara la build)
-fork/integrate.sh v1.4.250 --dry-run  # integra y descarta: para probar la serie sin tag
-fork/integrate.sh --canary            # prueba la serie contra upstream main; no deja nada
-```
+1. **Temas y adaptaciones.** Trabajar en la rama de cada tema. Si el tema sigue vigente
+   en `main` y necesita cambios para el tag, portarlo en su rama `adapt/*` o `backport/*`
+   basada en ese tag. Revisar cada conflicto y el comportamiento que puede perderse
+   incluso cuando el cherry-pick aplica limpio. El canario con plan revisado sirve para
+   detectar diferencias con `main`.
+2. **Preparación y reproducción.** En una rama `prepare/*`, preparar el candidato con
+   `fork/series` y `fork/integration-plan.json`. Fijar el tag y su commit, el orden y SHA
+   de los selectores canónicos y adaptados, y los hashes de los archivos retenidos. Usar
+   el commit de preparación para ejecutar el dry-run desde las refs remotas fijadas y
+   comparar el árbol completo byte por byte con la referencia del candidato preparado.
 
-1. Parte de un worktree desacoplado en el tag base.
-2. Aplica la serie en orden con `cherry-pick -x` (el mensaje registra el commit de
-   origen).
-3. Ante un conflicto: si `rerere` ya conoce la resolución, sigue solo; si no, se detiene
-   y lo deja para resolver a mano. Una resolución hecha en la integración se acepta solo
-   si es una diferencia entre `main` y el tag; `rerere` la recuerda para la próxima. Si
-   el tema está mal, se arregla en su rama y se vuelve a integrar.
-4. Saca los workflows de upstream del árbol (commit `fork: strip upstream workflows`),
-   salvo `hub-release.yml`. Así ni el tag ni la release disparan nada de upstream.
-5. Mueve `feat/integration` y crea el tag anotado. La anotación lista la base y cada
-   entrada de la serie con sus commits.
-6. Con `--push` o `--publish`, pushea las ramas de la serie que estén locales y la rama
-   destino con `--force-with-lease`, la deja como rama por defecto
-   del fork si no lo era, pushea el tag (eso dispara la build) y corre
-   `fork/actions-guard.sh`.
+   ```sh
+   FORK_VERIFY_TREE="$candidato_preparado" fork/integrate.sh "$tag_base" --dry-run
+   fork/integrate.sh --canary
+   ```
 
-**Ciclo por release de upstream.** Upstream publica casi todos los días, y cada tag sale
-de una rama de release que queda entre 150 y 450 commits detrás de `main`. Por eso un
-tema puede aplicar sobre `main` y no sobre el tag, o al revés.
+   Rechazar diferencias de árbol o de pins. Si un tema falla, volver a su rama o
+   adaptación y preparar y reproducir un candidato nuevo. Una resolución textual
+   dentro del integrador requiere revisión y reproducción. `rerere` solo repite los
+   hunks en conflicto.
 
-1. `fork/integrate.sh <tag> --dry-run` y `fork/integrate.sh --canary`. La mayoría de las
-   veces los dos dan OK, y lo que hay que hacer sale solo:
-   - los `backport` que el tag ya trae se saltean;
-   - las adaptaciones `@adapt/...` que no son para este tag se ignoran;
-   - los temas que upstream absorbió se saltean.
+3. **Comportamiento y evidencia.** Verificar cada tema retenido a través de sus entradas
+   reales y ejecutar la cobertura local aplicable. Registrar la evidencia del agente
+   para el SHA exacto del candidato antes de enviarlo a revisión.
+   Ver [aceptación por tema](#aceptación-por-tema) y la [política de validación](#política-de-validación-del-fork).
+4. **Revisión y autorización.** Orky revisa candidato, pins, plan, reproducción y
+   evidencia antes de autorizar CI de release y tag. Si `hub-release.yml` está
+   `disabled_manually`, Orky autoriza explícitamente su activación. Solo tras la
+   autorización se puede materializar `feat/integration` y el tag anotado con
+   `fork/integrate.sh <tag-base>`. Registrar el SHA resultante junto al árbol revisado
+   y verificar esa identidad antes de publicar con
+   `fork/integrate.sh --publish <tag-hub>`. El integrador vuelve a comprobar el árbol y
+   actualiza la rama remota con lease. Si cambia cualquier insumo o el árbol resultante,
+   volver a preparar, validar y pedir revisión. El integrador rechaza `--push`.
+5. **Promoción.** Revisar la evidencia de CI y los paquetes y smokes de ambas
+   plataformas para el run exacto. Orky autoriza la promoción por separado. Usar el
+   flujo de staging y promoción con evidencia durable y lease/fence/CAS.
 
-   En todos esos casos `integrate.sh` avisa qué sacar de la serie.
-
-2. **Si un tema choca igual sobre el tag y sobre `main`**, el problema es del tema:
-   upstream reescribió lo que toca. Se rebasa la rama sobre `main` y se reimplementa
-   sobre la arquitectura nueva, sin forzar los hunks viejos.
-3. **Si después aplica sobre `main` pero no sobre el tag**, porque el tag todavía no
-   tiene la reescritura, se crea o se pisa `adapt/<tema>` sobre ese tag y la entrada pasa
-   a `topic <rama>@adapt/<tema>`. Cuando un tag posterior trae la reescritura, la
-   adaptación caduca sola.
-4. Se integra, se revisa y se publica (`--publish`).
+`main` se actualiza como espejo con `fork/actions-guard.sh --sync-main` y
+`feat/integration` se genera con el integrador. Se prohíben commits directos, cambios
+manuales de refs o tags, pushes que salteen el integrador y el uso de `--no-verify`
+para esquivar hooks. El guard local del fork bloquea commits ordinarios en esas ramas.
+Elegir siempre la ruta de preparación, revisión y publicación anterior.
 
 Un tema que toca un área que upstream está reescribiendo, como el dictado en 2026-11, va
-a necesitar el paso 2 o el 3 en varias releases seguidas. Cuesta menos rebasarlo seguido
+a necesitar un rebase o una adaptación en varias releases seguidas. Cuesta menos rebasarlo seguido
 (con el canario) que acumular distancia.
 
 **Cuándo integrar:** cuando sale una release de upstream que queremos (fixes que nos
@@ -228,7 +233,7 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
 - **Workflows de upstream: desactivados.** En la rama destino no existen, porque
   `integrate.sh` los saca. En `main` y en las ramas de tema sí existen, y se desactivan
   por la API con `fork/actions-guard.sh`, que deja activo solo `hub-release.yml`. Hay que
-  correrlo al habilitar Actions y después de cada `--push` (`--check` solo informa).
+  correrlo al habilitar Actions y después de cada publicación con `--publish` (`--check` solo informa).
   Ninguno de los de upstream se dispara con pushes a `feat/*`, `fix/*`, `backport/*`,
   `fork/*` o a tags `v*-hub.*`.
 - **`main` del fork se sincroniza solo con `fork/actions-guard.sh --sync-main`.** El sync
@@ -245,14 +250,13 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
   la verifica. Si un tag nuevo de upstream suma una acción de terceros a
   `install-node-dependencies` o a otra acción compuesta que usamos, el build falla con
   "not allowed". Se agrega el patrón en `PATTERNS` del guard, no se abre a `all`.
-- **La rama por defecto del fork es `feat/integration`**, y `integrate.sh --push` lo
+- **La rama por defecto del fork es `feat/integration`**, y `integrate.sh --publish` lo
   asegura. Tres cosas dependen de eso:
   - **Corrida manual.** GitHub ofrece `workflow_dispatch` solo para workflows de la rama por
     defecto, así que `hub-release.yml` se puede correr a mano sobre cualquier ref sin
     publicar nada.
   - **Cache.** La cache de Actions queda atada a la rama o tag de cada corrida. Un tag
-    puede leer la de la rama por defecto, pero no la de otro tag. Por eso, después de un
-    `--push`, conviene correr una vez `hub-release.yml` a mano sobre `feat/integration`:
+    puede leer la de la rama por defecto, pero no la de otro tag. Por eso, tras autorizar CI, se puede correr `hub-release.yml` a mano sobre `feat/integration`:
     deja caliente la cache de dependencias, Electron y nativos, y la build del tag la usa.
   - **Eventos ajenos al push.** Las tareas programadas, `issues`, `workflow_run` y
     `pull_request_target` toman los workflows de la rama por defecto. Como en
@@ -260,7 +264,8 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
     existen en el fork por diseño, sin depender de `actions-guard.sh`.
   - Lo que no resuelve: un push usa los workflows del commit pusheado, no los de la rama
     por defecto. Por eso `main` se sigue sincronizando solo con `--sync-main`.
-- **Validación del fork en CI.** Tests/suites, gates, typechecks amplios y builds se ejecutan en CI; `check:changed` local no es requisito para push. Antes del push se esperan formato, sintaxis y lint básicos sobre archivos tocados; los límites y excepciones se describen en la [política de validación](#política-de-validación-del-fork). La recomendación histórica de ejecutar tests por archivo en la laptop queda reemplazada por esa política.
+- **Validación del fork.** Ejecutar las pruebas locales aplicables y conservar el gate
+  completo, los paquetes y los smokes en CI. Seguir la [política de validación](#política-de-validación-del-fork).
 
 ## 8. Serie actual
 
@@ -280,6 +285,32 @@ hubs y qué límites tienen. Se actualiza con el tema, en el mismo push.
 
 - [`stt-dictado.md`](fork/addenda/stt-dictado.md): quién transcribe qué (escritorio,
   hubs, teléfonos, web), un modelo por host y `ORCA_SPEECH_MODEL`.
+
+### Aceptación por tema
+
+En cada preparación, comparar el comportamiento del candidato tanto con la última
+versión de trabajo revisada o publicada del fork como con la nueva base upstream.
+Ejercitar las entradas reales para comprobar las diferencias que el fork debe conservar.
+Los hashes, los archivos presentes y los paquetes que compilan sirven como controles de
+integridad. La aceptación requiere evidencia de comportamiento.
+
+| Tema                              | Comportamiento que debe comprobarse                                                                                                                                                                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fork/tooling`                    | Reproducir el árbol bajo el plan fijado. Probar que el integrador rechaza pins o contenido divergente y que los controles de staging y promoción rechazan identidades y artefactos incorrectos sin publicar.                                                        |
+| `fork/partial-orcad-template`     | Ejecutar el build y verificador de plantillas con la selección Linux del workflow. Comprobar que el paquete incluye los targets Linux seleccionados y que el verificador rechaza una selección inválida.                                                            |
+| `feat/persistent-browser-profile` | Abrir el navegador headless con `ORCA_BROWSER_PROFILE_DIR`, escribir estado y reiniciar. Comprobar por el navegador que conserva el estado con el mismo perfil.                                                                                                     |
+| `feat/stt-remote-endpoint`        | En Settings > Voice, probar el flujo real de lectura, **Save and test** (guardado y `/health`), relectura y borrado. Transcribir audio por el servicio remoto y comprobar el dictado móvil emparejado y headless con el modelo fijado por host y el envío Ogg Opus. |
+| `fix/markdown-footnotes`          | Editar y guardar Markdown con notas al pie al alternar entre editor enriquecido y fuente. Reabrir y verificar referencias, definiciones y renderizado.                                                                                                              |
+| `fork/release-identity`           | Comprobar en About la identidad de la build del fork y, desde Updates, consultar el feed real del fork. Verificar la identidad de la release y de los assets ofrecidos.                                                                                             |
+
+Registrar por tema el SHA exacto, la referencia de comparación, plataforma o superficie,
+comando o pasos repetibles, resultado y evidencia. Identificar qué comprobaciones
+dependen de CI, un runner aislado o el artefacto de staging. Bloquear el avance ante
+regresiones sin resolver o comportamiento pendiente de verificar en la etapa que
+corresponda. Retirar un tema por equivalencia upstream o cambiar a sabiendas un
+comportamiento del fork requiere evidencia y decisión explícita del responsable. Los
+avisos de deduplicación y adaptación caducada requieren esa revisión antes de cambiar
+la serie.
 
 Retirados (y por qué), para no volver a cargarlos:
 
@@ -391,8 +422,9 @@ caducadas. Tras los picks verifica archivos retenidos antes de publicar nada.
 Un hash no demuestra semántica: fuerza a revisar explícitamente el contenido.
 
 Para otra base, portar todos los temas a nuevas adaptaciones y revisar cambios
-de selectores, commits y hashes en un PR. No regenerar hashes para silenciar
-pérdidas. Ejecutar el dry-run del integrador y los tests de los comportamientos cambiados en CI. La reproducción local del árbol por operaciones git es revisión estática permitida.
+de selectores, commits y hashes en la rama de preparación. Regenerar los hashes solo
+tras revisar los cambios de contenido y comportamiento. Ejecutar el dry-run del
+integrador y verificar los temas retenidos según el [procedimiento de integración](#6-integración).
 Canarios también requieren plan revisado. El integrador copia `fork/` y FORK.md
 del commit de preparación en un commit separado: así viajan los selectores,
 verificador y plan actualizados sin reescribir la adaptación histórica.
@@ -676,14 +708,34 @@ Pasar --evidence /ruta/privada/promocion281.json al promotor. Ese archivo fija r
 
 fork/promote-release.test.py ejecuta main con doble controlado de subprocess/GitHub y efectos persistentes entre invocaciones: barreras previas sin mutaciones, draft parcial sin clobber, respuestas perdidas tras create/upload/edit, bytes remotos distintos y rechazo del lease antes de publicar. Las pruebas del ledger no sustituyen estas pruebas del promotor.
 
+La investigación del indicador Antigravity para v1.4.290 se documenta como item10
+en [fork/review-290.md](fork/review-290.md).
+
 ## Política de validación del fork
 
-Esta política permanente incorpora la aclaración más reciente de Fede: los checks básicos locales evitan fallos mecánicos; las pruebas funcionales y pesadas quedan en CI. Reemplaza tanto las antiguas exigencias de gate local como la interpretación intermedia de CI exclusivo para absolutamente todo. Los registros de releases anteriores son historia, no reglas actuales.
-
-- Antes del push se esperan revisión git/estática, formato, sintaxis y lint básicos sobre los archivos tocados. Usar herramientas disponibles, recursos acotados y ejecución foreground con timeout; informar comandos, alcance, límites y resultado. No instalar ni reparar un toolchain grande: si un check básico lo necesita, informar la limitación y delegarlo a CI.
-- No ejecutar localmente pruebas funcionales, suites upstream, barridos de tests afectados, lint de todo el repositorio, análisis type-aware pesado, `pnpm check:changed` completo, typechecks amplios ni builds. No se exige un gate local antes del push.
-- Una validación excepcional de tooling/parches propios debe ser puntual, acotada y justificada, e informarse antes de ejecutarla. La excepción no habilita pruebas funcionales ni pesadas por defecto.
-- CI ejecuta pruebas funcionales, checks transitivos, gate completo, paquetes y smokes. El único hub-release mantiene validation, validation_only y builds dependientes, con contents:read. Las dependencias necesarias, incluidas mobile y Chromium para fixtures, se instalan en CI. No restaurar workflows upstream ni multiplicar pipelines.
-- Se mantienen smokes y revisión prepublicación de AppImage Linux, latest-linux.yml y DMG ARM64, recibos exactos y hashes; staging privado, promoción separada por ID, evidencia durable, lease/fence/CAS y publicación del SHA aprobado exacto. Los checks básicos locales nunca sustituyen estos controles.
-
-La misma política rige v1.4.290: básicos focalizados locales, funcionales y pesados en CI. Orky revisa candidato/pins/plan antes de autorizar CI/tag y activa explícitamente hub-release si está disabled_manually. La investigación del indicador Antigravity se documenta como item10 separado en fork/review-290.md.
+- Antes del push, revisar el diff y ejecutar formato, sintaxis y lint básicos sobre
+  los archivos tocados. Ejecutar todas las pruebas y suites locales aplicables,
+  incluidas las unitarias, de integración, funcionales, de tooling del fork y E2E
+  livianas en modo headless. En cambios solo de documentación, hacer las comprobaciones
+  de documentación y las directamente afectadas por la edición.
+- Para un candidato de integración, cubrir el inventario completo que admita el entorno
+  local en lotes acotados. Usar las herramientas disponibles, recursos limitados y
+  ejecución en foreground con `timeout 900`. Informar comandos, alcance, resultados y
+  el límite concreto de plataforma, dependencias o recursos de cada comprobación que
+  quede pendiente. Evitar instalar o reparar un toolchain grande.
+- Usar CI o un runner aislado para E2E pesadas, incluidas las matrices completas de
+  Electron y golden journeys, las pruebas de foco nativo, headful o computer-use y
+  las matrices grandes con infraestructura o hubs remotos. El inventario dedicado de
+  `fork/run-dedicated-tests.mjs --list` contiene pruebas de wire entre versiones que
+  levantan varias releases y se ejecuta en CI aislada. Para Electron local liviano,
+  mantener las ventanas ocultas con `ORCA_BACKGROUND_LAUNCH=1` y usar el procedimiento
+  de [E2E](tests/e2e/AGENTS.md).
+- CI ejecuta la cobertura configurada, los checks transitivos, el gate completo
+  (`pnpm check:changed`), lint y typechecks amplios, paquetes y smokes. El único
+  `hub-release` mantiene `validation`, `validation_only` y builds dependientes con
+  `contents:read`. Instalar en CI las dependencias que requiera, incluidas mobile
+  y Chromium para fixtures. Evitar restaurar workflows upstream o multiplicar pipelines.
+- Se mantienen los smokes y la revisión prepublicación de AppImage Linux,
+  `latest-linux.yml` y DMG ARM64, con recibos exactos y hashes. Publicar el SHA
+  aprobado mediante staging privado y promoción separada por ID, con evidencia
+  durable y lease/fence/CAS.

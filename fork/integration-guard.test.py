@@ -70,6 +70,10 @@ class IntegrationGuardTests(unittest.TestCase):
         (self.root / 'fork/integration-plan.json').unlink()
         self.reject('reviewed plan and verifier are required', '--publish', 'v1.0.0-hub.1')
 
+    def test_legacy_push_is_rejected_before_effects(self):
+        self.reject('--push fue retirado', 'v1.0.0', '--push')
+        self.assertFalse(Path(self.env['FORK_WORKTREE']).exists())
+
     def test_alternate_series_with_backport_is_rejected(self):
         alternate = self.root.parent / 'alternate-series'
         alternate.write_text((self.root / 'fork/series').read_text() + 'backport\tHEAD\tupstream\tinjected\n')
