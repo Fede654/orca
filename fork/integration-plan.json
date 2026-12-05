@@ -8,7 +8,7 @@
       "selector": "fork/tooling@adapt/tooling-v1.4.291",
       "refs": {
         "fork/tooling": "702abdbc4f92b483233976dc4b116795e4074641",
-        "adapt/tooling-v1.4.291": "7886c2b7cbb323409183fa73e73ed6f6b2cbf1f1"
+        "adapt/tooling-v1.4.291": "97698da9601c1f6d8573224256050cb5f8772bf5"
       }
     },
     {
@@ -29,7 +29,7 @@
       "selector": "feat/stt-remote-endpoint@adapt/stt-remote-endpoint-v1.4.291",
       "refs": {
         "feat/stt-remote-endpoint": "b2f66fbbaa40bac1d4ac43caaf5820d31230f381",
-        "adapt/stt-remote-endpoint-v1.4.291": "2c748c147349fe30cf3907bfce3cb89adf9afe01"
+        "adapt/stt-remote-endpoint-v1.4.291": "f172a26c603471843229e9bca73f3cd7f270db62"
       }
     },
     {
@@ -52,7 +52,7 @@
     ".github/workflows/hub-release.yml": "1bab013585d9e0fa69a42a3cd3a0fcf5e24061b1ea88c946166450893e255c5f",
     ".husky/pre-commit": "5fd8d4416fee530a7d50e89c8352349b9ead5472f797eb9cdcb580126adbb09c",
     "AGENTS.md": "f6d88f7cfcfabe1a01b1b48931696397d4d0c195a415f59193274b2abb0af0f9",
-    "FORK.md": "0d260c60366daf4330c3ac36eb88897527cfedf9335d9de8ad210d9e75dbcedc",
+    "FORK.md": "85b01b27a14bd4a2be62792c8cbe638507806cba8cca17596f1093fa7b81de5b",
     "config/build-plugins/bundled-main-dependencies.ts": "e526e60d8db2cd68f6ec6e1352992d4557855d1bf5195701e98a7785fececd0d",
     "config/path-literal-baseline.txt": "4213ec77a7f7f59f2a7508f0d867096e8a99a63204bdb32fcb2843e35713549c",
     "config/scripts/ci/unit-selection/check-test-file-runners.mjs": "e7f65b850ab2bdc39b98e58b4c0bfd593bc14e1cf7b4004685adaf2e43d87027",
@@ -146,6 +146,6 @@
     "src/shared/speech/speech-types.ts": "aee4b1eefe214bde7246e82c0e5557a6085c68c47d14e46b0c9f548722b6ef87",
     "src/shared/updater/release-channel.ts": "6eff2d3f58dd84c61d188be4494cb9b1756fc1724fc682f2475f399c5d94fb3e",
     "tests/e2e/AGENTS.md": "734734b22da874c3cc91a9b2b3784570186cfa81fdadf8b085838e620bffb5bf",
-    "tests/e2e/golden-journeys/golden-remote-speech-server.spec.ts": "c91d7e6418ab7e5713b2e27f2187b104e6ed141ae9dae25223df59c0b35a0e98"
+    "tests/e2e/golden-journeys/golden-remote-speech-server.spec.ts": "b2929cf257842c6e9f37801d986e354bc282e997f49df6889ce1557484210ed8"
   }
 }
