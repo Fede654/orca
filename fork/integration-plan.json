@@ -8,7 +8,7 @@
       "selector": "fork/tooling@adapt/tooling-v1.4.291",
       "refs": {
         "fork/tooling": "702abdbc4f92b483233976dc4b116795e4074641",
-        "adapt/tooling-v1.4.291": "97698da9601c1f6d8573224256050cb5f8772bf5"
+        "adapt/tooling-v1.4.291": "262924d1537a1a1d9b3cb82296aadc7e3c1c3314"
       }
     },
     {
@@ -137,7 +137,7 @@
     "src/renderer/src/components/settings/voice/VoicePane.tsx": "e0b5bcfdb3af022478f8e16998976817f4e406dc5064374207498b499ab27d5b",
     "src/renderer/src/components/settings/voice/remote-stt-default-url.ts": "35da7d8b57a97a96214e10ad88b46fb5817da3a8abdb9e2cc22072e24928b774",
     "src/renderer/src/components/settings/voice/use-remote-stt-endpoint.ts": "3ed60300e82ad746c8783328e4a1a826d91722eec87dcb5e2d5e5aafccb6ad8d",
-    "src/renderer/src/components/status-bar/AntigravityRelease.fixture.tsx": "da9ec88949c12b106b9111bc023371e02135b2423ed3db151322e45e28ea0bc4",
+    "src/renderer/src/components/status-bar/AntigravityRelease.fixture.tsx": "5c6ee615a131b4157db20d14a899d997cfde58131d0099408322d368cc3a7fdd",
     "src/renderer/src/i18n/locales/en.json": "bf1a5379fcf4c39338b481137e26b35e742862c8b5079674765b57181dfd0e6b",
     "src/renderer/src/web/preload-api/agents/web-speech-api.ts": "0ed3e80c40bd533c4e4feee0b21c3d515a56fc4c8a4ad9fad7805bfbd24d3f19",
     "src/shared/fork-build-stamp.ts": "18bad0956ab4abb885111199ee08782584ea53fa12c0b66d145a107e19ae3d2a",
