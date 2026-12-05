@@ -27,6 +27,11 @@ test('@golden saves, checks and removes the remote speech server from Voice Sett
 
     await orcaPage.setViewportSize({ width: 1280, height: 800 })
     await waitForSessionReady(orcaPage)
+    // A hidden renderer may never complete Radix's exit animation.
+    await orcaPage.addStyleTag({
+      content:
+        '[data-slot="dialog-content"], [data-slot="dialog-overlay"] { animation: none !important; }'
+    })
     await orcaPage.evaluate(async () => {
       const settings = window.__store!.getState()
       await settings.updateSettings({ uiLanguage: 'en' })
@@ -34,15 +39,16 @@ test('@golden saves, checks and removes the remote speech server from Voice Sett
       settings.openSettingsPage()
     })
 
-    await orcaPage.getByRole('radio', { name: 'Cloud', exact: true }).click()
+    // Hidden Electron can suspend animation frames that pointer actionability checks need.
+    await orcaPage.getByRole('radio', { name: 'Cloud', exact: true }).press('Space')
     const remoteModel = orcaPage.getByRole('listitem').filter({ hasText: 'Remote Parakeet TDT v3' })
-    await remoteModel.getByRole('button', { name: 'Set up', exact: true }).click()
+    await remoteModel.getByRole('button', { name: 'Set up', exact: true }).press('Space')
     const endpointDialog = orcaPage.getByRole('dialog', {
       name: 'Remote speech server',
       exact: true
     })
     await endpointDialog.getByRole('textbox', { name: 'Server URL' }).fill(`${serverUrl}/v1`)
-    await endpointDialog.getByRole('button', { name: 'Save and test', exact: true }).click()
+    await endpointDialog.getByRole('button', { name: 'Save and test', exact: true }).press('Space')
 
     await expect(endpointDialog).toBeHidden()
     await expect(orcaPage.getByText('Remote speech server saved', { exact: true })).toBeVisible()
@@ -52,7 +58,9 @@ test('@golden saves, checks and removes the remote speech server from Voice Sett
       url: serverUrl
     })
 
-    await orcaPage.getByRole('button', { name: 'Remove remote speech server', exact: true }).click()
+    await orcaPage
+      .getByRole('button', { name: 'Remove remote speech server', exact: true })
+      .press('Space')
     await expect(orcaPage.getByText(serverUrl, { exact: true })).toBeHidden()
     expect(await orcaPage.evaluate(() => window.api.speech.getRemoteEndpoint())).toEqual({
       url: null
