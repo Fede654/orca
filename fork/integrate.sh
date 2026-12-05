@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # fork/integrate.sh: arma feat/integration = <tag de upstream> + fork/series (FORK.md §6).
 #
-#   fork/integrate.sh <vX.Y.Z> [--push]   integra sobre el tag y crea vX.Y.Z-hub.N
+#   fork/integrate.sh <vX.Y.Z>            integra sobre el tag y crea vX.Y.Z-hub.N local
 #   fork/integrate.sh <vX.Y.Z> --dry-run  integra sobre el tag y descarta el resultado
 #   fork/integrate.sh --canary            prueba la serie contra upstream main, no deja nada
-#   fork/integrate.sh --publish <vX.Y.Z-hub.N>  publica una integración ya armada (sin rearmar)
+#   fork/integrate.sh --publish <vX.Y.Z-hub.N>  publica el tag local después de revisarlo
 #
 # Solo cherry-picks: no compila ni corre suites. Variables:
 #   FORK_UPSTREAM_REMOTE (origin)  remoto de stablyai/orca
@@ -32,10 +32,10 @@ w()    { git -C "$WT" "$@"; }
 
 usage() { sed -n '2,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
-BASE="" PUSH=0 CANARY=0 DRY=0 PUBLISH=""
+BASE="" CANARY=0 DRY=0 PUBLISH=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --push) PUSH=1 ;;
+    --push) die "--push fue retirado. Validá con --dry-run, armá y revisá el tag local, y publicalo por separado con --publish <tag>." ;;
     --publish) PUBLISH="${2:-}"; [ $# -ge 2 ] && shift ;;
     --canary) CANARY=1 ;;
     --dry-run) DRY=1 ;;
@@ -113,13 +113,11 @@ publish() {
 
 if [ -n "$PUBLISH" ]; then
   [[ "$PUBLISH" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-hub\.[0-9]+$ ]] || usage 1
-  [ -z "$BASE" ] && [ "$CANARY$DRY$PUSH" = 000 ] || die "--publish va solo"
+  [ -z "$BASE" ] && [ "$CANARY$DRY" = 00 ] || die "--publish va solo"
   [ -r "$SERIES" ] || die "no encuentro la serie: $SERIES"
   publish "$PUBLISH"; exit 0
 fi
 [ "$CANARY" -eq 1 ] || [[ "$BASE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || usage 1
-[ "$CANARY" -eq 1 ] && [ "$PUSH" -eq 1 ] && die "--canary no pushea"
-[ "$DRY" -eq 1 ] && [ "$PUSH" -eq 1 ] && die "--dry-run no pushea"
 [ "$CANARY" -eq 1 ] && DRY=1
 [ -r "$SERIES" ] || die "no encuentro la serie: $SERIES"
 [ "${FORK_HISTORICAL:-0}" != 1 ] || [ "$DRY" -eq 1 ] || die "historical mode requires --dry-run"
@@ -292,8 +290,4 @@ info ""
 info "listo: $DEST_BRANCH = $(g rev-parse --short "$DEST_BRANCH"), tag $TAG"
 [ -z "$WARN" ] || printf 'avisos:\n%s' "$WARN"
 
-if [ "$PUSH" -eq 1 ]; then
-  publish "$TAG"
-else
-  info "para publicar: $HERE/integrate.sh --publish $TAG"
-fi
+info "después de revisar el tag, publicalo con: $HERE/integrate.sh --publish $TAG"
