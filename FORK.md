@@ -174,7 +174,6 @@ y el árbol resultantes antes de descartar el worktree.
 
    ```sh
    FORK_VERIFY_TREE="$candidato_preparado" fork/integrate.sh "$tag_base" --dry-run
-   fork/integrate.sh --canary
    ```
 
    Rechazar diferencias de árbol o de pins. Si un tema falla, volver a su rama o
@@ -202,7 +201,8 @@ y el árbol resultantes antes de descartar el worktree.
 `main` se actualiza como espejo con `fork/actions-guard.sh --sync-main` y
 `feat/integration` se genera con el integrador. Se prohíben commits directos, cambios
 manuales de refs o tags, pushes que salteen el integrador y el uso de `--no-verify`
-para esquivar hooks. El guard local del fork bloquea commits ordinarios en esas ramas.
+para esquivar hooks. En un checkout que contiene el plan del fork, el hook local bloquea
+commits ordinarios en esas ramas.
 Elegir siempre la ruta de preparación, revisión y publicación anterior.
 
 Un tema que toca un área que upstream está reescribiendo, como el dictado en 2026-11, va
@@ -220,16 +220,16 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
 ## 7. Build, releases y Actions
 
 - `.github/workflows/hub-release.yml` es **el único workflow del fork**. Corre en push de
-  tags `v*-hub.*` y a mano (`workflow_dispatch` con un ref, sin publicar). Construye el
-  template de orcad para `linux-x64-glibc` y el AppImage x64, hace un chequeo de humo y
-  publica la release en `Fede654/orca` con el asset `orca-linux.AppImage`, el mismo
-  nombre que upstream. GitHub publica el sha256 del asset y `orca-ctl` lo verifica.
-- El mismo workflow suma a la release `orca-macos-arm64.dmg`: el escritorio para una Mac que
-  se conecta a los hubs (no corre `orca serve`). Lleva el template de orcad del AppImage y
-  va **firmado ad-hoc, sin certificado de Apple**: la primera vez se abre con clic derecho >
-  Abrir (o `xattr -dr com.apple.quarantine /Applications/Orca.app`), macOS puede volver a
-  pedir permisos en cada versión y el updater no instala (Squirrel.Mac exige firma), así
-  que se actualiza bajando el dmg. Si falla, la release del AppImage ya está publicada.
+  tags `v*-hub.*` y por `workflow_dispatch` sobre una ref autorizada. Valida el candidato
+  y deja en staging privado `orca-linux.AppImage`, `latest-linux.yml` y `orca-macos-arm64.dmg`
+  con sus smokes y recibos. El AppImage x64 lleva el template de orcad para `linux-x64-glibc`.
+  La promoción requiere revisión de ambas plataformas y autorización separada. `orca-ctl`
+  verifica el SHA-256 del AppImage publicado.
+- `orca-macos-arm64.dmg` es el escritorio para una Mac que se conecta a los hubs. Va
+  **firmado ad-hoc, sin certificado de Apple**. La primera vez se abre con clic derecho y
+  Abrir, o con `xattr -dr com.apple.quarantine /Applications/Orca.app`. macOS puede volver
+  a pedir permisos en cada versión. Squirrel.Mac exige firma, por lo que se actualiza
+  bajando el DMG.
 - **Workflows de upstream: desactivados.** En la rama destino no existen, porque
   `integrate.sh` los saca. En `main` y en las ramas de tema sí existen, y se desactivan
   por la API con `fork/actions-guard.sh`, que deja activo solo `hub-release.yml`. Hay que
@@ -242,8 +242,8 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
   el mismo push que los registra, así que desactivarlos después llega tarde. `--sync-main`
   apaga Actions, sincroniza y lo vuelve a prender con la política de abajo. Nada del fork
   depende de `main`: `integrate.sh` lee upstream directo, así que puede quedar atrasada sin
-  costo. Tampoco se publican releases fuera de `hub-release.yml`: el evento `release`
-  dispara `docs.yml`, `release-policy.yml` y `readme-downloads-badge.yml` donde existan.
+  costo. Las releases del fork se publican con el promotor usando los artefactos revisados
+  de `hub-release.yml`. El evento `release` puede disparar workflows de upstream donde existan.
 - **Política de acciones del fork: `selected`.** Se permiten las acciones de GitHub
   (`actions/*`) y `pnpm/setup@*`, que son las que usan `hub-release.yml` y sus acciones
   compuestas. Nada más: ni `verified`, ni `all`. `actions-guard.sh` la reaplica y `--check`
