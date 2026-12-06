@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "base": "v1.4.291",
   "baseCommit": "98bb6c116ee9f2844960515b787a1bfa1e281056",
-  "seriesSha256": "aa074355ed51c8d90b1ed1e715bf518547f79802cab55025fcf57d030f485c9d",
+  "seriesSha256": "40e58b30571660989becc130b1c09750bc1ccef5ff22cf6ea7448727aee4ef42",
   "topics": [
     {
-      "selector": "fork/tooling@adapt/tooling-v1.4.291",
+      "selector": "fork/tooling@adapt/tooling-v1.4.291-ci-fix",
       "refs": {
         "fork/tooling": "702abdbc4f92b483233976dc4b116795e4074641",
-        "adapt/tooling-v1.4.291": "262924d1537a1a1d9b3cb82296aadc7e3c1c3314"
+        "adapt/tooling-v1.4.291-ci-fix": "d801a61982a43b5ef978b9eaa4170b037cab4c4d"
       }
     },
     {
@@ -56,7 +56,7 @@
     "config/build-plugins/bundled-main-dependencies.ts": "e526e60d8db2cd68f6ec6e1352992d4557855d1bf5195701e98a7785fececd0d",
     "config/path-literal-baseline.txt": "4213ec77a7f7f59f2a7508f0d867096e8a99a63204bdb32fcb2843e35713549c",
     "config/scripts/ci/unit-selection/check-test-file-runners.mjs": "e7f65b850ab2bdc39b98e58b4c0bfd593bc14e1cf7b4004685adaf2e43d87027",
-    "config/scripts/desktop-build/output-contracts/fork-identity.test.mjs": "295363ef7eccf15fe869b0df4225f72c20398c6ba38723db248533e0d6cda1d7",
+    "config/scripts/desktop-build/output-contracts/fork-identity.test.mjs": "b7ad65e383ec56ce74f9e3f1a0cda0a71aa840dbb421aef8160a4086ebdc8d6e",
     "config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs": "4fa5665f447f93ba2cc133edbcd32299dc545f5da85b477bb127704ee832a40f",
     "docs/reference/remote-dictation-contextual-correction.md": "52eb0693e74545a3336c55c1cac8c8f7e1ff7fc59da3476a0ae0788921013eab",
     "fork/integrate.sh": "bb3a8b3acfcf13b395d07a0e19af0fc893da843addc6b758a1dd6accd005d8fc",
