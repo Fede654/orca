@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "base": "v1.4.292",
   "baseCommit": "b79050f0c0f944753ce491127937d607900b5fd1",
-  "seriesSha256": "ae3ad1e08e5b94f6862d4256119d8a288d9314bc0b10cb2d8ce8a5f90e8e4252",
+  "seriesSha256": "feccd49536b93e7c87a5f5ef78992d8a9efe34ee9c6cf4c6b5f66e5533ab2951",
   "topics": [
     {
-      "selector": "fork/tooling@adapt/tooling-v1.4.292",
+      "selector": "fork/tooling@adapt/tooling-v1.4.292-ci-publish",
       "refs": {
         "fork/tooling": "702abdbc4f92b483233976dc4b116795e4074641",
-        "adapt/tooling-v1.4.292": "0a64039031eb67f70ec02d67db84ad3644c28070"
+        "adapt/tooling-v1.4.292-ci-publish": "704c5877e1c00c1d0f0fc39b898d2ea749e6ca75"
       }
     },
     {
@@ -48,11 +48,11 @@
     }
   ],
   "retainedFiles": {
-    ".github/CONTRIBUTING.md": "3f702246ffa4cb5ec5282a16042621b706219f294c53a1bd8b260b96713ff37d",
-    ".github/workflows/hub-release.yml": "1bab013585d9e0fa69a42a3cd3a0fcf5e24061b1ea88c946166450893e255c5f",
+    ".github/CONTRIBUTING.md": "c9ae4d5ab50aca25e47a430001a1f1c8337765df13c682b188d25bb483b4ddc8",
+    ".github/workflows/hub-release.yml": "39d722872c43b64e5458c5332df1cf34e14708030a615b3f3961f997eb9911b6",
     ".husky/pre-commit": "5fd8d4416fee530a7d50e89c8352349b9ead5472f797eb9cdcb580126adbb09c",
-    "AGENTS.md": "a77b68347d075ab73632fde207c6dcbe907a07776b5e7d11cf9875c102e23514",
-    "FORK.md": "85b01b27a14bd4a2be62792c8cbe638507806cba8cca17596f1093fa7b81de5b",
+    "AGENTS.md": "ba0cc6a012ad1d2405d5e801795dc187cc28131f40c1fd06e757a111b34eb7ea",
+    "FORK.md": "db6c4b0fc2c26aef2ea1b897c3aa84fe13d1eb99bae6585760688bebec988eae",
     "config/build-plugins/bundled-main-dependencies.ts": "e526e60d8db2cd68f6ec6e1352992d4557855d1bf5195701e98a7785fececd0d",
     "config/path-literal-baseline.txt": "4213ec77a7f7f59f2a7508f0d867096e8a99a63204bdb32fcb2843e35713549c",
     "config/scripts/ci/unit-selection/check-test-file-runners.mjs": "e7f65b850ab2bdc39b98e58b4c0bfd593bc14e1cf7b4004685adaf2e43d87027",
@@ -63,6 +63,8 @@
     "fork/integration-guard.test.py": "4fbfba0dc59f061c8adf130e37772ecf6bdc38d9049e2b265557e1f18695ef16",
     "fork/promote-release.py": "a2c49712a537c786801fa27af1101109bd5b4492f849f791dcca97320a080136",
     "fork/promote-release.test.py": "9d51f035d1cb25bc85fcab59ee6aa9de9c9c11299ef5787d13fc1c75fdc424ba",
+    "fork/publish-ci-release.py": "7ab197fbcfa31a53fc70f04e3ce728b17222ff8247f69b5cbf4b91ded4bdce52",
+    "fork/publish-ci-release.test.py": "e2c57e5d85a73d64d998864ec45b006274397ebd24800285823891ae055de340",
     "fork/verify-packaged-fork-identity.mjs": "807ce6d26795f14cceebac33c72e5a75651c692ea674d6a533437f6d83f771bb",
     "package.json": "23854170397e5343d1f1fe8c350276989f01e9d5a9f03d1bdcc65a3ef7b8066b",
     "pnpm-lock.yaml": "84448b0e2c1cc105c1be1fc9ccf5adb26b1eadfdc38f70b83e1d55a2a083f14a",
