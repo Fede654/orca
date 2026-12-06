@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { finished } from 'node:stream/promises'
 import { test } from 'vitest'
 import { createPackageWithOptions } from '@electron/asar'
 import {
@@ -23,7 +24,8 @@ test('packaged identity survives each minifier quote style and unpacked main ent
       await writeFile(join(source, 'out/main/index.js'), code)
       await writeFile(join(source, 'out/renderer/assets/store.js'), code)
       const archive = join(root, 'app.asar')
-      await createPackageWithOptions(source, archive, { unpackDir: 'out/main' })
+      // ASAR returns after calling end(), before every packed byte has reached disk.
+      await finished(await createPackageWithOptions(source, archive, { unpackDir: 'out/main' }))
       assert.equal(await readFile(join(`${archive}.unpacked`, 'out/main/index.js'), 'utf8'), code)
       assert.deepEqual(verifyPackagedForkIdentity(archive, VERSION, REPO), {
         version: '1.4.290-hub.3',
@@ -33,7 +35,7 @@ test('packaged identity survives each minifier quote style and unpacked main ent
       assert.throws(() => verifyPackagedForkIdentity(archive, VERSION, 'stablyai/orca'), /missing/)
       await rm(join(source, 'out/renderer'), { recursive: true })
       const mainOnly = join(root, 'main-only.asar')
-      await createPackageWithOptions(source, mainOnly, {})
+      await finished(await createPackageWithOptions(source, mainOnly, {}))
       assert.throws(() => verifyPackagedForkIdentity(mainOnly, VERSION, REPO), /missing/)
     } finally {
       await rm(root, { recursive: true, force: true })
