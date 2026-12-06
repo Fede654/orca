@@ -1,4 +1,4 @@
-# Builds stage smoke-checked artifacts only; fork/promote-release.py publishes after review.
+# Hub tag pushes publish after validation and package smoke checks. Manual runs stage artifacts.
 name: Hub release
 
 on:
@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/install-node-dependencies
@@ -47,6 +47,7 @@ jobs:
       - name: Fork release invariants
         run: |
           timeout 900 python3 fork/promote-release.test.py
+          timeout 900 python3 fork/publish-ci-release.test.py
           timeout 900 python3 fork/release-ledger.test.py
           timeout 900 python3 fork/staged-assets.test.py
           timeout 900 python3 fork/integration-guard.test.py
@@ -138,7 +139,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.sha }}
           persist-credentials: false
 
       - name: Pin candidate
@@ -395,3 +396,37 @@ jobs:
             dist/macos.json
           if-no-files-found: error
           retention-days: 30
+
+  publish:
+    needs: [validation, appimage, macos]
+    if: github.repository == 'Fede654/orca' && github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency:
+      group: hub-release-publish
+      cancel-in-progress: false
+    steps:
+      - name: Checkout the packaged candidate
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.appimage.outputs.candidate }}
+          persist-credentials: false
+
+      - name: Restore the smoke-checked Linux artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: staged-linux
+          path: ${{ runner.temp }}/hub-release
+
+      - name: Restore the smoke-checked macOS artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: staged-macos
+          path: ${{ runner.temp }}/hub-release
+
+      - name: Publish the verified fork release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: timeout 900 python3 fork/publish-ci-release.py --root "$RUNNER_TEMP/hub-release"
