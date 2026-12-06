@@ -5,7 +5,7 @@
 # Checks
 
 - **Fork policy.** Follow [FORK.md](FORK.md#política-de-validación-del-fork). Before pushing, run formatting, syntax checks, and lint on touched files, plus all applicable local unit, integration, functional, fork tooling, and lightweight headless E2E tests and suites. Scope validation to the change. Documentation-only edits need documentation checks and any checks directly affected by the change.
-- **Integration candidates.** Cover the full locally supported test inventory in bounded batches and verify every retained topic through its real entry points. Keep the full `pnpm check:changed` gate, broad lint and typechecks, release builds, platform smokes, and prepublication artifact review in CI and the release process. Use CI or an isolated runner for heavy E2E matrices, native focus, headful and computer-use tests, and large infrastructure or remote-hub matrices.
+- **Integration candidates.** Cover the full locally supported test inventory in bounded batches and verify every retained topic through its real entry points. Keep the full `pnpm check:changed` gate, broad lint and typechecks, release builds, platform smokes, and prepublication artifact verification in CI. Use CI or an isolated runner for heavy E2E matrices, native focus, headful and computer-use tests, and large infrastructure or remote-hub matrices.
 - **Local scope.** Use available tooling and bounded resources. Report commands, scope, results, and any tests deferred for a concrete platform, prerequisite, or resource limit. Avoid installing or repairing a large toolchain. Never bypass hooks with `--no-verify`.
 - Run checks in the foreground with `timeout 900`. Don't background them and poll with `sleep`.
 - Stacked PRs: `ORCA_CODE_QUALITY_BASE=<ref>` or `--base=<ref>`; `--base=HEAD` covers only uncommitted edits.
@@ -14,7 +14,7 @@
 # Fork Integration
 
 - Develop changes on topic branches and fixes specific to a base on the corresponding adaptation or backport branch. Use a `prepare/*` branch for the candidate, series, and pinned plan. Keep `main` as the upstream mirror and `feat/integration` as integrator output. Never commit directly to either branch or move refs to bypass the integration and review process.
-- Reproduce the full candidate tree with the integrator dry-run, verify the retained behavior, and record evidence before submitting the candidate to Orky. Obtain Orky's authorization before starting release CI or creating the hub tag, and separate authorization before promotion. Follow the [integration procedure](FORK.md#6-integración).
+- Review the pinned plan, reproduce the full candidate tree with the integrator dry-run, verify the retained behavior, and record evidence. The user-authorized agent publishes the immutable hub tag through the integrator. Hub release CI verifies both platforms and their artifacts before publishing the GitHub Release as latest. Follow the [integration procedure](FORK.md#6-integración).
 
 # Repo Rules
 

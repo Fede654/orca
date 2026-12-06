@@ -183,20 +183,20 @@ y el árbol resultantes antes de descartar el worktree.
 
 3. **Comportamiento y evidencia.** Verificar cada tema retenido a través de sus entradas
    reales y ejecutar la cobertura local aplicable. Registrar la evidencia del agente
-   para el SHA exacto del candidato antes de enviarlo a revisión.
+   para el SHA exacto del candidato.
    Ver [aceptación por tema](#aceptación-por-tema) y la [política de validación](#política-de-validación-del-fork).
-4. **Revisión y autorización.** Orky revisa candidato, pins, plan, reproducción y
-   evidencia antes de autorizar CI de release y tag. Si `hub-release.yml` está
-   `disabled_manually`, Orky autoriza explícitamente su activación. Solo tras la
-   autorización se puede materializar `feat/integration` y el tag anotado con
-   `fork/integrate.sh <tag-base>`. Registrar el SHA resultante junto al árbol revisado
-   y verificar esa identidad antes de publicar con
-   `fork/integrate.sh --publish <tag-hub>`. El integrador vuelve a comprobar el árbol y
-   actualiza la rama remota con lease. Si cambia cualquier insumo o el árbol resultante,
-   volver a preparar, validar y pedir revisión. El integrador rechaza `--push`.
-5. **Promoción.** Revisar la evidencia de CI y los paquetes y smokes de ambas
-   plataformas para el run exacto. Orky autoriza la promoción por separado. Usar el
-   flujo de staging y promoción con evidencia durable y lease/fence/CAS.
+4. **Revisión y tag.** El agente autorizado por el usuario revisa y registra el
+   candidato, pins, plan, reproducción y evidencia. Después genera `feat/integration`
+   y el tag anotado e inmutable con `fork/integrate.sh <tag-base>`. Registra el SHA
+   resultante y verifica que su árbol coincide con el revisado antes de enviar el tag
+   con `fork/integrate.sh --publish <tag-hub>`. El integrador comprueba el árbol de nuevo
+   y actualiza la rama remota con lease. Si cambia un insumo o el árbol resultante,
+   preparar, validar y revisar de nuevo. El integrador rechaza `--push`.
+5. **Release en CI.** El tag dispara `hub-release.yml`. Tras la validación y los
+   smokes de Linux y macOS, el mismo workflow verifica las identidades, los recibos,
+   digests y manifiestos de ambos paquetes y publica la GitHub Release como latest.
+   El agente sigue el run y verifica el resultado en el feed publicado. El flujo
+   automático completa la publicación en CI.
 
 `main` se actualiza como espejo con `fork/actions-guard.sh --sync-main` y
 `feat/integration` se genera con el integrador. Se prohíben commits directos, cambios
@@ -219,21 +219,24 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
 
 ## 7. Build, releases y Actions
 
-- `.github/workflows/hub-release.yml` es **el único workflow del fork**. Corre en push de
-  tags `v*-hub.*` y por `workflow_dispatch` sobre una ref autorizada. Valida el candidato
-  y deja en staging privado `orca-linux.AppImage`, `latest-linux.yml` y `orca-macos-arm64.dmg`
-  con sus smokes y recibos. El AppImage x64 lleva el template de orcad para `linux-x64-glibc`.
-  La promoción requiere revisión de ambas plataformas y autorización separada. `orca-ctl`
-  verifica el SHA-256 del AppImage publicado.
-- `orca-macos-arm64.dmg` es el escritorio para una Mac que se conecta a los hubs. Va
-  **firmado ad-hoc, sin certificado de Apple**. La primera vez se abre con clic derecho y
-  Abrir, o con `xattr -dr com.apple.quarantine /Applications/Orca.app`. macOS puede volver
-  a pedir permisos en cada versión. Squirrel.Mac exige firma, por lo que se actualiza
-  bajando el DMG.
+- `.github/workflows/hub-release.yml` es **el único workflow del fork**. En el push
+  de un tag `v*-hub.*`, valida el commit etiquetado y prepara `orca-linux.AppImage`,
+  `latest-linux.yml` y `orca-macos-arm64.dmg` en staging privado con sus recibos de
+  smoke. CI verifica esos artefactos y publica esos mismos bytes como GitHub Release
+  latest. `workflow_dispatch` permite validar o dejar artefactos en staging.
+  El AppImage x64 lleva el template de orcad para `linux-x64-glibc`.
+- La app con sello del fork consulta el feed publicado de `Fede654/orca`. En Linux el
+  updater usa `latest-linux.yml` y el AppImage de esa release. `orca-ctl` verifica el
+  SHA-256 del AppImage publicado.
+- `orca-macos-arm64.dmg` es el escritorio ARM64 para conectarse a los hubs. Lleva firma
+  ad-hoc, sin certificado de Apple ni notarización. Gatekeeper puede exigir aprobación
+  local según la versión y política de macOS. El instalador automático de Squirrel.Mac
+  requiere una firma compatible, por lo que esta build se actualiza descargando e
+  instalando el DMG publicado.
 - **Workflows de upstream: desactivados.** En la rama destino no existen, porque
   `integrate.sh` los saca. En `main` y en las ramas de tema sí existen, y se desactivan
   por la API con `fork/actions-guard.sh`, que deja activo solo `hub-release.yml`. Hay que
-  correrlo al habilitar Actions y después de cada publicación con `--publish` (`--check` solo informa).
+  correrlo al habilitar Actions y después de enviar un tag con `--publish` (`--check` solo informa).
   Ninguno de los de upstream se dispara con pushes a `feat/*`, `fix/*`, `backport/*`,
   `fork/*` o a tags `v*-hub.*`.
 - **`main` del fork se sincroniza solo con `fork/actions-guard.sh --sync-main`.** El sync
@@ -242,8 +245,7 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
   el mismo push que los registra, así que desactivarlos después llega tarde. `--sync-main`
   apaga Actions, sincroniza y lo vuelve a prender con la política de abajo. Nada del fork
   depende de `main`: `integrate.sh` lee upstream directo, así que puede quedar atrasada sin
-  costo. Las releases del fork se publican con el promotor usando los artefactos revisados
-  de `hub-release.yml`. El evento `release` puede disparar workflows de upstream donde existan.
+  costo. El evento `release` puede disparar workflows de upstream donde existan.
 - **Política de acciones del fork: `selected`.** Se permiten las acciones de GitHub
   (`actions/*`) y `pnpm/setup@*`, que son las que usan `hub-release.yml` y sus acciones
   compuestas. Nada más: ni `verified`, ni `all`. `actions-guard.sh` la reaplica y `--check`
@@ -253,10 +255,9 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
 - **La rama por defecto del fork es `feat/integration`**, y `integrate.sh --publish` lo
   asegura. Tres cosas dependen de eso:
   - **Corrida manual.** GitHub ofrece `workflow_dispatch` solo para workflows de la rama por
-    defecto, así que `hub-release.yml` se puede correr a mano sobre cualquier ref sin
-    publicar nada.
+    defecto, así que `hub-release.yml` se puede correr a mano sobre una ref autorizada para validar o preparar staging.
   - **Cache.** La cache de Actions queda atada a la rama o tag de cada corrida. Un tag
-    puede leer la de la rama por defecto, pero no la de otro tag. Por eso, tras autorizar CI, se puede correr `hub-release.yml` a mano sobre `feat/integration`:
+    puede leer la de la rama por defecto, pero no la de otro tag. Por eso, el agente autorizado puede correr `hub-release.yml` a mano sobre `feat/integration`:
     deja caliente la cache de dependencias, Electron y nativos, y la build del tag la usa.
   - **Eventos ajenos al push.** Las tareas programadas, `issues`, `workflow_run` y
     `pull_request_target` toman los workflows de la rama por defecto. Como en
@@ -296,7 +297,7 @@ integridad. La aceptación requiere evidencia de comportamiento.
 
 | Tema                              | Comportamiento que debe comprobarse                                                                                                                                                                                                                                 |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fork/tooling`                    | Reproducir el árbol bajo el plan fijado. Probar que el integrador rechaza pins o contenido divergente y que los controles de staging y promoción rechazan identidades y artefactos incorrectos sin publicar.                                                        |
+| `fork/tooling`                    | Reproducir el árbol bajo el plan fijado. Probar que el integrador rechaza pins o contenido divergente y que el publicador de CI rechaza identidades y artefactos incorrectos antes de subir una release.                                                            |
 | `fork/partial-orcad-template`     | Ejecutar el build y verificador de plantillas con la selección Linux del workflow. Comprobar que el paquete incluye los targets Linux seleccionados y que el verificador rechaza una selección inválida.                                                            |
 | `feat/persistent-browser-profile` | Abrir el navegador headless con `ORCA_BROWSER_PROFILE_DIR`, escribir estado y reiniciar. Comprobar por el navegador que conserva el estado con el mismo perfil.                                                                                                     |
 | `feat/stt-remote-endpoint`        | En Settings > Voice, probar el flujo real de lectura, **Save and test** (guardado y `/health`), relectura y borrado. Transcribir audio por el servicio remoto y comprobar el dictado móvil emparejado y headless con el modelo fijado por host y el envío Ogg Opus. |
@@ -434,7 +435,7 @@ junto con `--dry-run`. Exige el árbol histórico exacto y no permite publicaci�
 La ruta normal incorpora metadata nueva y por ello difiere deliberadamente del
 histórico solo en tooling/documentación. Este PR no habilita integración autónoma.
 
-### Deduplicación y exclusión: diseño, sin detector activo
+### Deduplicación y exclusión: diseño histórico, sin detector activo
 
 El futuro coordinador necesita un registro durable con clave única
 `(upstreamRepo, releaseId)`, tag y upstreamCommit inmutables. Tag cambiado de
@@ -483,7 +484,10 @@ ausente, SERIES alterna con backport, backport con hash coincidente, metadata
 sin commit, ref movida entre consulta/fetch y candidato publicable con pérdida
 de contenido. Cada rechazo comprueba que integración y tags siguen intactos.
 
-## Coordinación durable de releases (sin efectos externos)
+## Histórico: coordinación durable de releases
+
+El ledger y el procedimiento anterior se conservan para interpretar sus registros.
+El flujo vigente está en [Build, releases y Actions](#7-build-releases-y-actions).
 
 `python3 fork/release-ledger.py --db /ruta/fuera/del/checkout/releases.sqlite`
 usa exclusivamente SQLite/Python estándar; no ejecuta git, GitHub, pushes,
@@ -686,7 +690,10 @@ el árbol completo con esta preparación. Un marcador de ancestry usado solo
 para presentar el PR no forma parte de la serie ni del historial de release.
 No se publica ni mueve feat/integration hasta revisar el candidato.
 
-## Preparación281: staging y promoción revisada
+## Histórico: preparación v1.4.281, staging y promoción revisada
+
+Registro del flujo anterior, cuando Orky autorizaba la promoción y el agente operaba
+el promotor local. El flujo actual publica en CI según [la sección 7](#7-build-releases-y-actions).
 
 Base: v1.4.281, commit 6d1c1d05c733b7ba27685e586c5b0e9927803654, release upstream461391347. El repo del fork mantiene ID1432470272. El workflow409894392 fue observado disabled_manually; esta preparación no lo habilita.
 
@@ -733,9 +740,11 @@ en [fork/review-290.md](fork/review-290.md).
 - CI ejecuta la cobertura configurada, los checks transitivos, el gate completo
   (`pnpm check:changed`), lint y typechecks amplios, paquetes y smokes. El único
   `hub-release` mantiene `validation`, `validation_only` y builds dependientes con
-  `contents:read`. Instalar en CI las dependencias que requiera, incluidas mobile
+  `contents:read`. Solo el job que publica la release del tag necesita
+  `contents:write`. Instalar en CI las dependencias que requiera, incluidas mobile
   y Chromium para fixtures. Evitar restaurar workflows upstream o multiplicar pipelines.
-- Se mantienen los smokes y la revisión prepublicación de AppImage Linux,
-  `latest-linux.yml` y DMG ARM64, con recibos exactos y hashes. Publicar el SHA
-  aprobado mediante staging privado y promoción separada por ID, con evidencia
-  durable y lease/fence/CAS.
+- Tras los smokes de Linux y macOS, CI verifica los recibos, las identidades del
+  run, tag y SHA, y los digests y manifiestos del AppImage, `latest-linux.yml` y
+  DMG ARM64. Publica esos mismos artefactos del candidato etiquetado como latest.
+  La descarga e inspección local de artefactos y la promoción manual quedan
+  como procedimientos históricos.
