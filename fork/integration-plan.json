@@ -1,73 +1,85 @@
 {
   "schemaVersion": 1,
-  "base": "v1.4.281",
-  "baseCommit": "6d1c1d05c733b7ba27685e586c5b0e9927803654",
-  "historicalTarget": "20b0236402fbe0b25183aa2f28467a188dc1f421",
-  "seriesSha256": "77594e0eb6d0a2bd8a083c53300916c13e0b25d89cee71a1f1567ad80791b2a8",
+  "base": "v1.4.292",
+  "baseCommit": "b79050f0c0f944753ce491127937d607900b5fd1",
+  "seriesSha256": "ae3ad1e08e5b94f6862d4256119d8a288d9314bc0b10cb2d8ce8a5f90e8e4252",
   "topics": [
     {
-      "selector": "fork/tooling@adapt/tooling-v1.4.281-r1",
+      "selector": "fork/tooling@adapt/tooling-v1.4.292",
       "refs": {
         "fork/tooling": "702abdbc4f92b483233976dc4b116795e4074641",
-        "adapt/tooling-v1.4.281-r1": "2d619e2f17849b4af4f3f4bd50f30b4b4a3888eb"
+        "adapt/tooling-v1.4.292": "0a64039031eb67f70ec02d67db84ad3644c28070"
       }
     },
     {
-      "selector": "fork/partial-orcad-template@adapt/partial-orcad-template-v1.4.281",
+      "selector": "fork/partial-orcad-template@adapt/partial-orcad-template-v1.4.292",
       "refs": {
         "fork/partial-orcad-template": "cf227697988a6ec0d81e4e1018afb2dadcdc294a",
-        "adapt/partial-orcad-template-v1.4.281": "bd7ed900ce3d51a9742316b05fb6adee4e3e8bdb"
+        "adapt/partial-orcad-template-v1.4.292": "991a7eb0f2baf574adef76b54557c76bb3ca4983"
       }
     },
     {
-      "selector": "feat/persistent-browser-profile@adapt/persistent-browser-profile-v1.4.281",
+      "selector": "feat/persistent-browser-profile@adapt/persistent-browser-profile-v1.4.292",
       "refs": {
         "feat/persistent-browser-profile": "2b653e987d2a06249377e4490547a6e446e79cf7",
-        "adapt/persistent-browser-profile-v1.4.281": "1b8e4cebe31aa34a466f898b4023aaec46b26c09"
+        "adapt/persistent-browser-profile-v1.4.292": "d3458e44eea0e481c6684172c4272b6a1c3a73b0"
       }
     },
     {
-      "selector": "feat/stt-remote-endpoint@adapt/stt-remote-endpoint-v1.4.281",
+      "selector": "feat/stt-remote-endpoint@adapt/stt-remote-endpoint-v1.4.292",
       "refs": {
         "feat/stt-remote-endpoint": "b2f66fbbaa40bac1d4ac43caaf5820d31230f381",
-        "adapt/stt-remote-endpoint-v1.4.281": "e3addd79c1a61af60a511af411803cd32a934440"
+        "adapt/stt-remote-endpoint-v1.4.292": "f642d200d8ad416e6c3a996ae31d6b8eaf2e27e8"
       }
     },
     {
-      "selector": "fix/markdown-footnotes@adapt/markdown-footnotes-v1.4.281",
+      "selector": "fix/markdown-footnotes@adapt/markdown-footnotes-v1.4.292",
       "refs": {
         "fix/markdown-footnotes": "44f9411e2a6c1ebe134c400362d8133b31fde7c3",
-        "adapt/markdown-footnotes-v1.4.281": "bd654a5fd69cd60006697870d58abba2027d0187"
+        "adapt/markdown-footnotes-v1.4.292": "7581722db815439ade1bff720887f0c9d772fd8e"
       }
     },
     {
-      "selector": "fork/release-identity@adapt/release-identity-v1.4.281",
+      "selector": "fork/release-identity@adapt/release-identity-v1.4.292",
       "refs": {
         "fork/release-identity": "96d4bcacd6f68228001bbb4440889c6124fda8af",
-        "adapt/release-identity-v1.4.281": "442bea9fb27533947401e71ce6e98baf3b8d07b2"
+        "adapt/release-identity-v1.4.292": "ff56606a5ef67e4eed0bfc62e3d7673fa08d377a"
       }
     }
   ],
   "retainedFiles": {
-    "config/build-plugins/bundled-main-dependencies.ts": "653fdcfbc97436402e67cab24e120628f418080fa7e620e8240d1692fd3cb61b",
-    "config/path-literal-baseline.txt": "9e1021cd3b3d34db4bc464874bb6f49a828b9a5bb24960ae50f7b36ac2b6847e",
-    "config/scripts/ci/unit-selection/check-test-file-runners.mjs": "300563e4cd1a3ac47467b37d5cbf1cafc20cf2569f5cdeffee43c5abd9e75986",
-    "config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs": "716361fca4635513bdaf84b4d4c32d0451ddb635106d0c97091c21e328930318",
+    ".github/CONTRIBUTING.md": "3f702246ffa4cb5ec5282a16042621b706219f294c53a1bd8b260b96713ff37d",
+    ".github/workflows/hub-release.yml": "1bab013585d9e0fa69a42a3cd3a0fcf5e24061b1ea88c946166450893e255c5f",
+    ".husky/pre-commit": "5fd8d4416fee530a7d50e89c8352349b9ead5472f797eb9cdcb580126adbb09c",
+    "AGENTS.md": "a77b68347d075ab73632fde207c6dcbe907a07776b5e7d11cf9875c102e23514",
+    "FORK.md": "85b01b27a14bd4a2be62792c8cbe638507806cba8cca17596f1093fa7b81de5b",
+    "config/build-plugins/bundled-main-dependencies.ts": "e526e60d8db2cd68f6ec6e1352992d4557855d1bf5195701e98a7785fececd0d",
+    "config/path-literal-baseline.txt": "4213ec77a7f7f59f2a7508f0d867096e8a99a63204bdb32fcb2843e35713549c",
+    "config/scripts/ci/unit-selection/check-test-file-runners.mjs": "e7f65b850ab2bdc39b98e58b4c0bfd593bc14e1cf7b4004685adaf2e43d87027",
+    "config/scripts/desktop-build/output-contracts/fork-identity.test.mjs": "b7ad65e383ec56ce74f9e3f1a0cda0a71aa840dbb421aef8160a4086ebdc8d6e",
+    "config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs": "1f42385cb66c77196a6ff6b7d09006e2ab7852ba7ac2c702ea7a8a73e24b7ac5",
     "docs/reference/remote-dictation-contextual-correction.md": "52eb0693e74545a3336c55c1cac8c8f7e1ff7fc59da3476a0ae0788921013eab",
-    "package.json": "221a248398be4cb6adabd084b182f0ed61f535edf7e4829a3b6130c96233f0a5",
-    "pnpm-lock.yaml": "f3beaf144a34d45d9e2022aba0252a663a9b4e72f82dfb681731351f4e27e899",
+    "fork/integrate.sh": "bb3a8b3acfcf13b395d07a0e19af0fc893da843addc6b758a1dd6accd005d8fc",
+    "fork/integration-guard.test.py": "4fbfba0dc59f061c8adf130e37772ecf6bdc38d9049e2b265557e1f18695ef16",
+    "fork/promote-release.py": "a2c49712a537c786801fa27af1101109bd5b4492f849f791dcca97320a080136",
+    "fork/promote-release.test.py": "9d51f035d1cb25bc85fcab59ee6aa9de9c9c11299ef5787d13fc1c75fdc424ba",
+    "fork/verify-packaged-fork-identity.mjs": "807ce6d26795f14cceebac33c72e5a75651c692ea674d6a533437f6d83f771bb",
+    "package.json": "23854170397e5343d1f1fe8c350276989f01e9d5a9f03d1bdcc65a3ef7b8066b",
+    "pnpm-lock.yaml": "84448b0e2c1cc105c1be1fc9ccf5adb26b1eadfdc38f70b83e1d55a2a083f14a",
+    "src/main/ipc/lazy-speech-handlers.ts": "5bdc4da3198d83ac1747f9fdd5511cddb07b5f591148beb38bb248b4c4f6793b",
     "src/main/ipc/speech-provider-handlers.ts": "629e31b48ba5b90cb4b621cad4b068acf55101fa250ec29665ad3c0161ccf113",
-    "src/main/ipc/speech.ts": "9cf011ed96f92c3330eb817542fdede3f302863aece5062cf254473c2af8650d",
+    "src/main/ipc/speech.ts": "5e84b366f9b5edffedeaa8a117ca64c9ca22844db0763c820620b6142457d4d9",
     "src/main/orcad/__fixtures__/fake-orcad-electron-sidecar.cjs": "04daa89ef6fe7f0cd4ebfa875d85cbe2def9a5b1aa083eb114e0f27d82843f9e",
     "src/main/orcad/browser-providers/electron/electron-sidecar-persistent-profile.test.ts": "23260be56a4dad5bdaff44e841d0f88ec7e296d9ed4d4e1395032cad17a44e30",
     "src/main/orcad/browser-providers/electron/electron-sidecar-profile.ts": "743e48084571e587a662bed424f2df84eeca5f8f2936d9e5d54c0c89876c56f8",
+    "src/main/rate-limits/providers/antigravity/antigravity-usage-response.test.ts": "e0503d6ee8e67cbf0d7385ec265987a0af71c890d616f7b46d1a75fe68325576",
     "src/main/runtime/speech/runtime-mobile-dictation-controller.ts": "caa267da9a3b75559439b2b06babc54a6697e044e4739d14b304964ff7f7dd9b",
     "src/main/runtime/speech/runtime-mobile-dictation-pin.test.ts": "4dbb0045b1ab86ea03bdeaf595af9d90175eb6018760f69cc4168306cf3ff58c",
-    "src/main/runtime/speech/runtime-mobile-speech-catalog.test.ts": "d97c3ce00d3043d016f6871fb7c6d86b0440209bde208ce8508b44e7c9145d87",
-    "src/main/runtime/speech/runtime-mobile-speech-catalog.ts": "6fe24680ba83bdcee73453829bac5af94a9d1124a6b93d9624c6179ec484d62e",
+    "src/main/runtime/speech/runtime-mobile-speech-catalog.test.ts": "254cd1b914d99d7b13026f8d69d27defbb06f5a9bdb14bce0e6e39d27cd94b22",
+    "src/main/runtime/speech/runtime-mobile-speech-catalog.ts": "ea95652a9ca655c91c3e8076ab00eafcc510b52eb37e82c81817ecf7d3862792",
     "src/main/speech/cloud-transcription-target.ts": "2e71cf0cff9b10fdc8ae03446e4bf697e4e5e4c39d2ff510dddc409c46874074",
     "src/main/speech/model-catalog.ts": "89509947dba38e97c364e18805357a6dcacd571af3618997f9043897cd7c0eed",
-    "src/main/speech/model-manager.ts": "3bcd635b55e489e4a90bc82972fb47eb08e6067ac95e23fed7b3ec60fe93d14b",
+    "src/main/speech/model-manager.ts": "9d8bd4e47f721246ab435065a4803ea57957beedaca0399d2d5721969d21fc71",
     "src/main/speech/openai-transcription-client.ts": "f841049a2d567787def3b58f08ad2628f054d89d6e0718f1adc2ef0d1741c09a",
     "src/main/speech/remote-stt-endpoint-order.test.ts": "e183470359c60f87b25b489596c82ccdc252ae6a92c94cfc1ddf5203ead069ff",
     "src/main/speech/remote-stt-endpoint-store.test.ts": "2ea19b94913f1abddd96cb89ee7cebdb069e3ee309467d52f16c59f6f1230ee2",
@@ -82,18 +94,20 @@
     "src/main/speech/speech-model-warmup.ts": "3ed4ffb53fa7627f413a9fa7a4c20a615b31f782c00834e72610684145a641f0",
     "src/main/speech/stt-service.ts": "9c7959e819b340e43d0a1f394dbefe86402ec5b45f9f028a34c5fc5229e671a0",
     "src/main/speech/stt-session-start.ts": "6d3c7607e404eb885abc04449c644f4885dd7a14edc5027d331c75bdb6fd4720",
-    "src/main/startup/gpu-recovery/gpu-lifecycle.ts": "5109458f2463d0fea282e26003ab4d9efe6ec0908d52dc0b65831a5ea6c990c3",
+    "src/main/startup/gpu-recovery/gpu-lifecycle.ts": "792aedb866af81d1ee377f65b341115547b692d102643205ce0eaa26c3c33290",
     "src/main/updater/electron-updater-loader.test.ts": "07125e9f523bdf481ed23bc4934dc42d4bb62ee8d7016ffbdd6e47b1ff5becf0",
     "src/main/updater/electron-updater-loader.ts": "8dccd957ad808087b1d139414408d85055fe6f68b618c1119c13f22dd04c717d",
-    "src/main/updater/lifecycle/updater-install-support.ts": "aaca3831f2bb5d4f826fb1767c226a4d1ae9f606f3f018bd9cf25c6dc3ef9594",
-    "src/main/updater/releases/updater-fork-release-feed.test.ts": "34bb757aa6b05757446ddcb7fdb4957894a6a44236656e26bbe77c0dc3adf07c",
-    "src/main/updater/releases/updater-prerelease-feed.ts": "966597c518af201e43a75da5982039da58073ad1b9b5019f67f002f21a28b862",
-    "src/main/updater/releases/updater-release-builds.ts": "8e8972b7ffef50ad0a7000a99d541c05e71dd39a212bc2906858a100880d5f99",
-    "src/main/updater/releases/updater-release-feed.ts": "d836a1ddfc6bcec9cacd7737640e1dea24383d6e6a15b5a4299de4c041fba1ee",
-    "src/main/updater/releases/updater-release-policy.ts": "ff12b8f95cc727f90741fc9a8878b41cb094885c78019f5fb869b15b83cbaf46",
-    "src/main/updater/releases/updater-release-readiness.ts": "b4a5cf5f2aecf38a8549a3191cda5f417aa4ef7f63403fc65ed078784154d077",
+    "src/main/updater/lifecycle/updater-install-support.ts": "e8ee4f1dd54513a9ad8094631e713ca9580b1c4e8d6ed2c14662e6e36e81731f",
+    "src/main/updater/releases/updater-fork-release-feed.test.ts": "ea756bbb22c947d66cbb586bacd5d2c71d161b87479401a4a003a2564003fac5",
+    "src/main/updater/releases/updater-latest-stable-release.ts": "536558e4d5090497e931a7fc966e16295ce9550078b34468911344613e054108",
+    "src/main/updater/releases/updater-prerelease-feed.ts": "ae26f6c84508fad466dd520dbb489f80401eed5dc49fbcb7304589d64dd1c3f7",
+    "src/main/updater/releases/updater-release-builds.ts": "9d77af524b95a771f18356d2914431e06310e453adf6c44eea70ba8e2d134087",
+    "src/main/updater/releases/updater-release-feed-fetch.ts": "5745b3a934ba4f6a278522b48d01a0e6ede0f7719d1727c0b7e5e3f231d8131d",
+    "src/main/updater/releases/updater-release-feed.ts": "a56d094b54d1a109698cc8610f36fa4b7a06b441015dd6a65a2d72671de2ad90",
+    "src/main/updater/releases/updater-release-policy.ts": "bc1d0183d58a3611469d98e2c5b58459a468456de07b0d687c25b269aefceea5",
+    "src/main/updater/releases/updater-release-readiness.ts": "ded74e9ebdd65fb761b6943d3ebca400e61b34d0c6e634012392fbc5d3e56556",
     "src/main/updater/testing/updater-net-request.fixture.ts": "e22747fe5503741476359741fdec97c4141bddad99d45450f29e784e1348856e",
-    "src/main/updater/updater-events.ts": "f57762f5aae47767eb887c41bc4a0665047ccd56c8d7f5443161b0d11a85f31a",
+    "src/main/updater/updater-events.ts": "247ad11feb5326fcfca368c172f3ccbded1067fd029a7d9b72bb8b7e2ccaa418",
     "src/preload/api/speech/speech-api.ts": "d710c1f3838f75c684b0f943042afb12f7847c649455666c4d3d4df3764a009f",
     "src/preload/api/speech/speech-bridge.ts": "d413465a1049be678e262591d0b52d7e431b648778d40d68618bfed600429226",
     "src/renderer/src/components/dictation/DictationController.session-indicator.test.tsx": "4a10793155dadda451e1714c1ce4b78a642322b15c40125e522fb906cb8f764d",
@@ -114,21 +128,24 @@
     "src/renderer/src/components/editor/rich-markdown/footnotes/rich-markdown-footnote-source.ts": "d788f19b297123e83e28e00e0acee5c0e11ef1a697209799d613a2386b168e39",
     "src/renderer/src/components/editor/rich-markdown/footnotes/rich-markdown-footnotes.test.ts": "db8aba989acb7739149984c152b8f17eff6d2a2e8bc7e4803fd5f269cb237cff",
     "src/renderer/src/components/editor/rich-markdown/footnotes/rich-markdown-footnotes.ts": "c1d2e7b8a7f38e1d1bc02944b14e8db6d92b4b5a8b615bdf5c5fb88cb7cfc3b4",
-    "src/renderer/src/components/editor/rich-markdown/raw-source/raw-markdown-html.ts": "b81966d9116b2003da5c87e8533405cbdbb465c3d52d99abcf6ae575c5d991e7",
+    "src/renderer/src/components/editor/rich-markdown/raw-source/raw-markdown-html.ts": "7b74d2997864cf2dbeeec885ad30e1c6afade7777848aa11cf7288f8c4d5712f",
     "src/renderer/src/components/editor/rich-markdown/schema/rich-markdown-extensions.ts": "f2ded14986bbd550e91dba84f7192156666ecf9f264664277ec2fb7d808179be",
     "src/renderer/src/components/editor/rich-markdown/tables/rich-markdown-table.ts": "d18af9201f970c0a23e14f9d7562b588e3f75be95194233de0db57596393f77a",
-    "src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx": "baef5740cf6743113258c4705c6e7cd42e2a43b07816568c5423b8e55b13b1cf",
+    "src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx": "cdfa2606028b59c670d7bf1b1f4430b1e427b1c74dbb3ab61d4caa8b3ae160e1",
     "src/renderer/src/components/settings/voice/RemoteSttEndpointDialog.tsx": "d6fbd3f9dca24783cd823d709edf481dfb01eab7304c64e323bf2347bfc4aa7b",
     "src/renderer/src/components/settings/voice/RemoteSttEndpointSettingsRow.tsx": "bfc17fea5dc94761aca302f04505dc4f3ea9c8211a896be98e9729b725b4e0f8",
-    "src/renderer/src/components/settings/voice/VoicePane.tsx": "f927a24b892c312860b54c926b887ce8c3e35423ce08bcf86667fc60038e7d85",
+    "src/renderer/src/components/settings/voice/VoicePane.tsx": "e0b5bcfdb3af022478f8e16998976817f4e406dc5064374207498b499ab27d5b",
     "src/renderer/src/components/settings/voice/remote-stt-default-url.ts": "35da7d8b57a97a96214e10ad88b46fb5817da3a8abdb9e2cc22072e24928b774",
     "src/renderer/src/components/settings/voice/use-remote-stt-endpoint.ts": "3ed60300e82ad746c8783328e4a1a826d91722eec87dcb5e2d5e5aafccb6ad8d",
-    "src/renderer/src/i18n/locales/en.json": "83ba5955f1f1342c7502c627df76ce9042df13fec4c63550e047ee2a06ceebea",
+    "src/renderer/src/components/status-bar/AntigravityRelease.fixture.tsx": "5c6ee615a131b4157db20d14a899d997cfde58131d0099408322d368cc3a7fdd",
+    "src/renderer/src/i18n/locales/en.json": "8e55d62fc44a9b8dd2b0655fc1a28cd68473f45597e84a451814581baeb2392b",
     "src/renderer/src/web/preload-api/agents/web-speech-api.ts": "0ed3e80c40bd533c4e4feee0b21c3d515a56fc4c8a4ad9fad7805bfbd24d3f19",
     "src/shared/fork-build-stamp.ts": "18bad0956ab4abb885111199ee08782584ea53fa12c0b66d145a107e19ae3d2a",
     "src/shared/fork-build.test.ts": "f4821add45bab5f208b54721b1b117f93efd41af7f3d4529686c24b88eede906",
     "src/shared/fork-build.ts": "d4b462e2b83734901c76d8e9fd59101b513c5e48a90e4df73e002c8fec77b8f9",
     "src/shared/speech/speech-types.ts": "aee4b1eefe214bde7246e82c0e5557a6085c68c47d14e46b0c9f548722b6ef87",
-    "src/shared/updater/release-channel.ts": "b80c58c101f23ea9803436634bf3d6b7dbb32640c596c3c7d3e9353e8d5d7c31"
+    "src/shared/updater/release-channel.ts": "6eff2d3f58dd84c61d188be4494cb9b1756fc1724fc682f2475f399c5d94fb3e",
+    "tests/e2e/AGENTS.md": "734734b22da874c3cc91a9b2b3784570186cfa81fdadf8b085838e620bffb5bf",
+    "tests/e2e/golden-journeys/golden-remote-speech-server.spec.ts": "b2929cf257842c6e9f37801d986e354bc282e997f49df6889ce1557484210ed8"
   }
 }
