@@ -236,7 +236,12 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
 - **Workflows de upstream: desactivados.** En la rama destino no existen, porque
   `integrate.sh` los saca. En `main` y en las ramas de tema sí existen, y se desactivan
   por la API con `fork/actions-guard.sh`, que deja activo solo `hub-release.yml`. Hay que
-  correrlo al habilitar Actions y después de enviar un tag con `--publish` (`--check` solo informa).
+  correrlo al habilitar Actions. El guard habilita `hub-release.yml` si ya está
+  registrado y deshabilitado. `--check` exige que esté activo y que los demás
+  estén deshabilitados. En el primer bootstrap, puede faltar el registro del workflow.
+  `integrate.sh --publish` actualiza primero la rama destino y la rama por defecto,
+  aplica el guard y verifica su estado con `--check` antes de enviar el tag inmutable.
+  Un error deja el tag local para reanudar cuando el workflow esté disponible.
   Ninguno de los de upstream se dispara con pushes a `feat/*`, `fix/*`, `backport/*`,
   `fork/*` o a tags `v*-hub.*`.
 - **`main` del fork se sincroniza solo con `fork/actions-guard.sh --sync-main`.** El sync
@@ -375,7 +380,9 @@ las desactivaciones individuales, pero `--sync-main` apaga Actions para todo
 el repositorio y luego restaura la política mediante un trap. Esto es una
 ruta que requiere investigación operativa, no prueba de causalidad. Antes
 de activar automatización, el propietario debe revisar registros de auditoría
-y otras sesiones que administran Actions. No habilitar workflows a ciegas.
+y otras sesiones que administran Actions. En una publicación autorizada, el
+guard habilita únicamente el workflow de release y comprueba la política y su
+estado antes de enviar el tag.
 
 ### Referencias remotas y próxima base
 
