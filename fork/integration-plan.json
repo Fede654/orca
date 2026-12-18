@@ -8,7 +8,7 @@
       "selector": "fork/tooling@adapt/tooling-v1.4.313",
       "refs": {
         "fork/tooling": "702abdbc4f92b483233976dc4b116795e4074641",
-        "adapt/tooling-v1.4.313": "884853b19d31c48cb32e79a677a8d1176c8d7d15"
+        "adapt/tooling-v1.4.313": "517c976ee0af217dac6cfef864b176cc11bcf166"
       }
     },
     {
@@ -52,19 +52,19 @@
     ".github/workflows/hub-release.yml": "5b9c2effb43fea435862bd6443e0ab31dffb474c0b7cf1788d58ea91d3b9abde",
     ".husky/pre-commit": "5fd8d4416fee530a7d50e89c8352349b9ead5472f797eb9cdcb580126adbb09c",
     "AGENTS.md": "2db60551a32b93b84ddb327118076964fbb523ab526abc65c7f529b957597b76",
-    "FORK.md": "db6c4b0fc2c26aef2ea1b897c3aa84fe13d1eb99bae6585760688bebec988eae",
+    "FORK.md": "69f6f2d45d6290600906b4117e8540c0ff4ee1b5767e2f1bf10608873acfa7d7",
     "config/build-plugins/bundled-main-dependencies.ts": "6b528061d524ab5a505b237cdf0908e56afa2edc5256173b9329c304fa96b4cc",
     "config/path-literal-baseline.txt": "4213ec77a7f7f59f2a7508f0d867096e8a99a63204bdb32fcb2843e35713549c",
     "config/scripts/ci/unit-selection/check-test-file-runners.mjs": "e7f65b850ab2bdc39b98e58b4c0bfd593bc14e1cf7b4004685adaf2e43d87027",
     "config/scripts/desktop-build/output-contracts/fork-identity.test.mjs": "b7ad65e383ec56ce74f9e3f1a0cda0a71aa840dbb421aef8160a4086ebdc8d6e",
     "config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs": "ed43602e58f7e4f7d68163e689875a0e6055eb3271e7d3fead690efab21e3dd3",
     "docs/reference/remote-dictation-contextual-correction.md": "52eb0693e74545a3336c55c1cac8c8f7e1ff7fc59da3476a0ae0788921013eab",
-    "fork/actions-guard.sh": "4c040efbef466a4b6dedcb3b853e8c4e3813439bc14a24ee19a2c52ecab4b599",
+    "fork/actions-guard.sh": "1f39a9512ce7d1bd68ab54f4c431944300d6658b55c67320dc58e4e3c82e862f",
     "fork/addenda/stt-dictado.md": "2ee0b0aeed1a24cf66aaf7dfb307c2f392b1c7e076076257de6cba04f5ad5954",
     "fork/diagnose-290-stamp.md": "445946c516b9536fb939861f6f0aa0f4fa8a989a9aab3aeb33911bed2d56c87c",
     "fork/fixtures/antigravity-usage.json": "2448f8b6336d5d78a57e398bc9fd7bcc1981f822962af986a95c27dc099d300b",
-    "fork/integrate.sh": "bb3a8b3acfcf13b395d07a0e19af0fc893da843addc6b758a1dd6accd005d8fc",
-    "fork/integration-guard.test.py": "4fbfba0dc59f061c8adf130e37772ecf6bdc38d9049e2b265557e1f18695ef16",
+    "fork/integrate.sh": "cf1e7b40f886acba9fc4b96cfa40aaec31f9ca171abbdffa38c770dbb2a0568e",
+    "fork/integration-guard.test.py": "a73b0d7d81733ab94311495c6e406621f4acb1904ea737eadde6f2c6b77be5ed",
     "fork/promote-release.py": "a2c49712a537c786801fa27af1101109bd5b4492f849f791dcca97320a080136",
     "fork/promote-release.test.py": "9d51f035d1cb25bc85fcab59ee6aa9de9c9c11299ef5787d13fc1c75fdc424ba",
     "fork/publish-ci-release.py": "7ab197fbcfa31a53fc70f04e3ce728b17222ff8247f69b5cbf4b91ded4bdce52",
