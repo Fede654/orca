@@ -29,14 +29,14 @@
       "selector": "feat/stt-remote-endpoint@adapt/stt-remote-endpoint-v1.4.313",
       "refs": {
         "feat/stt-remote-endpoint": "b2f66fbbaa40bac1d4ac43caaf5820d31230f381",
-        "adapt/stt-remote-endpoint-v1.4.313": "b5a52811b3fb2b10093695c0c537d7d4860c1904"
+        "adapt/stt-remote-endpoint-v1.4.313": "e00a2643a54decbefbe2f0a68413ef6a687f4303"
       }
     },
     {
       "selector": "fix/markdown-footnotes@adapt/markdown-footnotes-v1.4.313",
       "refs": {
         "fix/markdown-footnotes": "44f9411e2a6c1ebe134c400362d8133b31fde7c3",
-        "adapt/markdown-footnotes-v1.4.313": "0ae22eb4af72d028cb3cb33e93995aec87736e6c"
+        "adapt/markdown-footnotes-v1.4.313": "34e9f333a8036b8b90f1f6422200f4484945538b"
       }
     },
     {
@@ -126,7 +126,7 @@
     "src/main/updater/updater-events.ts": "611fe8bba964d2219399334c8f4115ff30b9d33e893d45b82d6741a9909220f5",
     "src/preload/api/speech/speech-api.ts": "d710c1f3838f75c684b0f943042afb12f7847c649455666c4d3d4df3764a009f",
     "src/preload/api/speech/speech-bridge.ts": "ded9839ee8fe9a8608867809782933815bc62c709fe5d6ddfd6705d01e415cc8",
-    "src/renderer/src/components/dictation/DictationController.session-indicator.test.tsx": "6882812dce9960b0ec494bb9a8de634866491944cc1024a63316264077b0cf2f",
+    "src/renderer/src/components/dictation/DictationController.session-indicator.test.tsx": "dfe35a25f9cec3d1f8ba7c88319e21987a2527041ec0794b103fac01bb828f4c",
     "src/renderer/src/components/dictation/DictationController.tsx": "fcd869d7d5628a01eabeb3f0c4bfcafc66eec760f6da963341dff6d0c3488bd6",
     "src/renderer/src/components/dictation/DictationIndicator.fixture.tsx": "7516db7639fc9fb3e8ce26ccad34ff0da9e15f98fca02b8a31191df68cf5f44d",
     "src/renderer/src/components/dictation/DictationIndicator.tsx": "8c24793c52f4e4c2b19f18c95dda3530e4c91b04df2b0b647571e93ae877efa6",
@@ -136,6 +136,7 @@
     "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-mode-code-strip.ts": "78afefc7876bfc320f4dfa8233d9e59ba9fc19406a21e69199b0af73e0ded88b",
     "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-mode-footnotes.test.ts": "f858504dc8ae5d134b10611150d41e3139f880a80883fd6d7b067e3da70cc684",
     "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-mode.ts": "21b701f508bbd4b760315df80eb3396c35a06418ddb3721fea7851bdaf960982",
+    "src/renderer/src/components/editor/markdown/render-mode/markdown-round-trip.test.ts": "573c25e22f2c9510643d65cbe37270f21aa81d6ad6f60f5c4370101d82330fa1",
     "src/renderer/src/components/editor/markdown/render-mode/markdown-round-trip.ts": "5783a1f87f7b0192567d7e41c93bc574ca484f72e2ff62e4705cb598461f969f",
     "src/renderer/src/components/editor/markdown/source-scanning/markdown-reference-link-normalization.ts": "8ed1315b358dc36451924d2dd282a7433ea647f22e7cc7c78d85040253c95cca",
     "src/renderer/src/components/editor/rich-markdown/document/rich-markdown-literal-serialization.ts": "5ec5727387a24e605574a16d80ef5e6001770433f3180ec23cb6033f96093327",
