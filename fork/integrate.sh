@@ -56,8 +56,8 @@ verify_plan() {
   python3 "$VERIFIER" "$1" --root "${2:-$REPO}" --plan "$PLAN" \
     --series "$SERIES" --base "${BASE:-canary}" --remote "$FORK" "${@:3}"
 }
-# Publica: ramas de la serie que tengamos locales, la rama destino, rama por defecto, tag y
-# guard. El tag tiene que apuntar a feat/integration: se publica lo que se revisó.
+# Publica: ramas de la serie que tengamos locales, la rama destino, rama por defecto,
+# guard y tag. El tag tiene que apuntar a feat/integration: se publica lo que se revisó.
 publish() {
   local tag="$1" kind ref _up _note b branches=()
   [ "${FORK_HISTORICAL:-0}" != 1 ] || die "historical mode cannot publish"
@@ -105,8 +105,9 @@ publish() {
     gh api -X PATCH "repos/$FORK_SLUG" -f default_branch="$DEST_BRANCH" >/dev/null
     info "rama por defecto de $FORK_SLUG: $DEST_BRANCH"
   fi
+  "$HERE/actions-guard.sh" || die "actions-guard falló antes de publicar el tag"
+  "$HERE/actions-guard.sh" --check || die "hub-release no está listo; el tag sigue local"
   g push "$FORK" "refs/tags/$tag"
-  "$HERE/actions-guard.sh" || info "AVISO: actions-guard falló; revisá los workflows del fork"
   info "build: https://github.com/$FORK_SLUG/actions/workflows/hub-release.yml"
   info "cache para el próximo tag: gh workflow run hub-release.yml -R $FORK_SLUG --ref $DEST_BRANCH -f ref=$DEST_BRANCH"
 }

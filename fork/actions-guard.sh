@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # fork/actions-guard.sh: deja activo en el fork solo hub-release.yml (FORK.md §7).
 #   fork/actions-guard.sh              aplica la política de actions y desactiva por la API
-#                                      todo workflow registrado que no sea hub-release.yml
+#                                      todo workflow registrado que no sea hub-release.yml;
+#                                      habilita hub-release.yml si ya está registrado
 #   fork/actions-guard.sh --check      solo informa; exit 1 si algo está fuera de lugar
 #   fork/actions-guard.sh --sync-main  sincroniza main del fork con upstream con Actions
 #                                      apagado (si no, el push a main dispara los de upstream)
 #                                      y después aplica el guard
-# Correrlo al habilitar Actions y después de cada push de integración. main se sincroniza
+# Correrlo al habilitar Actions y antes de publicar un tag hub. main se sincroniza
 # solo con --sync-main.
 set -o errexit -o nounset -o pipefail
 
@@ -28,9 +29,11 @@ apply_policy() {
 }
 
 check_policy() {
-  local want got
+  local want got permissions selected
   want="true selected true false $(printf '%s,' "${PATTERNS[@]}")"
-  got="$(gh api "$API" --jq '"\(.enabled) \(.allowed_actions)"') $(gh api "$API/selected-actions" --jq '"\(.github_owned_allowed) \(.verified_allowed) \(.patterns_allowed | sort | join(","))"'),"
+  permissions="$(gh api "$API" --jq '"\(.enabled) \(.allowed_actions)"')" || return 1
+  selected="$(gh api "$API/selected-actions" --jq '"\(.github_owned_allowed) \(.verified_allowed) \(.patterns_allowed | sort | join(","))"')" || return 1
+  got="$permissions $selected,"
   echo "política de actions: $got"
   [ "$got" = "$want" ]
 }
@@ -46,11 +49,15 @@ fi
 
 rows="$(gh api --paginate "repos/$REPO_SLUG/actions/workflows?per_page=100" \
   --jq '.workflows[] | [.id, .state, .path] | @tsv')"
-total=0 active=0 disabled_now=0
+total=0 active=0 disabled_now=0 keep_id="" keep_state=""
 while IFS=$'\t' read -r id state path; do
   [ -n "${id:-}" ] || continue
   total=$((total+1))
-  [ "$path" = "$KEEP" ] && continue
+  if [ "$path" = "$KEEP" ]; then
+    keep_id="$id"
+    keep_state="$state"
+    continue
+  fi
   [ "$state" = "active" ] || continue
   active=$((active+1))
   if [ "$MODE" = "--check" ]; then
@@ -63,7 +70,15 @@ done <<<"$rows"
 
 if [ "$MODE" = "--check" ]; then
   echo "workflows registrados: $total; de upstream activos: $active"
-  check_policy && [ "$active" -eq 0 ]
+  echo "$KEEP: ${keep_state:-no registrado}"
+  check_policy && [ "$active" -eq 0 ] && [ "$keep_state" = "active" ]
 else
-  echo "workflows registrados: $total; desactivados ahora: $disabled_now (solo queda activo $KEEP)"
+  if [ -n "$keep_id" ] && [ "$keep_state" != "active" ]; then
+    gh api -X PUT "repos/$REPO_SLUG/actions/workflows/$keep_id/enable" >/dev/null
+    echo "  habilitado: $KEEP"
+  fi
+  echo "workflows registrados: $total; desactivados ahora: $disabled_now"
+  if [ -z "$keep_id" ]; then
+    echo "$KEEP todavía no está registrado; verificá con --check antes de publicar"
+  fi
 fi
