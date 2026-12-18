@@ -20,6 +20,7 @@ import {
 import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
 import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { UpdateStatusRow } from './UpdateStatusRow'
+import { forkAwareAppVersion } from '../../../../../shared/fork-build'
 import { getUpdateStatusRowModel } from './update-status-row-model'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { getGeneralUpdatesTitleSearchEntries } from '../general/general-search'
@@ -171,7 +172,7 @@ export function GeneralUpdateSettingsSection({
         <UpdateStatusRow
           model={model}
           status={updateStatus}
-          appVersion={appVersion}
+          appVersion={appVersion === null ? null : forkAwareAppVersion(appVersion)}
           iconUrl={getBuiltInAppIconUrl(appIcon)}
           onDownload={handleDownload}
           onRestart={handleRestartToUpdate}
