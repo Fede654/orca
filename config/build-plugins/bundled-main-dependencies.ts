@@ -26,5 +26,6 @@ export const BUNDLED_MAIN_DEPENDENCIES = new Set([
   'electron-updater',
   'posthog-node',
   // Dictation's Traditional Chinese tables, loaded by import() on first use; packaging ships no extra node_modules.
-  'opencc-js'
+  'opencc-js',
+  'libopus-wasm'
 ])
