@@ -1,5 +1,10 @@
 import { expect, it } from 'vitest'
-import { parseAntigravityUsageEnvelope, stdoutShowsModelTurn } from './antigravity-usage-response'
+import sample from '../../../../../fork/fixtures/antigravity-usage.json'
+import {
+  parseAntigravityUsageEnvelope,
+  parseAntigravityUsageStdout,
+  stdoutShowsModelTurn
+} from './antigravity-usage-response'
 
 it('reads agy zero-value reset times on unused windows as no reset time', () => {
   const bucket = (id: string, window: string, reset_time: string) => ({
@@ -43,4 +48,27 @@ it('treats denied_actions envelopes as a billed model turn (#13023)', () => {
     )
   ).toBe(true)
   expect(stdoutShowsModelTurn('{"status":"SUCCESS","denied_actions":[]}\n')).toBe(false)
+})
+
+it('preserves four model-window quotas and rejects a later invalid reading', () => {
+  const result = parseAntigravityUsageStdout(JSON.stringify(sample))
+  expect(
+    result?.buckets.map(({ group, windowMinutes, usedPercent }) => [
+      group,
+      windowMinutes,
+      usedPercent
+    ])
+  ).toEqual([
+    ['Gemini models', 300, 11],
+    ['Gemini models', 10080, 32],
+    ['Claude/GPT models', 300, 53],
+    ['Claude/GPT models', 10080, 74]
+  ])
+  const invalid = structuredClone(sample)
+  for (const group of invalid.command.data.groups) {
+    for (const bucket of group.buckets) {
+      bucket.remaining_fraction = Number.NaN
+    }
+  }
+  expect(parseAntigravityUsageStdout(JSON.stringify(invalid))).toBeNull()
 })
