@@ -99,7 +99,7 @@ export function resolveMarkdownRichModeUnsupportedMessage(
 
 export function getMarkdownRichModeUnsupportedReason(
   content: string,
-  options: { frontMatter?: boolean } = {}
+  options: { frontMatter?: boolean; allowFootnotes?: boolean } = {}
 ): MarkdownRichModeUnsupportedReason | null {
   // Front matter is displayed separately as read-only; only its body enters rich editing.
   // Text with no front matter (a GitHub description) sends a leading `---` block into rich editing too.
@@ -128,6 +128,9 @@ export function getMarkdownRichModeUnsupportedReason(
       continue
     }
     if (matcher.reason === 'footnotes') {
+      if (options.allowFootnotes === false) {
+        return 'footnotes'
+      }
       hasFootnotes = true
       continue
     }
