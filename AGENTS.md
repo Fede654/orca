@@ -4,12 +4,21 @@
 
 # Checks
 
-CI runs everything on every push, and this machine is shared with other agents. Local checks only catch what you'd be embarrassed to push.
+CI runs on every push, and this machine is shared with other agents.
 
-- Run `pnpm check:changed` once, right before pushing. Never `--no-verify`.
-- While iterating, run only what you touched: `pnpm test <file> --maxWorkers=2`, `pnpm tc:node|tc:web|tc:cli`, `oxlint`/`oxfmt` on your files. Never run the full suite or tests for code you didn't change. That's CI's job ([details](.github/CONTRIBUTING.md#targeting-local-tests)).
+- **Fork policy.** Follow [FORK.md](FORK.md#política-de-validación-del-fork). Before pushing, run formatting, syntax checks, and lint on touched files, plus all applicable local unit, integration, functional, fork tooling, and lightweight headless E2E tests and suites. Scope validation to the change. Documentation-only edits need documentation checks and any checks directly affected by the change.
+- **Integration candidates.** Cover the full locally supported test inventory in bounded batches and verify every retained topic through its real entry points. Keep the full `pnpm check:changed` gate, broad lint and typechecks, release builds, platform smokes, and prepublication artifact verification in CI. Use CI or an isolated runner for heavy E2E matrices, native focus, headful and computer-use tests, and large infrastructure or remote-hub matrices.
+- **Local scope.** Use available tooling and bounded resources. Report commands, scope, results, and any tests deferred for a concrete platform, prerequisite, or resource limit. Avoid installing or repairing a large toolchain. Never bypass hooks with `--no-verify`.
 - If a check fails, fix the cause before re-running. If it fails twice, stop and report.
 - **Never run raw `tsc`** (`tsc`, `npx tsc`, `node_modules/.bin/tsc`, `pnpm exec tsc`). Use `pnpm tc:node|tc:web|tc:cli` (or `node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=...` when avoiding `pnpm`), which runs `tsrs` locally and falls back to `bun`.
+- Run checks in the foreground with `timeout 900`. Don't background them and poll with `sleep`.
+- Stacked PRs: `ORCA_CODE_QUALITY_BASE=<ref>` or `--base=<ref>`; `--base=HEAD` covers only uncommitted edits.
+- CI: `gh pr checks --watch` or `gh run watch <id> --compact --exit-status` (no polling). Read failures with `gh run view <id> --log-failed`; for long logs, filter with `grep -nE "error|FAIL|✗"` instead of tailing.
+
+# Fork Integration
+
+- Develop changes on topic branches and fixes specific to a base on the corresponding adaptation or backport branch. Use a `prepare/*` branch for the candidate, series, and pinned plan. Keep `main` as the upstream mirror and `feat/integration` as integrator output. Never commit directly to either branch or move refs to bypass the integration and review process.
+- Review the pinned plan, reproduce the full candidate tree with the integrator dry-run, verify the retained behavior, and record evidence. The user-authorized agent publishes the immutable hub tag through the integrator. Hub release CI verifies both platforms and their artifacts before publishing the GitHub Release as latest. Follow the [integration procedure](FORK.md#6-integración).
 
 # Repo Rules
 
@@ -25,7 +34,7 @@ All UI work — layout, color, typography, spacing, component selection, UX beha
 
 # Electron UI Validation
 
-- Always run tests and agent-launched apps in the background with `ORCA_BACKGROUND_LAUNCH=1`.
+- Keep Electron windows hidden during tests and agent-launched app sessions with `ORCA_BACKGROUND_LAUNCH=1`.
 - Never steal monitor focus or reveal test windows: no `show()`, `showInactive()`, `bringToFront()`, `app.focus()`, or OS activation. Use CDP screenshots of hidden renderers.
 - Keep native-focus and visible-window tests paused on the user's desktop; run them on an isolated display or CI.
 - Rebuild modified launch-policy code before running an app (stale build wrappers are not safe).

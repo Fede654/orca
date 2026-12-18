@@ -1,11 +1,21 @@
 # E2E Tests
 
+## Local and Isolated Runs
+
+- Run applicable lightweight headless E2E cases locally with a named spec or test filter,
+  a reproducible viewport and state, and bounded workers. Run checks in the foreground
+  with `timeout 900` and keep Electron hidden with `ORCA_BACKGROUND_LAUNCH=1`.
+- Run complete Electron and golden journey matrices, native-focus, headful and computer-use
+  tests, and large infrastructure or remote-hub matrices in CI or on an isolated runner.
+  Follow the [fork validation policy](../../FORK.md#política-de-validación-del-fork).
+
 ## Build and Run
 
-- `ORCA_BACKGROUND_LAUNCH=1 pnpm run test:e2e` builds with `--mode e2e`, which exposes
-  `window.__store`.
-- For iteration, build with `pnpm exec electron-vite build --mode e2e`, then run
-  `ORCA_BACKGROUND_LAUNCH=1 SKIP_BUILD=1 pnpm run test:e2e …` only while that build is current.
+- Use `ORCA_BACKGROUND_LAUNCH=1 timeout 900 pnpm run test:e2e` with the applicable spec
+  path and `--workers=1` for a focused local run. The runner builds with `--mode e2e`, which
+  exposes `window.__store`.
+- For iteration, build with `timeout 900 pnpm exec electron-vite build --mode e2e`, then run
+  `ORCA_BACKGROUND_LAUNCH=1 SKIP_BUILD=1 timeout 900 pnpm run test:e2e …` only while that build is current.
   A plain build omits `window.__store`; if tests time out waiting for it, rebuild in E2E
   mode before changing the harness.
 

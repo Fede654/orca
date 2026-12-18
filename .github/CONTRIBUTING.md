@@ -37,30 +37,13 @@ Put project-owned types in `.ts` files. `.d.ts` is reserved for ambient shims (e
 
 ## Checks Before Opening a PR
 
-Run the same checks CI runs, after the `mobile/` install above:
+Run formatting, syntax checks, and lint on touched files before pushing. Run all applicable local unit, integration, functional, fork tooling, and lightweight headless E2E tests and suites. Scope the checks to the change. For a documentation-only change, run documentation checks and any checks directly affected by the edit.
 
-```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-```
+Use available tools in the foreground with `timeout 900` and bounded resources. Split larger applicable suites into batches. Record commands, scope, results, and any concrete prerequisite or resource limit that requires deferring a check. For a fork integration candidate, cover the full locally supported inventory and verify each retained topic through its real entry points. Follow the [fork validation policy](../FORK.md#política-de-validación-del-fork).
 
-For faster repeat typechecks use `pnpm tc` (or `pnpm tc:node`, `pnpm tc:web`, `pnpm tc:cli`); run `pnpm tc:node` after editing shared tests.
+CI runs the full `pnpm check:changed` gate, broad lint and typechecks, release builds, and platform smokes. Run complete Electron and golden journey matrices, native-focus, headful and computer-use tests, and large infrastructure or remote-hub matrices in CI or on an isolated runner. For an immutable hub tag published by a user-authorized agent through the integrator, Hub release CI verifies the Linux and macOS artifacts, receipts, and digests before publishing the GitHub Release as latest. Manual workflow runs stage artifacts for inspection.
 
-Tests are the exception: add one only for logic where a silent regression is costly (parsers, security boundaries, data integrity, concurrency invariants), never for UI behavior or wiring; see [test anti-patterns](https://github.com/stablyai/orca/blob/main/docs/agents-md-refs/test-antipatterns.md). If your change affects UI or interaction behavior, verify it on the platforms it could impact.
-
-### Targeting Local Tests
-
-Use `pnpm test`, not raw `vitest`: only it keeps the transform cache that makes repeat runs fast.
-
-```bash
-pnpm test src/shared/automations/scheduling/automation-cron-input-validation.test.ts --maxWorkers=2
-pnpm test:changed src/main/runtime --maxWorkers=2   # staged, unstaged, and untracked changes
-pnpm test --changed=origin/main --maxWorkers=2      # also commits since the merge base
-```
-
-Affected tests follow Vitest's static import graph, so run suites explicitly for dynamic imports, fixtures, or subprocess inputs. Local affected tests do not replace CI. If a file passes alone but fails after others, add `// @orca-isolated-worker` to it.
+Add a test only where a silent regression is costly, such as parsers, security boundaries, data integrity, or concurrency invariants. For UI or interaction changes, verify the affected behavior on the applicable platforms using the [E2E guidance](../tests/e2e/AGENTS.md). See the [test anti-patterns](https://github.com/stablyai/orca/blob/main/docs/agents-md-refs/test-antipatterns.md) for test boundaries.
 
 ## Pull Requests
 
