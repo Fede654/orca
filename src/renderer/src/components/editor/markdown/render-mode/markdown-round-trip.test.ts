@@ -182,6 +182,12 @@ describe('rich markdown round trip', () => {
     expect(getMarkdownRichModeUnsupportedReason(markdown)).toBeNull()
   })
 
+  it('preserves footnote definitions indented up to three spaces', () => {
+    const source = 'Text[^1].\n\n   [^1]: note\n'
+    expect(getMarkdownRichModeUnsupportedReason(source)).toBeNull()
+    expect(roundTripMarkdown(source)).toBe('Text[^1].\n\n[^1]: note')
+  })
+
   it('opens a fence on the same line as a list marker', () => {
     const codec = createRichMarkdownEditorCodec()
     const encoded = encodeRawMarkdownHtmlForRichEditor(
