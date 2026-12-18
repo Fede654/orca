@@ -300,8 +300,10 @@ describe('rich markdown round trip', () => {
     expect(getMarkdownRichModeUnsupportedReason(markdown)).toBeNull()
   })
 
-  it('treats footnote definitions indented up to three spaces as footnotes', () => {
-    expect(getMarkdownRichModeUnsupportedReason('Text[^1].\n\n   [^1]: note\n')).toBe('footnotes')
+  it('preserves footnote definitions indented up to three spaces', () => {
+    const source = 'Text[^1].\n\n   [^1]: note\n'
+    expect(getMarkdownRichModeUnsupportedReason(source)).toBeNull()
+    expect(roundTripMarkdown(source)).toBe('Text[^1].\n\n[^1]: note')
   })
 
   it('treats reference definitions indented up to three spaces as reference links', () => {
