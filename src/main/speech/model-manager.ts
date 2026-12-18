@@ -12,6 +12,7 @@ import {
 } from './speech-vad-model'
 import { hasCloudSpeechCredentials } from './cloud-transcription-target'
 import { getSupportedSpeechModels } from './speech-platform-support'
+import { hasRemoteSttEndpoint } from './remote-stt-endpoint-store'
 import {
   getSpeechModelCacheDirCandidates,
   speechModelCachePath,
@@ -123,7 +124,10 @@ export class ModelManager extends SpeechModelDownloadTransport {
     }
 
     if (manifest.provider !== 'local') {
-      const ready = await this.hasCloudCredentials(manifest.provider)
+      const ready =
+        modelId === 'remote-parakeet-tdt-0.6b-v3'
+          ? await hasRemoteSttEndpoint()
+          : await this.hasCloudCredentials(manifest.provider)
       return { id: modelId, status: ready ? 'ready' : 'not-downloaded' }
     }
 
