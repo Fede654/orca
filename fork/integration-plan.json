@@ -36,7 +36,7 @@
       "selector": "fix/markdown-footnotes@adapt/markdown-footnotes-v1.4.314",
       "refs": {
         "fix/markdown-footnotes": "44f9411e2a6c1ebe134c400362d8133b31fde7c3",
-        "adapt/markdown-footnotes-v1.4.314": "0a5cc2530ca23388f9c765742ae29a486eafa644"
+        "adapt/markdown-footnotes-v1.4.314": "baaa5620d79ae432022666c911d8a3edbe615884"
       }
     },
     {
@@ -135,7 +135,7 @@
     "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-definition-probe.ts": "67ff905051e05448f0b53b5743de9294ecabb2e891c6d498ed99e4e0fd0b3893",
     "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-mode-code-strip.ts": "78afefc7876bfc320f4dfa8233d9e59ba9fc19406a21e69199b0af73e0ded88b",
     "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-mode-footnotes.test.ts": "f858504dc8ae5d134b10611150d41e3139f880a80883fd6d7b067e3da70cc684",
-    "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-mode.ts": "21b701f508bbd4b760315df80eb3396c35a06418ddb3721fea7851bdaf960982",
+    "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-mode.ts": "5fe1b225ca85ef8cd426dc223bab8206874d3c7d2e0ce9e7241422e8f290327c",
     "src/renderer/src/components/editor/markdown/render-mode/markdown-round-trip.test.ts": "573c25e22f2c9510643d65cbe37270f21aa81d6ad6f60f5c4370101d82330fa1",
     "src/renderer/src/components/editor/markdown/render-mode/markdown-round-trip.ts": "5783a1f87f7b0192567d7e41c93bc574ca484f72e2ff62e4705cb598461f969f",
     "src/renderer/src/components/editor/markdown/source-scanning/markdown-reference-link-normalization.ts": "8ed1315b358dc36451924d2dd282a7433ea647f22e7cc7c78d85040253c95cca",
@@ -145,8 +145,10 @@
     "src/renderer/src/components/editor/rich-markdown/footnotes/rich-markdown-footnotes.test.ts": "db8aba989acb7739149984c152b8f17eff6d2a2e8bc7e4803fd5f269cb237cff",
     "src/renderer/src/components/editor/rich-markdown/footnotes/rich-markdown-footnotes.ts": "c1d2e7b8a7f38e1d1bc02944b14e8db6d92b4b5a8b615bdf5c5fb88cb7cfc3b4",
     "src/renderer/src/components/editor/rich-markdown/raw-source/raw-markdown-html.ts": "a1d9198e7e42a825910d06c601926c6e8065a56139d4c7a6c3b0f41ee49f5066",
-    "src/renderer/src/components/editor/rich-markdown/schema/rich-markdown-extensions.ts": "f9c6d29e6068d23df03cbf2bb257cb51bdd80a4eed8986fce777ff428d72b8fc",
+    "src/renderer/src/components/editor/rich-markdown/schema/rich-markdown-extensions.ts": "2085a54b2ac399650968829ba58a821f916de2d9a76c10d097ecae247c4b6eb3",
+    "src/renderer/src/components/editor/rich-markdown/schema/rich-markdown-starter-kit.ts": "7fb6aeade3510f9b23cdb61f9352d45810a8c6c16c091cdb976a1d9284d1557a",
     "src/renderer/src/components/editor/rich-markdown/tables/rich-markdown-table.ts": "1b40c9b12d6b13bc78b331a2b88df80e697058ba762beaf3cb598f15958a96fb",
+    "src/renderer/src/components/github/GitHubMarkdownComposer.tsx": "ccca44b95539ebb963eeefbf23321f41d680c5ce78eed02bdfdbfedabda2752b",
     "src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx": "bf8377fe1e8e448aae228f3a17693106ef10389089471483b78e4893ce3108fa",
     "src/renderer/src/components/settings/voice/RemoteSttEndpointDialog.tsx": "d6fbd3f9dca24783cd823d709edf481dfb01eab7304c64e323bf2347bfc4aa7b",
     "src/renderer/src/components/settings/voice/RemoteSttEndpointSettingsRow.tsx": "bfc17fea5dc94761aca302f04505dc4f3ea9c8211a896be98e9729b725b4e0f8",
