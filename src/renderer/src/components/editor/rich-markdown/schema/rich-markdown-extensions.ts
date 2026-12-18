@@ -5,7 +5,6 @@ import {
   type AnyExtension,
   type Editor
 } from '@tiptap/core'
-import StarterKit from '@tiptap/starter-kit'
 import { RichMarkdownTrailingParagraph } from './rich-markdown-trailing-paragraph'
 import { RichMarkdownLink } from '../links/rich-markdown-link-mark'
 import { Code } from '@tiptap/extension-code'
@@ -47,6 +46,7 @@ import { RichMarkdownListKeymap } from '../lists/rich-markdown-list-keymap'
 import { RichMarkdownListItem } from '../lists/rich-markdown-list-item'
 import { RichMarkdownOrderedList } from '../lists/rich-markdown-ordered-list'
 import { RichMarkdownParagraph } from './rich-markdown-paragraph'
+import { createRichMarkdownStarterKit } from './rich-markdown-starter-kit'
 import { RichMarkdownHeading } from './rich-markdown-heading'
 import { RichMarkdownCodeBlockLowlight } from '../code-blocks/rich-markdown-lowlight'
 import { RichMarkdownTaskList } from '../lists/rich-markdown-task-list'
@@ -83,17 +83,7 @@ export function createRichMarkdownExtensions({
   }
   const extensions: AnyExtension[] = [
     // Eligibility and live editing must share extensions or a document deemed safe could still lose syntax on save.
-    StarterKit.configure({
-      link: false,
-      code: false,
-      codeBlock: false,
-      orderedList: false,
-      listItem: false,
-      listKeymap: false,
-      heading: false,
-      paragraph: false,
-      trailingNode: false
-    }),
+    ...createRichMarkdownStarterKit(),
     RichMarkdownListKeymap,
     RichMarkdownListItem,
     RichMarkdownParagraph,
