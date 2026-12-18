@@ -12,6 +12,11 @@ import {
 } from './openai-compatible-speech-provider-store'
 import { assertTeamAllowsCloudVoice } from './voice-team-policy'
 import { openAiCompatibleTranscriptionUrl } from '../../shared/speech/openai-compatible-endpoint'
+import {
+  getRemoteTranscriptionUrl,
+  readRemoteSttBaseUrl,
+  REMOTE_TRANSCRIPTION_MODEL_BY_ID
+} from './remote-stt-endpoint-store'
 
 export const OPENAI_TRANSCRIPTION_URL = 'https://api.openai.com/v1/audio/transcriptions'
 
@@ -51,6 +56,18 @@ export async function resolveCloudTranscriptionTarget(
 ): Promise<CloudTranscriptionTarget> {
   // The team can turn cloud voice off mid-recording; nothing uploads after that.
   assertTeamAllowsCloudVoice()
+  if (modelId in REMOTE_TRANSCRIPTION_MODEL_BY_ID) {
+    const baseUrl = await readRemoteSttBaseUrl()
+    if (!baseUrl) {
+      throw new Error('The remote speech server is not set up')
+    }
+    return {
+      url: getRemoteTranscriptionUrl(baseUrl),
+      model: REMOTE_TRANSCRIPTION_MODEL_BY_ID[modelId],
+      apiKey: '',
+      label: 'Remote'
+    }
+  }
   if (getCatalogModel(modelId)?.provider === 'openai-compatible') {
     const provider = await readOpenAiCompatibleSpeechProvider()
     if (!provider) {
