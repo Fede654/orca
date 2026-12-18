@@ -89,7 +89,6 @@ vi.mock('./dictation-kept-recording', () => ({
   canRetryDictation: () => false,
   createDictationKeptRecording: () => ({ keep: () => {} })
 }))
-vi.mock('@/store/slices/dictation/dictation', () => ({ NO_DICTATION_LIVE_TEXT: {} }))
 
 import { DictationController } from './DictationController'
 
