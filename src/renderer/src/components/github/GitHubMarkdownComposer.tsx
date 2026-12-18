@@ -54,9 +54,13 @@ type GitHubMarkdownComposerProps = GitHubMarkdownSourceComposerProps & {
 }
 
 export function GitHubMarkdownComposer(props: GitHubMarkdownComposerProps): React.JSX.Element {
-  // Why: as Markdown files open in code mode, text the rich editor would rewrite (footnotes, HTML it can't keep) stays source.
+  // Keep footnote bodies in source mode for exact GitHub description editing.
   const [sourceOnly] = useState(
-    () => getMarkdownRichModeUnsupportedReason(props.value, { frontMatter: false }) !== null
+    () =>
+      getMarkdownRichModeUnsupportedReason(props.value, {
+        frontMatter: false,
+        allowFootnotes: false
+      }) !== null
   )
   return sourceOnly ? (
     <GitHubMarkdownSourceComposer {...props} />
