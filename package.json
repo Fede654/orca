@@ -341,6 +341,7 @@
     "husky": "^9.1.7",
     "i18next-cli": "1.74.2",
     "katex": "0.18.10",
+    "libopus-wasm": "0.4.1",
     "lightningcss": "1.33.0",
     "lint-staged": "^16.4.0",
     "lucide-react": "^0.577.0",
