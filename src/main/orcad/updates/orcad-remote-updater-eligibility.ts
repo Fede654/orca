@@ -1,6 +1,7 @@
 // Cheap install facts only: nothing here may import the archive, staging or updater graph.
 import { access, constants, mkdir, readFile, realpath, rm, stat } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
+import { FORK_BUILD } from '../../../shared/fork-build'
 import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 import {
   ORCAD_REMOTE_DIRNAME,
@@ -197,7 +198,8 @@ export async function configureOrcadRemoteUpdaterForLaunch(
     }
   }
   const arch = orcadRemoteUpdaterLaunchArch(launch)
-  if (!arch) {
+  // Fork releases ship AppImages, not the server archives required for paired updates.
+  if (!arch || FORK_BUILD) {
     markManualStandalone()
     return false
   }
