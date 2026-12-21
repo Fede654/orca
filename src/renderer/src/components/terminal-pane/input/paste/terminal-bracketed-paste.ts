@@ -116,6 +116,24 @@ export function observeTerminalBracketedPasteModeOutput(
   }
 }
 
+/** Match the direct xterm paste, including stale-mode suppression after Ctrl+C. */
+export function prepareAcknowledgedTerminalPaste(
+  terminal: PasteTerminal,
+  text: string
+): { text: string; bracketedPasteMode: boolean } {
+  const mode = terminal.modes?.bracketedPasteMode === true
+  if (!mode) {
+    interruptedBracketedPasteTerminals.delete(terminal)
+    bracketedPasteModeOutputTail.delete(terminal)
+  }
+  const staleSingleLine =
+    mode && interruptedBracketedPasteTerminals.has(terminal) && !LINE_BREAK_RE.test(text)
+  return {
+    text: staleSingleLine ? sanitizeBracketedPasteText(text) : text,
+    bracketedPasteMode: mode && !terminal.options.ignoreBracketedPasteMode && !staleSingleLine
+  }
+}
+
 export function pasteTerminalText(
   terminal: PasteTerminal,
   text: string,
