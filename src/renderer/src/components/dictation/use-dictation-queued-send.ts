@@ -113,7 +113,12 @@ export function useDictationQueuedSend(
   sessionRef: RefObject<DictationSession>,
   keptRef: RefObject<DictationKeptRecording | null>
 ) {
-  const queuedRef = useRef<{ run: number; send: QueuedSend; cancel?: () => void } | null>(null)
+  const queuedRef = useRef<{
+    run: number
+    send: QueuedSend
+    cancel?: () => void
+    releasing?: boolean
+  } | null>(null)
   const [queuedKind, setQueuedKind] = useState<DictationQueuedSendKind | null>(null)
 
   const queue = useCallback(
@@ -121,6 +126,9 @@ export function useDictationQueuedSend(
       const { phase, run, sessionId } = sessionRef.current
       if (sessionId === null || !(isDictationUnderway(phase) || phase === 'stopping')) {
         return false
+      }
+      if (kind === 'terminal' && queuedRef.current?.run === run && queuedRef.current.releasing) {
+        return true
       }
       queuedRef.current?.cancel?.()
       queuedRef.current = { run, send, cancel }
@@ -191,11 +199,13 @@ export function useDictationQueuedSend(
       }
       const landed = await delivery.settled()
       const queued = queuedRef.current
-      if (queued?.run !== run) {
+      if (queued?.run !== run || queued.releasing) {
         return
       }
       // A cancel or failure while the words were landing drops the send.
-      const stillQueued = (): boolean => sessionRef.current.run === run
+      queued.releasing = true
+      const stillQueued = (): boolean =>
+        queuedRef.current === queued && sessionRef.current.run === run
       await sendIfStillQueued(
         queued.send,
         confirmed && landed && !!delivery.landedText().trim(),
