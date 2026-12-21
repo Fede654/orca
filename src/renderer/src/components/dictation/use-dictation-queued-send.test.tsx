@@ -3,6 +3,7 @@
 import { Activity, useSyncExternalStore, type RefObject } from 'react'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
+import { registerDictationTerminalTarget } from './dictation-insertion-target'
 import { registerDictationComposerTarget } from './dictation-composer-registry'
 import type { DictationSession } from './dictation-session-machine'
 import {
@@ -114,6 +115,70 @@ it.each([
       await act(() => release(1, true))
       expect(sent).toEqual(expected)
     } finally {
+      unregister()
+    }
+  }
+)
+
+it.each([true, false])(
+  'dispatches a landed terminal Enter at most once (clear while pending: %s)',
+  async (cancel) => {
+    const pane = document.createElement('div')
+    pane.className = 'pane'
+    pane.dataset.paneId = '1'
+    const textarea = document.createElement('textarea')
+    textarea.className = 'xterm-helper-textarea'
+    pane.append(textarea)
+    const sessionRef: RefObject<DictationSession> = {
+      current: { phase: 'listening', run: 1, sessionId: 'session', heardFinalText: true }
+    }
+    const target = { kind: 'terminal' as const, pane, tabId: 'terminal', paneId: 1 }
+    const deliver = createDictationTranscriptDelivery()
+    const keptRef = { current: createDictationKeptRecording(target, deliver, {}) }
+    const sent: string[] = []
+    const ingest = Promise.withResolvers<void>()
+    const entering = Promise.withResolvers<void>()
+    const unregister = registerDictationTerminalTarget('terminal', {
+      insert: async (text) => {
+        sent.push(text)
+        return true
+      },
+      pressEnter: async (_, stillQueued) => {
+        entering.resolve()
+        await ingest.promise
+        if (stillQueued()) {
+          sent.push('Enter')
+        }
+      }
+    })
+    let queue!: ReturnType<typeof useDictationQueuedSend>
+    function Controller(): null {
+      queue = useDictationQueuedSend(sessionRef, keptRef)
+      return null
+    }
+    try {
+      render(<Controller />)
+      const enter = { target: textarea } as unknown as KeyboardEvent
+      const beforeStop = new KeyboardEvent('keydown', { key: 'Enter' })
+      expect(queue.handleEnter(beforeStop)).toBe(false)
+      act(() => {
+        expect(queue.handleEnter(enter)).toBe(true)
+      })
+      deliver('complete prompt', target)
+      await act(async () => {
+        const firstRelease = queue.release(1, true)
+        await entering.promise
+        expect(queue.handleEnter(enter)).toBe(true)
+        await queue.release(1, true)
+        if (cancel) {
+          queue.clear()
+        }
+        ingest.resolve()
+        await firstRelease
+      })
+      expect(sent).toEqual(cancel ? ['complete prompt'] : ['complete prompt', 'Enter'])
+    } finally {
+      ingest.resolve()
       unregister()
     }
   }

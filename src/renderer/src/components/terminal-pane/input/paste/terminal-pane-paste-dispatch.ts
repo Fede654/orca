@@ -3,7 +3,7 @@ import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime
 import { resolveProtectedMultilinePasteOptionsForPane } from './terminal-agent-paste-bracketing'
 import { resolveTerminalInputHostPlatform } from '../terminal-input-host-platform'
 import type { PtyTransport } from '../../pty-transport/pty-transport-types'
-import { pasteTerminalText } from './terminal-bracketed-paste'
+import { pasteTerminalText, prepareAcknowledgedTerminalPaste } from './terminal-bracketed-paste'
 import { executeTerminalPastePlan } from './terminal-paste-executor'
 import { planTerminalPasteWithYield } from './terminal-paste-coordinator'
 import type {
@@ -55,12 +55,19 @@ type PasteTextIntoTerminalPaneArgs = {
       >
     | undefined
   inputKind: 'driving' | 'launch'
+  awaitAcceptance?: boolean
   isTargetCurrent: () => boolean
   canContinue: () => boolean
   planOptions?: Pick<
     TerminalPasteTextOptions,
     'forceBracketedPaste' | 'forceBracketedPasteForMultiline' | 'windowsInputRecordNewline'
   >
+}
+
+export function canAwaitTerminalPasteAcceptance(
+  transport: PasteTextIntoTerminalPaneArgs['transport']
+): boolean {
+  return Boolean(transport?.sendInputAccepted) && transport?.isHoldingInput?.() !== true
 }
 
 export async function pasteTextIntoTerminalPane({
@@ -71,18 +78,26 @@ export async function pasteTextIntoTerminalPane({
   runtime,
   transport,
   inputKind,
+  awaitAcceptance = false,
   isTargetCurrent,
   canContinue,
   planOptions
 }: PasteTextIntoTerminalPaneArgs): Promise<TerminalPasteExecutionResult> {
+  const acknowledged =
+    awaitAcceptance && ptyId !== null && canAwaitTerminalPasteAcceptance(transport)
+  const acknowledgedPaste = acknowledged
+    ? prepareAcknowledgedTerminalPaste(pane.terminal, text)
+    : null
   const plan = await planTerminalPasteWithYield({
-    text,
+    text: acknowledgedPaste?.text ?? text,
     source,
     target: { kind: 'terminal', paneId: pane.id, leafId: pane.leafId, ptyId, runtime },
     forceBracketedPaste: planOptions?.forceBracketedPaste,
     forceBracketedPasteForMultiline: planOptions?.forceBracketedPasteForMultiline,
     windowsInputRecordNewline: planOptions?.windowsInputRecordNewline,
-    terminalBracketedPasteMode: pane.terminal.modes?.bracketedPasteMode === true
+    terminalBracketedPasteMode:
+      acknowledgedPaste?.bracketedPasteMode ?? pane.terminal.modes?.bracketedPasteMode === true,
+    maxDirectBytes: acknowledged ? 0 : undefined
   })
   // Why: a held terminal takes a paste only as one entry, like a typed key; chunks need a bound, live PTY.
   const isHolding = (): boolean => transport?.isHoldingInput?.() === true
