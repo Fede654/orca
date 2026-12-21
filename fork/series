@@ -8,3 +8,4 @@ topic	feat/persistent-browser-profile@adapt/persistent-browser-profile-v1.4.316	
 topic	feat/stt-remote-endpoint@adapt/stt-remote-endpoint-v1.4.316	fork-only	STT remoto sobre el proveedor OpenAI-compatible de upstream: conserva el modelo y archivo del hub, ORCA_SPEECH_MODEL y tramos Ogg Opus
 topic	fix/markdown-footnotes@adapt/markdown-footnotes-v1.4.316	proponer	footnotes GFM en el editor Markdown
 topic	fork/release-identity@adapt/release-identity-v1.4.316	fork-only	sello X.Y.Z-hub.N + repo (lo escribe hub-release.yml): About muestra el tag y el updater del escritorio sigue las releases del fork, nunca las de upstream
+topic	fix/dictation-enter-submit	fork-only	Enter en dictado de terminal: esperar pegado confirmado y despachar una sola vez; Ctrl+E conserva borrador

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "base": "v1.4.316",
   "baseCommit": "2c4d6387ff75d332e5c5189f6b1e575cd877dfef",
-  "seriesSha256": "a93398037b38562000142eea48985fe4a6b447106e994227baacdadb1e9d008f",
+  "seriesSha256": "b092e438dcb943f0a4d0592f027e68c36980a05cea9171b2f76de2b820d5b85a",
   "topics": [
     {
       "selector": "fork/tooling@adapt/tooling-v1.4.316",
@@ -44,6 +44,12 @@
       "refs": {
         "fork/release-identity": "96d4bcacd6f68228001bbb4440889c6124fda8af",
         "adapt/release-identity-v1.4.316": "d22f738682a2871a1609d9ada583f9a1676d2367"
+      }
+    },
+    {
+      "selector": "fix/dictation-enter-submit",
+      "refs": {
+        "fix/dictation-enter-submit": "576444b0721116986a8615c0fb5c84559669925c"
       }
     }
   ],
@@ -134,6 +140,8 @@
     "src/renderer/src/components/dictation/DictationIndicator.tsx": "8c24793c52f4e4c2b19f18c95dda3530e4c91b04df2b0b647571e93ae877efa6",
     "src/renderer/src/components/dictation/dictation-segment-cue.test.ts": "14016993afc71cb112568a0e9288f7cfb6afbbe42200f7837a3adaeb0cb746a4",
     "src/renderer/src/components/dictation/dictation-segment-cue.ts": "cc6e7d2312d1d2fbfd99dc21421c739bac6b3c88d9ff2ad19eebab0a095dd69b",
+    "src/renderer/src/components/dictation/use-dictation-queued-send.test.tsx": "5a28274d033473e71140c167ec6af703380be38a99ac862cd121bb5c61bbd35a",
+    "src/renderer/src/components/dictation/use-dictation-queued-send.ts": "72db17972191fa5cb7b9bf580dae1ceea404c81c7c0a25bd3af869937d4cbfc2",
     "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-definition-probe.ts": "67ff905051e05448f0b53b5743de9294ecabb2e891c6d498ed99e4e0fd0b3893",
     "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-mode-code-strip.ts": "78afefc7876bfc320f4dfa8233d9e59ba9fc19406a21e69199b0af73e0ded88b",
     "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-mode-footnotes.test.ts": "f858504dc8ae5d134b10611150d41e3139f880a80883fd6d7b067e3da70cc684",
@@ -158,6 +166,11 @@
     "src/renderer/src/components/settings/voice/remote-stt-default-url.ts": "35da7d8b57a97a96214e10ad88b46fb5817da3a8abdb9e2cc22072e24928b774",
     "src/renderer/src/components/settings/voice/use-remote-stt-endpoint.ts": "3ed60300e82ad746c8783328e4a1a826d91722eec87dcb5e2d5e5aafccb6ad8d",
     "src/renderer/src/components/status-bar/AntigravityRelease.fixture.tsx": "5c6ee615a131b4157db20d14a899d997cfde58131d0099408322d368cc3a7fdd",
+    "src/renderer/src/components/terminal-pane/input/paste/terminal-bracketed-paste.ts": "c76962bf2f980f2737c951ec38f78ec442203bb8c1e35117c9dd5abcb420640f",
+    "src/renderer/src/components/terminal-pane/input/paste/terminal-dictation-paste-acceptance.test.ts": "017f6ca80dfb8a2616937b3e07f4cb6442d04cec323a41c7e3600dfe64525db8",
+    "src/renderer/src/components/terminal-pane/input/paste/terminal-pane-paste-dispatch.ts": "3ee20e547e29de8d2cc7f2c0de18ee962e47d4aa0677d7b0bdbfefa933574355",
+    "src/renderer/src/components/terminal-pane/input/paste/terminal-programmatic-text-paste.ts": "4fcbfff59eebb657e277f89510724915110abb7545835b00e2bcc25000c52c91",
+    "src/renderer/src/components/terminal-pane/input/paste/use-terminal-dictation-insert-event.ts": "f9c86a751a41ba22132eb97e15818b098fb09d505d7e0dd7ede7d969a03abc89",
     "src/renderer/src/i18n/locales/en.json": "1f6df91ed02f914bea07cbd92d907861f3ae3f421563a6b9b3152af49da500b0",
     "src/renderer/src/web/preload-api/agents/web-speech-api.ts": "0ed3e80c40bd533c4e4feee0b21c3d515a56fc4c8a4ad9fad7805bfbd24d3f19",
     "src/shared/fork-build-stamp.ts": "18bad0956ab4abb885111199ee08782584ea53fa12c0b66d145a107e19ae3d2a",
