@@ -8,7 +8,7 @@
       "selector": "fork/tooling@adapt/tooling-v1.4.319",
       "refs": {
         "fork/tooling": "702abdbc4f92b483233976dc4b116795e4074641",
-        "adapt/tooling-v1.4.319": "ad5a8343d3fd59ba0e8eae835994461195d951d6"
+        "adapt/tooling-v1.4.319": "7f54e749d9228b8103dd25f2a8d308c0d81c644f"
       }
     },
     {
@@ -62,7 +62,7 @@
   ],
   "retainedFiles": {
     ".github/CONTRIBUTING.md": "48a7894e8b4f124ab6f899e8f7c2fb57317e8ffb10b0256edb0c7702d98af192",
-    ".github/workflows/hub-release.yml": "7694ec96c1fe386745c2df56975db2d3ca5033a9b0a8eecf1b78f929515bcbd7",
+    ".github/workflows/hub-release.yml": "2dbbe593a65540f24c1a5868158cb0ce7b1b780a26572c6f694b964beb300654",
     ".husky/pre-commit": "5fd8d4416fee530a7d50e89c8352349b9ead5472f797eb9cdcb580126adbb09c",
     "AGENTS.md": "4abcb2c6bff773764246aa1f89a50f3e9bdc7f51d0d50519694acd1be3bfd404",
     "FORK.md": "5a16fc8b253ce715ffc5e0f93d0262b2ff19ac9b450690f438fdf809615bb1c0",
