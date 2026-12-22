@@ -1,5 +1,6 @@
 import type { DictationPlaybackMode } from '../../shared/speech/speech-types'
 import { createLinuxDictationPlayback } from './dictation-playback-linux'
+import { createMacDictationPlayback } from './dictation-playback-macos'
 
 type PlaybackControl = ReturnType<typeof createLinuxDictationPlayback>
 
@@ -56,5 +57,9 @@ export class DictationPlayback {
 }
 
 export const dictationPlayback = new DictationPlayback(
-  process.platform === 'linux' ? createLinuxDictationPlayback() : undefined
+  process.platform === 'linux'
+    ? createLinuxDictationPlayback()
+    : process.platform === 'darwin'
+      ? createMacDictationPlayback()
+      : undefined
 )
