@@ -7,7 +7,7 @@ import {
   type RemoteSegmentOptions
 } from './openai-transcription-client'
 import { resolveCloudTranscriptionTarget } from './cloud-transcription-target'
-import { checkRemoteSttHealth, readRemoteSttBaseUrl } from './remote-stt-endpoint-store'
+import { checkRemoteSttHealth } from './remote-stt-endpoint-store'
 import { createRemoteSttOpusEncoder } from './remote-stt-opus-encoder'
 import type { SttEventSink } from './stt-service'
 import {
@@ -97,22 +97,21 @@ export async function startSttDictation(
       await requireModelReady(state, modelId)
       // A cloud dictation needs no recognizer; free one nobody else uses.
       await teardownIdleSttEngine(state)
-      const remote = modelId === 'remote-parakeet-tdt-0.6b-v3'
-      if (remote) {
-        const baseUrl = await readRemoteSttBaseUrl()
-        if (!baseUrl) {
-          throw new Error('Remote speech server URL is not configured')
-        }
-        const health = await checkRemoteSttHealth(baseUrl)
+      const target =
+        manifest.provider === 'openai-compatible'
+          ? await resolveCloudTranscriptionTarget(modelId)
+          : undefined
+      if (target?.healthBaseUrl) {
+        const health = await checkRemoteSttHealth(target.healthBaseUrl)
         if (!health.ok) {
           throw new Error(`Remote speech server is unreachable: ${health.error}`)
         }
       }
       session.cloud = new OpenAiTranscriptionSession(
-        () => resolveCloudTranscriptionTarget(modelId),
+        () => (target ? Promise.resolve(target) : resolveCloudTranscriptionTarget(modelId)),
         engineDictationLanguage(manifest, language),
         vocabulary,
-        remote ? await remoteSegmentOptions(sink) : undefined
+        target?.incremental ? await remoteSegmentOptions(sink) : undefined
       )
     }
     throwIfCanceled(state, session)

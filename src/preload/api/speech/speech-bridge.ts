@@ -31,20 +31,20 @@ export const speechApi = {
     ipcRenderer.invoke('speech:saveOpenAiApiKey', apiKey),
   clearOpenAiApiKey: (): Promise<{ configured: boolean }> =>
     ipcRenderer.invoke('speech:clearOpenAiApiKey'),
-  getOpenAiCompatibleProvider: (): Promise<OpenAiCompatibleSpeechProviderSummary | null> =>
-    ipcRenderer.invoke('speech:getOpenAiCompatibleProvider'),
-  saveOpenAiCompatibleProvider: (provider: OpenAiCompatibleSpeechProvider): Promise<void> =>
-    ipcRenderer.invoke('speech:saveOpenAiCompatibleProvider', provider),
-  clearOpenAiCompatibleProvider: (): Promise<void> =>
-    ipcRenderer.invoke('speech:clearOpenAiCompatibleProvider'),
-  getRemoteEndpoint: (): Promise<{ url: string | null }> =>
-    ipcRenderer.invoke('speech:getRemoteEndpoint'),
-  saveRemoteEndpoint: (url: string): Promise<{ url: string }> =>
-    ipcRenderer.invoke('speech:saveRemoteEndpoint', url),
-  clearRemoteEndpoint: (): Promise<{ url: null }> =>
-    ipcRenderer.invoke('speech:clearRemoteEndpoint'),
-  checkRemoteEndpoint: (): Promise<{ ok: true } | { ok: false; error: string }> =>
-    ipcRenderer.invoke('speech:checkRemoteEndpoint'),
+  getOpenAiCompatibleProvider: (
+    modelId?: string
+  ): Promise<OpenAiCompatibleSpeechProviderSummary | null> =>
+    ipcRenderer.invoke('speech:getOpenAiCompatibleProvider', modelId),
+  saveOpenAiCompatibleProvider: (
+    provider: OpenAiCompatibleSpeechProvider,
+    modelId?: string
+  ): Promise<void> => ipcRenderer.invoke('speech:saveOpenAiCompatibleProvider', provider, modelId),
+  clearOpenAiCompatibleProvider: (modelId?: string): Promise<void> =>
+    ipcRenderer.invoke('speech:clearOpenAiCompatibleProvider', modelId),
+  checkOpenAiCompatibleProvider: (
+    modelId?: string
+  ): Promise<{ ok: true } | { ok: false; error: string }> =>
+    ipcRenderer.invoke('speech:checkOpenAiCompatibleProvider', modelId),
   downloadModel: (modelId: string): Promise<void> =>
     ipcRenderer.invoke('speech:downloadModel', modelId),
   cancelDownload: (modelId: string): Promise<void> =>
