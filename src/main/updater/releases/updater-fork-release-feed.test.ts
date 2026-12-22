@@ -194,6 +194,13 @@ describe('updater release feed in a fork build', () => {
     })
   })
 
+  it('does not advertise standalone server artifacts for fork release tags', async () => {
+    const { publishesServerBuild } = await import('../../../shared/updater/release-channel')
+    expect(publishesServerBuild('1.4.253-hub.5')).toBe(false)
+    expect(publishesServerBuild('v1.4.254-hub.1')).toBe(false)
+    expect(publishesServerBuild('1.4.254')).toBe(true)
+  })
+
   it('links fork releases to the fork repo and upstream releases to upstream', async () => {
     const { getReleaseNotesUrlForVersion } = await import('../../../shared/updater/release-channel')
 
