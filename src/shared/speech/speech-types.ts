@@ -125,6 +125,10 @@ export type DictationState = 'idle' | 'starting' | 'listening' | 'stopping' | 'e
 // See dictation-shortcut-mode.ts for Auto.
 export type DictationMode = 'toggle' | 'hold'
 
+export type DictationPlaybackMode = 'none' | 'duck' | 'pause'
+
+export type DictationPlaybackCapabilities = { duck: boolean; pause: boolean }
+
 export type SpeechGpuMode = 'auto' | 'off'
 
 export type VoiceSettings = {
@@ -135,6 +139,7 @@ export type VoiceSettings = {
   dictationLanguage: string
   dictationMode: DictationMode
   dictationHoldToRecord: boolean
+  dictationPlaybackMode?: DictationPlaybackMode
   /** Drops "um", "uh" and their equivalents in the dictation language before text is inserted. */
   removeFillerWords: boolean
   terminalConfirmBeforeInsert: boolean
