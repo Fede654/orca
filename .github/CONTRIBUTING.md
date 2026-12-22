@@ -43,17 +43,11 @@ Put project-owned types in `.ts` files. `.d.ts` is reserved for ambient shims (e
 
 ## Checks Before Opening a PR
 
-Run this once, right before pushing:
+Run formatting, syntax checks, and lint on touched files before pushing. Run all applicable local unit, integration, functional, fork tooling, and lightweight headless E2E tests and suites. Scope the checks to the change. For a documentation-only change, run documentation checks and any checks directly affected by the edit.
 
-```bash
-pnpm check:changed
-```
+Use available tools in the foreground with `timeout 900` and bounded resources. Split larger applicable suites into batches. Record commands, scope, results, and any concrete prerequisite or resource limit that requires deferring a check. For a fork integration candidate, cover the full locally supported inventory and verify each retained topic through its real entry points. Follow the [fork validation policy](../FORK.md#política-de-validación-del-fork).
 
-It runs the checks your changed files need. CI runs the full lint, typecheck, test, and build, so you do not need to run those locally.
-
-If you move or re-import main-process modules, `pnpm build:main-bundle` builds the Electron main and preload bundles as CI does, including the chunk checks.
-
-While iterating, run only what you touched. For typechecks use `pnpm tc` (or `pnpm tc:node`, `pnpm tc:web`, `pnpm tc:cli`); run `pnpm tc:node` after editing shared tests.
+CI runs the full `pnpm check:changed` gate, broad lint and typechecks, release builds, and platform smokes. Run complete Electron and golden journey matrices, native-focus, headful and computer-use tests, and large infrastructure or remote-hub matrices in CI or on an isolated runner. For an immutable hub tag published by a user-authorized agent through the integrator, Hub release CI verifies the Linux and macOS artifacts, receipts, and digests before publishing the GitHub Release as latest. Manual workflow runs stage artifacts for inspection.
 
 Root checks use the pinned Bun with four threads per project and up to two projects at once. With CPU to spare, try `pnpm tc --bun-threads=8` (up to 16). Different thread counts use separate caches. The E2E lint check caps Bun at 16 threads.
 
