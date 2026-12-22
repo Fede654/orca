@@ -4,10 +4,10 @@
 
 # Checks
 
-CI runs on every push, and this machine is shared with other agents.
+This laptop is shared with other agents. The fork's `hub-release.yml` CI runs on hub tag pushes and authorized manual dispatches.
 
-- **Fork policy.** Follow [FORK.md](FORK.md#política-de-validación-del-fork). Before pushing, run formatting, syntax checks, and lint on touched files, plus all applicable local unit, integration, functional, fork tooling, and lightweight headless E2E tests and suites. Scope validation to the change. Documentation-only edits need documentation checks and any checks directly affected by the change.
-- **Integration candidates.** Cover the full locally supported test inventory in bounded batches and verify every retained topic through its real entry points. Keep the full `pnpm check:changed` gate, broad lint and typechecks, release builds, platform smokes, and prepublication artifact verification in CI. Use CI or an isolated runner for heavy E2E matrices, native focus, headful and computer-use tests, and large infrastructure or remote-hub matrices.
+- **Fork policy.** Follow [FORK.md](FORK.md#política-de-validación-del-fork). Before pushing, run formatting, syntax checks, and lint on touched files, plus focused local tests for fork changes and integration risks. Include mobile tests only when the mobile client or its contract is affected. Documentation-only edits need documentation checks and any checks directly affected by the change.
+- **Integration candidates.** Never run the full test inventory locally, even in batches. Verify affected fork behavior through its real entry points and reuse current evidence for unaffected topics. Check upstream CI evidence for the pinned base and relevant checks without assuming they passed. Keep the full `pnpm check:changed` gate, broad lint and typechecks, release builds, platform smokes, and prepublication artifact verification in CI. Use CI or an isolated runner for heavy E2E matrices, native focus, headful and computer-use tests, and large infrastructure or remote-hub matrices.
 - **Local scope.** Use available tooling and bounded resources. Report commands, scope, results, and any tests deferred for a concrete platform, prerequisite, or resource limit. Avoid installing or repairing a large toolchain. Never bypass hooks with `--no-verify`.
 - If a check fails, fix the cause before re-running. If it fails twice, stop and report.
 - **Never run raw `tsc`** (`tsc`, `npx tsc`, `node_modules/.bin/tsc`, `pnpm exec tsc`). Use `pnpm tc:node|tc:web|tc:cli` (or `node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=...` when avoiding `pnpm`), which runs incremental `bun check`.
