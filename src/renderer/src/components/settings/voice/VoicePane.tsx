@@ -126,7 +126,7 @@ export function VoicePane({
 
   useEffect(() => {
     let cancelled = false
-    refreshModelStates()
+    void refreshModelStates()
     void window.api.speech
       .getCatalog()
       .then((nextCatalog) => {
@@ -144,7 +144,7 @@ export function VoicePane({
         setOpenAiKeyProtection(status.protection)
         if (status.configured !== voiceSettings.openAiApiKeyConfigured) {
           updateVoiceSettings({ openAiApiKeyConfigured: status.configured })
-          refreshModelStates()
+          void refreshModelStates()
         }
       })
       .catch(() => {})
@@ -155,7 +155,7 @@ export function VoicePane({
 
   useEffect(() => {
     return window.api.speech.onDownloadProgress(() => {
-      refreshModelStates()
+      void refreshModelStates()
     })
   }, [refreshModelStates])
 
@@ -204,7 +204,7 @@ export function VoicePane({
     setCompatibleSummary(summary)
     setCompatibleSource(compatibleId)
     setPendingCloudModelId(null)
-    refreshModelStates()
+    void refreshModelStates()
   }
 
   const removeCompatibleProvider = async (): Promise<void> => {
@@ -214,7 +214,7 @@ export function VoicePane({
       if (selectedModel?.id === compatibleId) {
         updateVoiceSettings({ sttModel: '' })
       }
-      refreshModelStates()
+      void refreshModelStates()
       await refreshCompatibleProvider()
     } catch (err) {
       toast.error(
@@ -224,8 +224,6 @@ export function VoicePane({
             'Could not update the provider'
           )
       )
-    } finally {
-      setCompatiblePending(false)
     }
   }
 
@@ -371,7 +369,9 @@ export function VoicePane({
                   providerSummary={compatibleSummary}
                   disabled={compatiblePending || compatibleSummary.managed === true}
                   onConfigure={() => openCompatibleDialog(null)}
-                  onClear={() => void removeCompatibleProvider()}
+                  onClear={() =>
+                    void removeCompatibleProvider().finally(() => setCompatiblePending(false))
+                  }
                 />
               ) : null}
             </>
