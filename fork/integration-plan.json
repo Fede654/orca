@@ -8,7 +8,7 @@
       "selector": "fork/tooling@adapt/tooling-v1.4.319",
       "refs": {
         "fork/tooling": "702abdbc4f92b483233976dc4b116795e4074641",
-        "adapt/tooling-v1.4.319": "49c90db42f45b063d5dd45b686a44aa1164f2e3c"
+        "adapt/tooling-v1.4.319": "53644ea5e6bb4f5d68d6a4bb3c0418ca706f6230"
       }
     },
     {
@@ -65,7 +65,7 @@
     ".github/workflows/hub-release.yml": "7694ec96c1fe386745c2df56975db2d3ca5033a9b0a8eecf1b78f929515bcbd7",
     ".husky/pre-commit": "5fd8d4416fee530a7d50e89c8352349b9ead5472f797eb9cdcb580126adbb09c",
     "AGENTS.md": "1bf7d1a548ed43928443434bb2b07031118dd94b4d08efa9faacdadc8657b488",
-    "FORK.md": "f6290d8c28f58fb56fe9ec87e17394d55aa6d45831b54a2384f9d74a0fffbd0a",
+    "FORK.md": "ef10125682d4e65e979b9ce7cbdfe63d4c2424017cee1db4e10d61a553b31b38",
     "config/build-plugins/bundled-main-dependencies.ts": "6b528061d524ab5a505b237cdf0908e56afa2edc5256173b9329c304fa96b4cc",
     "config/electron-builder.config.cjs": "6f5f913dd65e028fa9056f404cf5b30f271ec41deabbae36d1b3993d1b821966",
     "config/scripts/ci/unit-selection/check-test-file-runners.mjs": "e7f65b850ab2bdc39b98e58b4c0bfd593bc14e1cf7b4004685adaf2e43d87027",
@@ -78,12 +78,12 @@
     "docs/reference/dictation-playback-priority.md": "a7190e2eb532fb4e5e1d6549632d8bdb6f40888ae936dbe6a17182e6349b575d",
     "docs/reference/remote-dictation-contextual-correction.md": "52eb0693e74545a3336c55c1cac8c8f7e1ff7fc59da3476a0ae0788921013eab",
     "docs/reference/remote-dictation-provider.md": "ce7a594b94522a7c59be7dac63a9879b3c7ce228cb26438618cb6861c1a88dda",
-    "fork/actions-guard.sh": "1f39a9512ce7d1bd68ab54f4c431944300d6658b55c67320dc58e4e3c82e862f",
+    "fork/actions-guard.sh": "06f663fc064fdf8557ce276af111461dc806ba7454cd6a8762b487664fdd382c",
     "fork/addenda/stt-dictado.md": "fabcd77d68b1ad53003cf2b95562bb1619f4c3bed1b2d04069f0266109797e43",
     "fork/diagnose-290-stamp.md": "445946c516b9536fb939861f6f0aa0f4fa8a989a9aab3aeb33911bed2d56c87c",
     "fork/fixtures/antigravity-usage.json": "2448f8b6336d5d78a57e398bc9fd7bcc1981f822962af986a95c27dc099d300b",
     "fork/integrate.sh": "cf1e7b40f886acba9fc4b96cfa40aaec31f9ca171abbdffa38c770dbb2a0568e",
-    "fork/integration-guard.test.py": "a73b0d7d81733ab94311495c6e406621f4acb1904ea737eadde6f2c6b77be5ed",
+    "fork/integration-guard.test.py": "e108a154d2b700ef7dc4bc1a1162d2090d267b48e7dd724930aefef2cb868e00",
     "fork/promote-release.py": "a2c49712a537c786801fa27af1101109bd5b4492f849f791dcca97320a080136",
     "fork/promote-release.test.py": "9d51f035d1cb25bc85fcab59ee6aa9de9c9c11299ef5787d13fc1c75fdc424ba",
     "fork/publish-ci-release.py": "7ab197fbcfa31a53fc70f04e3ce728b17222ff8247f69b5cbf4b91ded4bdce52",
