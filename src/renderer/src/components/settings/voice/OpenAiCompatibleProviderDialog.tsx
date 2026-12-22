@@ -30,6 +30,14 @@ type OpenAiCompatibleProviderDialogProps = {
   preferLegacy: boolean
 }
 
+async function loadSavedProvider(): Promise<OpenAiCompatibleSpeechProviderSummary> {
+  const summary = await window.api.speech.getOpenAiCompatibleProvider('openai-compatible')
+  if (!summary) {
+    throw new Error('Could not load saved provider')
+  }
+  return summary
+}
+
 export function OpenAiCompatibleProviderDialog({
   open,
   onOpenChange,
@@ -122,10 +130,7 @@ export function OpenAiCompatibleProviderDialog({
         { baseUrl, model, apiKey, incremental, healthCheck },
         sourceModelId
       )
-      const summary = await window.api.speech.getOpenAiCompatibleProvider('openai-compatible')
-      if (!summary) {
-        throw new Error('Could not load saved provider')
-      }
+      const summary = await loadSavedProvider()
       if (healthCheck) {
         const health = await window.api.speech
           .checkOpenAiCompatibleProvider('openai-compatible')
