@@ -1,5 +1,8 @@
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
-import type { OpenAiCompatibleSpeechProvider } from '../../shared/speech/speech-types'
+import {
+  LEGACY_REMOTE_SPEECH_MODEL_ID,
+  type OpenAiCompatibleSpeechProvider
+} from '../../shared/speech/speech-types'
 import {
   clearOpenAiSpeechApiKey,
   getOpenAiSpeechApiKeyProtection,
@@ -13,12 +16,21 @@ import {
   clearOpenAiCompatibleSpeechProvider,
   summarizeOpenAiCompatibleSpeechProvider
 } from '../speech/openai-compatible-speech-provider-store'
-import {
-  checkRemoteSttHealth,
-  clearRemoteSttEndpoint,
-  readRemoteSttBaseUrl,
-  saveRemoteSttEndpoint
-} from '../speech/remote-stt-endpoint-store'
+import { checkRemoteSttHealth, clearRemoteSttEndpoint } from '../speech/remote-stt-endpoint-store'
+import { pinnedSpeechModelId } from '../speech/speech-model-pin'
+import { resolveCloudTranscriptionTarget } from '../speech/cloud-transcription-target'
+
+function providerModelId(modelId?: string): string {
+  const pin = pinnedSpeechModelId()
+  return pin.kind === 'pinned' && pin.id === LEGACY_REMOTE_SPEECH_MODEL_ID
+    ? pin.id
+    : (modelId ?? 'openai-compatible')
+}
+
+function legacyProviderManaged(): boolean {
+  const pin = pinnedSpeechModelId()
+  return pin.kind === 'pinned' && pin.id === LEGACY_REMOTE_SPEECH_MODEL_ID
+}
 
 export function registerSpeechProviderHandlers(ipc: IpcHandleRegistrar): void {
   ipc.handle('speech:getOpenAiApiKeyStatus', async () => {
@@ -38,9 +50,10 @@ export function registerSpeechProviderHandlers(ipc: IpcHandleRegistrar): void {
     return { configured: false, protection: null }
   })
 
-  ipc.handle('speech:getOpenAiCompatibleProvider', async () => {
+  ipc.handle('speech:getOpenAiCompatibleProvider', async (_event, modelId?: string) => {
     try {
-      return await summarizeOpenAiCompatibleSpeechProvider()
+      const summary = await summarizeOpenAiCompatibleSpeechProvider(providerModelId(modelId))
+      return summary && legacyProviderManaged() ? { ...summary, managed: true } : summary
     } catch {
       return null
     }
@@ -48,25 +61,31 @@ export function registerSpeechProviderHandlers(ipc: IpcHandleRegistrar): void {
 
   ipc.handle(
     'speech:saveOpenAiCompatibleProvider',
-    async (_event, input: OpenAiCompatibleSpeechProvider) => {
-      await saveVerifiedOpenAiCompatibleSpeechProvider(input)
+    async (_event, input: OpenAiCompatibleSpeechProvider, modelId?: string) => {
+      if (legacyProviderManaged()) {
+        throw new Error('The remote speech provider is managed by the host')
+      }
+      await saveVerifiedOpenAiCompatibleSpeechProvider(input, modelId)
     }
   )
 
-  ipc.handle('speech:clearOpenAiCompatibleProvider', async () => {
-    await clearOpenAiCompatibleSpeechProvider()
+  ipc.handle('speech:clearOpenAiCompatibleProvider', async (_event, modelId?: string) => {
+    if (legacyProviderManaged()) {
+      throw new Error('The remote speech provider is managed by the host')
+    }
+    await (providerModelId(modelId) === LEGACY_REMOTE_SPEECH_MODEL_ID
+      ? clearRemoteSttEndpoint()
+      : clearOpenAiCompatibleSpeechProvider())
   })
 
-  ipc.handle('speech:getRemoteEndpoint', async () => ({ url: await readRemoteSttBaseUrl() }))
-  ipc.handle('speech:saveRemoteEndpoint', async (_event, url: string) => ({
-    url: await saveRemoteSttEndpoint(url)
-  }))
-  ipc.handle('speech:clearRemoteEndpoint', async () => {
-    await clearRemoteSttEndpoint()
-    return { url: null }
-  })
-  ipc.handle('speech:checkRemoteEndpoint', async () => {
-    const url = await readRemoteSttBaseUrl()
-    return url ? checkRemoteSttHealth(url) : { ok: false as const, error: 'not configured' }
+  ipc.handle('speech:checkOpenAiCompatibleProvider', async (_event, modelId?: string) => {
+    try {
+      const target = await resolveCloudTranscriptionTarget(providerModelId(modelId))
+      return target.healthBaseUrl
+        ? checkRemoteSttHealth(target.healthBaseUrl)
+        : { ok: false as const, error: 'health checks disabled' }
+    } catch {
+      return { ok: false as const, error: 'not configured' }
+    }
   })
 }
