@@ -251,7 +251,11 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
   el mismo push que los registra, así que desactivarlos después llega tarde. `--sync-main`
   apaga Actions, sincroniza y lo vuelve a prender con la política de abajo. Si la API de
   sincronización falla, comprueba los remotos SSH de upstream y del fork y permite
-  únicamente un avance rápido de `main`. Nada del fork
+  únicamente un avance rápido de `main`. La sincronización usa refs temporales
+  independientes de otros fetches. Para reparar un incidente comprobado de sincronización,
+  `fork/actions-guard.sh --recover-main SHA_INCORRECTO` exige el SHA actual completo
+  de `main` como lease y lo sustituye por el commit verificado de upstream con Actions
+  apagado. Nada del fork
   depende de `main`: `integrate.sh` lee upstream directo, así que puede quedar atrasada sin
   costo. El evento `release` puede disparar workflows de upstream donde existan.
 - **Política de acciones del fork: `selected`.** Se permiten las acciones de GitHub
