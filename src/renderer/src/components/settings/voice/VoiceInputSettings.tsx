@@ -2,6 +2,7 @@ import type { SpeechModelManifest, VoiceSettings } from '../../../../../shared/s
 import { useTranslate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { VoiceMicrophoneSetting } from './VoiceMicrophoneSetting'
+import { VoiceDictationPlaybackSetting } from './VoiceDictationPlaybackSetting'
 import { VoiceSilenceStopSetting } from './VoiceSilenceStopSetting'
 
 type VoiceInputSettingsProps = {
@@ -21,6 +22,10 @@ export function VoiceInputSettings({
       <VoiceMicrophoneSetting
         voiceSettings={voiceSettings}
         readyModel={readyModel}
+        onUpdateVoiceSettings={onUpdateVoiceSettings}
+      />
+      <VoiceDictationPlaybackSetting
+        voiceSettings={voiceSettings}
         onUpdateVoiceSettings={onUpdateVoiceSettings}
       />
       <VoiceSilenceStopSetting
