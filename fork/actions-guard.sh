@@ -7,6 +7,7 @@
 #   fork/actions-guard.sh --sync-main  sincroniza main del fork con upstream con Actions
 #                                      apagado (si no, el push a main dispara los de upstream)
 #                                      y después aplica el guard
+#   fork/actions-guard.sh --recover-main SHA  recupera main incorrecto con lease exacta
 # Correrlo al habilitar Actions y antes de publicar un tag hub. main se sincroniza
 # solo con --sync-main.
 set -o errexit -o nounset -o pipefail
@@ -17,7 +18,16 @@ API="repos/$REPO_SLUG/actions/permissions"
 # hub-release.yml y sus acciones compuestas usan acciones de GitHub (actions/*) y pnpm/setup.
 PATTERNS=('pnpm/setup@*')
 MODE="${1:-}"
-case "$MODE" in ""|--check|--sync-main) ;; *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;; esac
+EXPECTED_BAD_SHA=""
+case "$MODE" in
+  ""|--check|--sync-main) [ "$#" -le 1 ] || exit 1 ;;
+  --recover-main)
+    [ "$#" -eq 2 ] && [[ "$2" =~ ^[0-9a-f]{40}$ ]] ||
+      { echo "actions-guard: --recover-main requiere el SHA completo de main incorrecto" >&2; exit 1; }
+    EXPECTED_BAD_SHA="$2"
+    ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac
 
 command -v gh >/dev/null || { echo "actions-guard: hace falta gh" >&2; exit 1; }
 
@@ -38,8 +48,8 @@ check_policy() {
   [ "$got" = "$want" ]
 }
 
-sync_main_ssh() {
-  local upstream_sha fork_sha
+sync_main_ssh() (
+  local upstream_sha fork_sha scratch prefix remote_upstream
   # Only the known upstream and fork SSH remotes are allowed in this recovery.
   [ "$REPO_SLUG" = "Fede654/orca" ] &&
     [ "$(git remote get-url --all origin)" = "git@github.com:stablyai/orca.git" ] &&
@@ -47,21 +57,39 @@ sync_main_ssh() {
     [ "$(git remote get-url --push --all pr-fede654-orca)" = "git@github.com:Fede654/orca.git" ] ||
     { echo "actions-guard: remotes SSH no coinciden con upstream y fork" >&2; return 1; }
 
-  git fetch --no-tags --no-recurse-submodules --refmap='' origin refs/heads/main
-  upstream_sha="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
-  git fetch --no-tags --no-recurse-submodules --refmap='' pr-fede654-orca refs/heads/main
-  fork_sha="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
-  git merge-base --is-ancestor "$fork_sha" "$upstream_sha" ||
-    { echo "actions-guard: main del fork diverge de upstream" >&2; return 1; }
+  # FETCH_HEAD and ordinary tracking refs can be overwritten by concurrent fetches.
+  scratch="$(mktemp -d "${TMPDIR:-/tmp}/orca-main-sync.XXXXXXXXXX")"
+  prefix="refs/orca-actions-guard/${scratch##*/}"
+  trap 'git update-ref -d "$prefix/upstream"; git update-ref -d "$prefix/fork"; rmdir "$scratch"' EXIT
 
-  git push --no-force --no-mirror --no-follow-tags --recurse-submodules=no pr-fede654-orca "$upstream_sha:refs/heads/main"
-}
+  git fetch --no-tags --no-recurse-submodules --no-write-fetch-head --refmap='' origin "refs/heads/main:$prefix/upstream"
+  upstream_sha="$(git rev-parse --verify "$prefix/upstream^{commit}")"
+  git fetch --no-tags --no-recurse-submodules --no-write-fetch-head --refmap='' pr-fede654-orca "refs/heads/main:$prefix/fork"
+  fork_sha="$(git rev-parse --verify "$prefix/fork^{commit}")"
 
-if [ "$MODE" = "--sync-main" ]; then
+  remote_upstream="$(git ls-remote --exit-code origin refs/heads/main)"
+  [ "$remote_upstream" = "$upstream_sha"$'\t'refs/heads/main ] ||
+    { echo "actions-guard: main upstream cambió durante la sincronización" >&2; return 1; }
+
+  local push_args=(--no-force --no-mirror --no-follow-tags --recurse-submodules=no)
+  if [ "$MODE" = "--recover-main" ]; then
+    [ "$fork_sha" = "$EXPECTED_BAD_SHA" ] ||
+      { echo "actions-guard: main del fork no coincide con el SHA esperado" >&2; return 1; }
+    push_args+=("--force-with-lease=refs/heads/main:$EXPECTED_BAD_SHA")
+  else
+    git merge-base --is-ancestor "$fork_sha" "$upstream_sha" ||
+      { echo "actions-guard: main del fork diverge de upstream" >&2; return 1; }
+  fi
+  git push "${push_args[@]}" pr-fede654-orca "$upstream_sha:refs/heads/main"
+)
+
+if [ "$MODE" = "--sync-main" ] || [ "$MODE" = "--recover-main" ]; then
   gh api -X PUT "$API" -F enabled=false >/dev/null
   trap 'apply_policy; echo "Actions reactivado"' EXIT
   echo "Actions apagado; sincronizando main de $REPO_SLUG con upstream…"
-  if ! gh repo sync "$REPO_SLUG" --branch main; then
+  if [ "$MODE" = "--recover-main" ]; then
+    sync_main_ssh
+  elif ! gh repo sync "$REPO_SLUG" --branch main; then
     echo "actions-guard: gh repo sync falló; intentando avance rápido por SSH…" >&2
     sync_main_ssh
   fi

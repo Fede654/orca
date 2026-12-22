@@ -234,22 +234,33 @@ case "$*" in
   "remote get-url --all origin") echo git@github.com:stablyai/orca.git; exit ;;
   "remote get-url --all pr-fede654-orca"|"remote get-url --push --all pr-fede654-orca")
     echo git@github.com:Fede654/orca.git; exit ;;
-  "push "*) test "$(cat "$TEST_GH_STATE")" = false || exit 1 ;;
+  "fetch "*)
+    {binary} "$@" || exit
+    # Interleave a second fetch that replaces FETCH_HEAD before the caller can read it.
+    {binary} fetch --no-tags origin refs/heads/feat/integration >/dev/null
+    exit ;;
+  "push "*)
+    test "$(cat "$TEST_GH_STATE")" = false || exit 1
+    if [ -n "${{TEST_RACE_MAIN:-}}" ]; then
+      {binary} --git-dir "$TEST_FORK_DIR" update-ref refs/heads/main "$TEST_RACE_MAIN" || exit
+    fi
+    ;;
 esac
 exec {binary} "$@"
 ''')
         git.chmod(0o755)
         self.env['PATH'] = str(tools) + os.pathsep + self.env['PATH']
         self.env['TEST_GH_STATE'] = str(state)
+        self.env['TEST_FORK_DIR'] = str(remote)
 
         def remote_ref(ref):
             return subprocess.check_output(['git', '--git-dir', str(remote), 'rev-parse', ref], text=True).strip()
 
-        def sync():
-            return subprocess.run(['bash', 'fork/actions-guard.sh', '--sync-main'], cwd=self.root,
+        def sync(*args):
+            return subprocess.run(['bash', 'fork/actions-guard.sh', *args], cwd=self.root,
                                   env=self.env, capture_output=True, text=True)
 
-        result = sync()
+        result = sync("--sync-main")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(remote_ref('main'), advanced)
         self.assertEqual(remote_ref('feat/integration'), initial)
@@ -259,11 +270,32 @@ exec {binary} "$@"
         self.git('commit', '--allow-empty', '-qm', 'fork diverges')
         divergent = self.git('rev-parse', 'HEAD').strip()
         self.git('push', '--force', 'pr-fede654-orca', 'HEAD:main')
-        result = sync()
+        result = sync("--sync-main")
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(remote_ref('main'), divergent)
         self.assertEqual(remote_ref('feat/integration'), initial)
         self.assertEqual(state.read_text().strip(), 'true')
+
+        result = sync('--recover-main', advanced)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(remote_ref('main'), divergent)
+        self.assertEqual(state.read_text().strip(), 'true')
+
+        self.env['TEST_RACE_MAIN'] = initial
+        result = sync('--recover-main', divergent)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(remote_ref('main'), initial)
+        self.assertEqual(state.read_text().strip(), 'true')
+        del self.env['TEST_RACE_MAIN']
+        self.git('push', '--force', 'pr-fede654-orca', 'HEAD:main')
+
+        result = sync('--recover-main', divergent)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(remote_ref('main'), advanced)
+        self.assertEqual(remote_ref('feat/integration'), initial)
+        self.assertEqual(state.read_text().strip(), 'true')
+        self.assertEqual(remote_ref('refs/tags/v1.0.0'), self.git('rev-parse', 'v1.0.0').strip())
+        self.assertEqual(self.git('for-each-ref', 'refs/orca-actions-guard/'), '')
 
 
 if __name__ == '__main__':
