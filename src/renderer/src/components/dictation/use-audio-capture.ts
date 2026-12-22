@@ -1,4 +1,4 @@
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, useEffect } from 'react'
 import { watchMicrophoneTrack } from './microphone-recovery'
 import {
   normalizeMicrophoneDeviceId,
@@ -15,6 +15,7 @@ import { DICTATION_METER_WINDOW_MS } from '../../../../shared/speech/dictation/d
 import { START_DICTATION_TIMEOUT_MS } from '../../../../shared/speech/dictation/dictation-finish-deadlines'
 import { useAudioCaptureMeter, type DictationMeterPublisher } from './use-audio-capture-meter'
 import { useAudioCaptureStopTail, type StopCaptureOptions } from './use-audio-capture-stop-tail'
+import { beginPlaybackLease, endPlaybackLease } from './dictation-playback-lease'
 
 type BufferedAudioChunk = {
   samples: Float32Array
@@ -62,6 +63,7 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
   const capturedChunkCountRef = useRef(0)
   const sessionIdRef = useRef('desktop')
   const trackLostCleanupRef = useRef<(() => void) | null>(null)
+  const playbackLeaseRef = useRef<ReturnType<typeof beginPlaybackLease>>(null)
   const { resetMeter, measureLevel, getLastSpeechAt } = useAudioCaptureMeter(publishMeter)
 
   const cleanupCaptureResources = useCallback(() => {
@@ -80,6 +82,7 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
 
     streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
+    endPlaybackLease(playbackLeaseRef)
   }, [])
 
   const resetBufferedAudio = useCallback(() => {
@@ -164,6 +167,7 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
       let source: MediaStreamAudioSourceNode | null = null
       let processor: AudioWorkletNode | null = null
       try {
+        playbackLeaseRef.current = beginPlaybackLease()
         // Run at the hardware rate and resample in the worklet; forcing 16kHz can produce macOS microphone silence.
         context = new AudioContext()
         contextRef.current = context
@@ -259,6 +263,7 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
           streamRef.current = null
         }
         if (startRequestRef.current === startRequest) {
+          endPlaybackLease(playbackLeaseRef)
           bufferAudioRef.current = false
           resetBufferedAudio()
         }
@@ -309,6 +314,8 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
     },
     [cleanupCaptureResources, resetBufferedAudio, resetMeter]
   )
+
+  useEffect(() => stop, [stop])
 
   const stopAfterTail = useAudioCaptureStopTail(isCapturingRef, startRequestRef, stop)
   const finish = useCallback(

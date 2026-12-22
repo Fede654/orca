@@ -26124,6 +26124,16 @@
           "cleanupOff": "AI cleanup is off.",
           "afterCleanup": "After cleanup · {{agent}}, {{model}} · {{seconds}} s"
         },
+        "playback": {
+          "label": "Playback during dictation",
+          "description": "Reduce playback to half its previous volume or pause supported media while the microphone is recording.",
+          "none": "Leave playing",
+          "duck": "Reduce to 50%",
+          "pause": "Pause media",
+          "unavailable": "Playback control is unavailable on this device.",
+          "modeUnavailable": "The selected playback mode is unavailable on this device.",
+          "keyword": "volume media pause duck"
+        },
         "silenceStop": {
           "off": "Off",
           "label": "Stop after silence",

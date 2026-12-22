@@ -2,6 +2,7 @@ import type { SecretAtRestProtection } from '../../../shared/secure-storage/secr
 import type { DictationCleanupResult } from '../../../shared/speech/dictation/dictation-cleanup'
 import type {
   DictationContext,
+  DictationPlaybackCapabilities,
   OpenAiCompatibleSpeechProvider,
   OpenAiCompatibleSpeechProviderSummary,
   SpeechErrorEvent,
@@ -29,6 +30,9 @@ export type SpeechApi = {
   downloadModel: (modelId: string) => Promise<void>
   cancelDownload: (modelId: string) => Promise<void>
   deleteModel: (modelId: string) => Promise<void>
+  getDictationPlaybackCapabilities?: () => Promise<DictationPlaybackCapabilities>
+  beginDictationPlayback?: (sessionId: string) => Promise<void>
+  endDictationPlayback?: (sessionId: string) => Promise<void>
   startDictation: (
     modelId: string,
     context: DictationContext | undefined,

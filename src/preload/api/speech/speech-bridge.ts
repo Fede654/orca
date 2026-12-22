@@ -4,6 +4,7 @@ import { ipcRenderer } from 'electron'
 import { subscribeToIpc } from '../subscribe-to-ipc'
 import type {
   DictationContext,
+  DictationPlaybackCapabilities,
   OpenAiCompatibleSpeechProvider,
   OpenAiCompatibleSpeechProviderSummary,
   SpeechAudioPortMessage,
@@ -42,6 +43,12 @@ export const speechApi = {
     ipcRenderer.invoke('speech:cancelDownload', modelId),
   deleteModel: (modelId: string): Promise<void> =>
     ipcRenderer.invoke('speech:deleteModel', modelId),
+  getDictationPlaybackCapabilities: (): Promise<DictationPlaybackCapabilities> =>
+    ipcRenderer.invoke('speech:getDictationPlaybackCapabilities'),
+  beginDictationPlayback: (sessionId: string): Promise<void> =>
+    ipcRenderer.invoke('speech:beginDictationPlayback', sessionId),
+  endDictationPlayback: (sessionId: string): Promise<void> =>
+    ipcRenderer.invoke('speech:endDictationPlayback', sessionId),
   startDictation: async (
     modelId: string,
     context: DictationContext | undefined,
