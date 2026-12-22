@@ -2,6 +2,7 @@ import { ipcMain, type IpcMainEvent } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
 import type { CommitMessageAgentEnvironmentResolvers } from '../text-generation/execution/commit-message-agent-environment'
 import { ensureSpeechServiceFactories } from '../speech/speech-runtime-service'
+import { registerDictationPlaybackHandlers } from './dictation-playback'
 import { registerLazyIpcHandleGroup } from './lazy-ipc-handle-group'
 
 export const SPEECH_IPC_CHANNELS = [
@@ -29,6 +30,7 @@ export function registerLazySpeechHandlers(
   store: Store,
   agentEnvResolvers?: CommitMessageAgentEnvironmentResolvers
 ): void {
+  registerDictationPlaybackHandlers(store)
   let audioPortHandler: ((event: IpcMainEvent, sessionId: string) => void) | null = null
   const pendingAudioPortEvents: { event: IpcMainEvent; sessionId: string }[] = []
 

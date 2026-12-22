@@ -6,7 +6,8 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 export const VOICE_SETTING_ANCHORS = {
   mode: 'voice-dictation-mode',
   language: 'voice-dictation-language',
-  speechModel: 'voice-speech-model'
+  speechModel: 'voice-speech-model',
+  playback: 'voice-dictation-playback'
 } as const
 
 // The OpenAI key row shows only on the Cloud tab once a key is saved, so the result lands on the model card.
@@ -200,6 +201,20 @@ export const getVoicePaneSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword(
         'auto.components.settings.voice.pane.search.cleanupScratchKeyword',
         'scratch that'
+      )
+    ]
+  },
+  {
+    targetSectionId: VOICE_SETTING_ANCHORS.playback,
+    title: translate('components.settings.voice.playback.label', 'Playback during dictation'),
+    description: translate(
+      'components.settings.voice.playback.description',
+      'Reduce playback to half its previous volume or pause supported media while the microphone is recording.'
+    ),
+    keywords: [
+      ...translateSearchKeyword(
+        'components.settings.voice.playback.keyword',
+        'volume media pause duck'
       )
     ]
   },
