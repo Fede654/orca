@@ -28,8 +28,8 @@
     {
       "selector": "feat/stt-unified-provider@adapt/stt-unified-provider-v1.4.319",
       "refs": {
-        "feat/stt-unified-provider": "c8021e6c0a9350397531f1528642f5ea07470dde",
-        "adapt/stt-unified-provider-v1.4.319": "dd38bf075be9b441753baf1382a510d35175b536"
+        "feat/stt-unified-provider": "308c18b9b14c40fd8ea99420734378c999648bc9",
+        "adapt/stt-unified-provider-v1.4.319": "b8f53730dca9edba11061b9133a109817bc6363c"
       }
     },
     {
@@ -49,14 +49,14 @@
     {
       "selector": "fix/dictation-enter-submit",
       "refs": {
-        "fix/dictation-enter-submit": "576444b0721116986a8615c0fb5c84559669925c"
+        "fix/dictation-enter-submit": "366ab04827ace5110a42c4ca99712f8582fa653e"
       }
     },
     {
       "selector": "feat/dictation-playback-priority@adapt/dictation-playback-priority-v1.4.319",
       "refs": {
-        "feat/dictation-playback-priority": "35a41a1027753534125dbff52b7bde4c42ef5f96",
-        "adapt/dictation-playback-priority-v1.4.319": "e60468169cccdd2d599230f6baa08d48a1ca690c"
+        "feat/dictation-playback-priority": "fd3261bd271f87c96d56ddce221445abcfb40393",
+        "adapt/dictation-playback-priority-v1.4.319": "bd5f5dbc733cd6ab158ff14e97966ec59de91769"
       }
     }
   ],
@@ -104,7 +104,7 @@
     "pnpm-lock.yaml": "ffe338205364366103cc1b2c9df2e27f33cfc4d1cde6ac15927fd6230b398080",
     "src/main/ipc/dictation-playback.ts": "aae2f6f868a724f5d3487509de2d0df577840eae26cd4dcde08a88b9a09f8cad",
     "src/main/ipc/lazy-speech-handlers.ts": "f27b2019a5c41fb2a19d9ef4a56d661597f330e70dd114fd71a542b8c5835be5",
-    "src/main/ipc/speech-provider-handlers.ts": "180aa754916f31a9d362d98bc64ea5da9239b4706ec7a9a38db00dd91217ae85",
+    "src/main/ipc/speech-provider-handlers.ts": "83805be62bfe0d3f95a4a8ea1b8d1d88b01998c13db7bdbe102768647076792c",
     "src/main/ipc/speech.ts": "5e84b366f9b5edffedeaa8a117ca64c9ca22844db0763c820620b6142457d4d9",
     "src/main/orcad/__fixtures__/fake-orcad-electron-sidecar.cjs": "04daa89ef6fe7f0cd4ebfa875d85cbe2def9a5b1aa083eb114e0f27d82843f9e",
     "src/main/orcad/browser-providers/electron/electron-sidecar-persistent-profile.test.ts": "23260be56a4dad5bdaff44e841d0f88ec7e296d9ed4d4e1395032cad17a44e30",
@@ -118,8 +118,8 @@
     "src/main/runtime/speech/runtime-mobile-speech-catalog.ts": "f491bca4d80a57feaae1f8eeab17e43e885a38767fe40168bde2e21e1a658cf6",
     "src/main/speech/cloud-transcription-target.ts": "bfb0096c41a385d826e4a6fd54d6e0d0a801fd73bae96cc10613ac57a666bf48",
     "src/main/speech/dictation-playback-linux.ts": "d04a1001c7b3c71f3b36cd15611ee7f256730938c229e13be01bcb5e813ca633",
-    "src/main/speech/dictation-playback-macos.test.ts": "62deeb921b04ff678ed813e762a06ea71eeb2c5a8e0a54a6934a164b0d5387a6",
-    "src/main/speech/dictation-playback-macos.ts": "d3a332501ca213ff384823ce52e4099275fd34c66e3072160131580ac367b0f2",
+    "src/main/speech/dictation-playback-macos.test.ts": "a4bd2178174f898391a874394629a8e6befc07afab9b022349825ab296fd5140",
+    "src/main/speech/dictation-playback-macos.ts": "825b5c2909ceb0396d1485d438574a5178b81db1141a4253b5ffcbaa6ad34e4f",
     "src/main/speech/dictation-playback.test.ts": "1cda4f35b52340dd6be1acb0f5379e6688eae5ee972870e39f60f2e8a1f1f0ea",
     "src/main/speech/dictation-playback.ts": "f315be85b3e78ef56163d344c110e8e52c24287e604a597bf99a2e12750cdc9f",
     "src/main/speech/model-catalog.ts": "b88656d0489f0db0796e4206a696bb1ee39bb9c6c695c14078370f7ba93d4472",
@@ -167,7 +167,7 @@
     "src/renderer/src/components/dictation/dictation-segment-cue.test.ts": "14016993afc71cb112568a0e9288f7cfb6afbbe42200f7837a3adaeb0cb746a4",
     "src/renderer/src/components/dictation/dictation-segment-cue.ts": "cc6e7d2312d1d2fbfd99dc21421c739bac6b3c88d9ff2ad19eebab0a095dd69b",
     "src/renderer/src/components/dictation/use-audio-capture.ts": "4d94048f52b72bcfa8ea357ac8cd28b28d05f506c329f1a19f4b83b06e565c32",
-    "src/renderer/src/components/dictation/use-dictation-queued-send.test.tsx": "5a28274d033473e71140c167ec6af703380be38a99ac862cd121bb5c61bbd35a",
+    "src/renderer/src/components/dictation/use-dictation-queued-send.test.tsx": "b6291a9c477c71e6bdf83eb0df10e15ace3e2a6ae899110b570b3b8307e5713f",
     "src/renderer/src/components/dictation/use-dictation-queued-send.ts": "72db17972191fa5cb7b9bf580dae1ceea404c81c7c0a25bd3af869937d4cbfc2",
     "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-definition-probe.ts": "67ff905051e05448f0b53b5743de9294ecabb2e891c6d498ed99e4e0fd0b3893",
     "src/renderer/src/components/editor/markdown/render-mode/markdown-rich-mode-code-strip.ts": "78afefc7876bfc320f4dfa8233d9e59ba9fc19406a21e69199b0af73e0ded88b",
@@ -187,11 +187,11 @@
     "src/renderer/src/components/editor/rich-markdown/tables/rich-markdown-table.ts": "3cdc87635da57ebc6d798998427e2f1bc9bd3680f3aab42ada17952f607b019d",
     "src/renderer/src/components/github/GitHubMarkdownComposer.tsx": "0fd46695b6809133ed105a02e4872ba3a40ba723a64dd82e97107a9f5a6f8775",
     "src/renderer/src/components/settings/updates/GeneralUpdateSettingsSection.tsx": "faecee598e2b89888550f0ff95577266159f81cc0717d3903216b86d89b5f412",
-    "src/renderer/src/components/settings/voice/OpenAiCompatibleProviderDialog.tsx": "ff793a0d80da8b1dffbd881a24aa5b8ac20f0ce8904ed7558f3d6ce45af27e2d",
+    "src/renderer/src/components/settings/voice/OpenAiCompatibleProviderDialog.tsx": "cd98c7e69c6e183661353826c0a5372680b7e4fe4aa51a53604e2a8c064f1fba",
     "src/renderer/src/components/settings/voice/OpenAiTranscriptionSettingsRow.tsx": "8e8054946ced61511878283f2992077842457d0469e73c6c59b7dd4cf5eb0791",
-    "src/renderer/src/components/settings/voice/VoiceDictationPlaybackSetting.tsx": "bd9ed0084a07a8d8288cece697dd198ac26ea994840ee9bf4a8035fe66a130f7",
+    "src/renderer/src/components/settings/voice/VoiceDictationPlaybackSetting.tsx": "ca346e2a3373255f1ad8511b44ebefe806678cbd8f174e5c07df3998f8430616",
     "src/renderer/src/components/settings/voice/VoiceInputSettings.tsx": "4457e72f80217bc1880e4fc7c5f7885c3d8ac6a8021583f81f1ccce2262d969a",
-    "src/renderer/src/components/settings/voice/VoicePane.tsx": "64f281700419e5ad9ad6951015089f641d929e17abf497bc7ff8d213fb2d41f4",
+    "src/renderer/src/components/settings/voice/VoicePane.tsx": "a93acb62ffa5fe51f184e1b7f3fbf15737ce9ddd101a940bd7158b1871ed3d6b",
     "src/renderer/src/components/settings/voice/voice-pane-search.ts": "9865c60a58235f106658226512104ffa87d6ff198ef090bb37909803d6b44e9e",
     "src/renderer/src/components/status-bar/AntigravityRelease.fixture.tsx": "5c6ee615a131b4157db20d14a899d997cfde58131d0099408322d368cc3a7fdd",
     "src/renderer/src/components/terminal-pane/input/paste/terminal-bracketed-paste.ts": "c76962bf2f980f2737c951ec38f78ec442203bb8c1e35117c9dd5abcb420640f",
