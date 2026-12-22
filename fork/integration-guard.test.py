@@ -202,5 +202,69 @@ p.write_text(json.dumps(state))
         self.assertEqual(json.loads(state_file.read_text())['hub'], 'active')
         self.assertEqual(run('actions-guard.sh', '--check').returncode, 0)
 
+    def test_sync_main_ssh_only_fast_forwards_main_and_restores_actions(self):
+        upstream = self.root.parent / 'upstream.git'
+        remote = self.root.parent / 'fork.git'
+        for path in (upstream, remote):
+            subprocess.run(['git', 'clone', '-q', '--bare', str(self.root), str(path)], check=True)
+        self.git('remote', 'set-url', 'origin', str(upstream))
+        self.git('remote', 'add', 'pr-fede654-orca', str(remote))
+        initial = self.git('rev-parse', 'main').strip()
+        self.git('commit', '--allow-empty', '-qm', 'upstream advances')
+        advanced = self.git('rev-parse', 'main').strip()
+        self.git('push', 'origin', 'main')
+        tools = self.root.parent / 'tools'
+        tools.mkdir()
+        state = tools / 'state'
+        state.write_text('true')
+        gh = tools / 'gh'
+        gh.write_text('''#!/usr/bin/env bash
+case "$*" in
+  "repo sync "*) exit 1 ;;
+  *enabled=false*) echo false > "$TEST_GH_STATE" ;;
+  *enabled=true*) echo true > "$TEST_GH_STATE" ;;
+  *workflows*) printf '1\tactive\t.github/workflows/hub-release.yml\n' ;;
+esac
+''')
+        gh.chmod(0o755)
+        git = tools / 'git'
+        binary = shutil.which('git')
+        git.write_text(f'''#!/usr/bin/env bash
+case "$*" in
+  "remote get-url --all origin") echo git@github.com:stablyai/orca.git; exit ;;
+  "remote get-url --all pr-fede654-orca"|"remote get-url --push --all pr-fede654-orca")
+    echo git@github.com:Fede654/orca.git; exit ;;
+  "push "*) test "$(cat "$TEST_GH_STATE")" = false || exit 1 ;;
+esac
+exec {binary} "$@"
+''')
+        git.chmod(0o755)
+        self.env['PATH'] = str(tools) + os.pathsep + self.env['PATH']
+        self.env['TEST_GH_STATE'] = str(state)
+
+        def remote_ref(ref):
+            return subprocess.check_output(['git', '--git-dir', str(remote), 'rev-parse', ref], text=True).strip()
+
+        def sync():
+            return subprocess.run(['bash', 'fork/actions-guard.sh', '--sync-main'], cwd=self.root,
+                                  env=self.env, capture_output=True, text=True)
+
+        result = sync()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(remote_ref('main'), advanced)
+        self.assertEqual(remote_ref('feat/integration'), initial)
+        self.assertEqual(state.read_text().strip(), 'true')
+
+        self.git('checkout', '-qb', 'divergent', initial)
+        self.git('commit', '--allow-empty', '-qm', 'fork diverges')
+        divergent = self.git('rev-parse', 'HEAD').strip()
+        self.git('push', '--force', 'pr-fede654-orca', 'HEAD:main')
+        result = sync()
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(remote_ref('main'), divergent)
+        self.assertEqual(remote_ref('feat/integration'), initial)
+        self.assertEqual(state.read_text().strip(), 'true')
+
+
 if __name__ == '__main__':
     unittest.main()
