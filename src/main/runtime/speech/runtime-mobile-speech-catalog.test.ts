@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SPEECH_MODEL_PIN_ENV } from '../../speech/speech-model-pin'
 import { getDefaultVoiceSettings } from '../../../shared/orca-profiles/constants'
 import type { SpeechModelState, VoiceSettings } from '../../../shared/speech/speech-types'
-import { SPEECH_MODEL_CATALOG } from '../../speech/model-catalog'
 import {
   setSpeechServiceFactories,
   type SpeechServiceFactories
@@ -19,9 +18,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const REMOTE_IDS = SPEECH_MODEL_CATALOG.filter((m) => m.id === 'remote-parakeet-tdt-0.6b-v3').map(
-  (m) => m.id
-)
+const REMOTE_IDS = ['remote-parakeet-tdt-0.6b-v3']
 
 function host(
   states: SpeechModelState[] = [],
@@ -64,6 +61,26 @@ describe('RuntimeMobileSpeechCatalog remote-server models', () => {
     for (const model of remote) {
       expect(model).toMatchObject({ provider: 'openai', status: 'ready', sizeBytes: null })
     }
+  })
+
+  it('keeps the selected or pinned legacy route when both compatible providers are configured', async () => {
+    const states: SpeechModelState[] = [
+      { id: REMOTE_IDS[0], status: 'ready' },
+      { id: 'openai-compatible', status: 'ready' }
+    ]
+    const store = host(states, { sttModel: REMOTE_IDS[0] })
+    const catalog = new RuntimeMobileSpeechCatalog(() => store)
+    const legacy = await catalog.list()
+    expect(legacy.selectedModelId).toBe(REMOTE_IDS[0])
+    expect(
+      legacy.models
+        .filter((model) => model.id === REMOTE_IDS[0] || model.id === 'openai-compatible')
+        .map((model) => model.id)
+    ).toEqual(REMOTE_IDS)
+    vi.stubEnv(SPEECH_MODEL_PIN_ENV, REMOTE_IDS[0])
+    await expect(catalog.configure({ modelId: 'openai-compatible' })).rejects.toThrow(
+      'voice_model_pinned'
+    )
   })
 
   it('refuses to download or delete a remote-server model', async () => {
