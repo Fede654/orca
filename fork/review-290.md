@@ -1,0 +1,37 @@
+# Preparación v1.4.290: revisión previa a CI, sin autorización de publicación
+
+Upstream releaseID 468864176; tag commit 5c2e28d1e17ae3f61c89ba78c667e685485e3dab. Fork repoID 1432470272. Base publicada anterior 1da19a74907b7f5a7d0ad8c3c104fe2128e08c0f.
+
+Se conservan tooling, template parcial, perfil configurable, STT OggOpus segmentado/model pin, footnotes roundtrip e identidad/updater. Se incorpora fix 52885127f07a1463cf7e27ac039317db92fec2c6 (draft por listado autenticado e ID). Upstream separó feed fetch y latest estable: adaptación trasladada a esos módulos conservando retry, abort y protocolo daemon. No se retiraron capacidades como equivalentes sin demostración.
+
+CI propuesto en único workflow propio: job validation con invariantes Python y gate, input validation_only para revisión sin artifacts; builds dependen del job. Permisos contents:read conservados. Orky activó únicamente el workflow y autorizó validation_only del SHA f7a197, run47413445868. No se ejecutaron pruebas funcionales, suites, typechecks amplios ni builds locales; la política vigente exige básicos focalizados de formato/sintaxis/lint antes del push. Setup automático falló en bun postinstall por falta de @oven/bun-linux-x64, sin suites observadas.
+
+Preparación con seis adaptaciones290 nuevas, pins remotos y hashes retenidos. Cada candidato requiere reproducción completa por git, incluidos docs; evidencia externa por SHA, sin afirmar ejecución local del verificador ni suites. En esta revisión se incorpora la política permanente de FORK.md, AGENTS.md y .github/CONTRIBUTING.md, con la calibración más reciente de Fede.
+
+Publicación: Orky revisa candidato exacto, autoriza CI/tag y activa explícitamente workflow; después revisa AppImage/latest-linux.yml/DMG ARM64 privados y sus recibos. Mantener building hasta promoción separada, intención previa por ledger único, inspección sin --publish y evidencia durable, reconciliar draft por ID y bytes remotos antes de público. No ancestry merge, nuevos tags por capacidad ni runs duplicados.
+
+## Item10: indicador Antigravity
+
+Diagnóstico estático:281 devuelve antigravityAccounts vacío y no incluye recolector Antigravity ni showAntigravity en controlador;290 incorpora restauración #53523, habilitación por defecto #54408 y switcher #55247. No es equivalencia de un parche del fork ni retiro silencioso. Ruta290: antigravity-reading-fetch → antigravity-usage-fetcher → agy -p /usage → parseAntigravityUsageStdout → buckets → StatusBarUsageArea. Condiciones: CLI detectado, toggle activo del host propietario, credenciales CLI confirmadas, respuesta SUCCESS y grupos parseables. Los estados unavailable se ocultan y siguen siendo una limitación diagnóstica.
+
+Lecturas locales seguras: toggle antigravity presente, agy1.5.24 disponible, secret-tool presente, llavero desbloqueado y credencial CLI presente (solo booleano registrado). ACP integrado registra oauth-personal; esto no prueba que haya cambiado login ni que comparta identidad con CLI. Archivo CLI ausente no implica signed-out por el llavero. Consulta de cuota sin modelo: SUCCESS, cero turnos/tokens, dos grupos de dos buckets. No se imprimieron credenciales ni porcentajes inventados; daemon.log no tiene entradas Antigravity. El retorno de porcentajes al render requiere CI/validación del app; no se afirma probado solo por compilar. Se conserva solución upstream290, sin parche especulativo extra ni cambios de cuenta.
+
+## Revisión renderizada solicitada por Orky
+
+La fixture AntigravityRelease:lifecycle monta useStatusBarController y StatusBarUsageArea reales a1100px (runner1280x900), con store real y solo fronteras window.api.preflight/window.api.rateLimits simuladas. Cuotas normalizadas y saneadas del formato /usage: Gemini y Claude/GPT, ventanas5h/semanal, cuatro porcentajes iniciales11/32/53/74 y refresh21/42/63/84. Aserciones DOM de fila visible (excluyen copias invisibles de medición): ambos grupos, cuatro porcentajes, reemplazo tras click refresh, toggle off/on, CLI ausente, unavailable/signed-out sin cuotas, parse error con indicador pero sin porcentajes previos y recuperación. No cambia semántica de producción; no usa login ni proveedor real. Ejecutar exclusivamente en CI; no se presenta como ya probado.
+
+Se reutilizan antigravity-usage-fetcher.test.ts (parseo real, fallo de cuota, signed-out, gate Linux/WSL y llavero) y antigravity-usage-credential-gate.test.ts en step explícito. No existía fixture equivalente con controlador+área completa; las fixtures AntigravitySwitcherMenu y StatusBarUsageLevels cubren superficies parciales. Job validation instala mobile, Chromium headless y corre fixtures:shot en ambos temas; guarda artifact privado antigravity-rendered-evidence y detiene navegador en always. Ninguna credencial real ni llamada de modelo en CI.
+
+PR CONFLICTING: integración281 y candidato290 vuelven a aplicar parches sobre bases distintas; GitHub intenta fusionar dos integraciones con cambios equivalentes en líneas ya adaptadas. El candidato permanece lineal desde tag290 y reproduce el árbol con las nuevas refs. El PR es revisión preparatoria; no se debe mergear ni introducir ancestry merge para eliminar el conflicto visual. La publicación deberá usar el SHA aprobado exacto, manteniendo281 e historia intactos.
+
+Sample crudo saneado: fork/fixtures/antigravity-usage.json (sin cuentas/identidad ni secretos). Contrato nuevo de parser real antigravity-usage-response.test.ts verifica exactamente los cuatro grupos/ventanas/porcentajes que alimentan el fixture normalizado y rechaza lectura posterior inválida sin devolver la anterior; corre explícitamente en CI junto con contratos upstream. No se usa parser reimplementado ni mocks del componente.
+
+## Resultado CI47413445868 y corrección del gate
+
+Run exacto47413445868/attempt1/headf7a197 completó invariantes Python, contratos Antigravity y fixture renderizada en ambos temas con éxito. Orky revisó capturas: Gemini21%5h/42%wk y Claude/GPT63%5h/84%wk; builds omitidos por validation_only. No demuestra que la release esté instalada ni publicada. Gate falló y terminó exit124 tras900s: seleccionó73061 rutas contra origin/main en lugar del tag290.
+
+Causa: resolveMergeBase acepta --base, pero si la ref no existe pasa a ORCA_CODE_QUALITY_BASE y origin/main. v1.4.290 existe en upstream, no entre tags remotos del fork; el checkout del fork no garantiza esa ref. Workflow ahora fija el commit del tag2905c2e28d1e17ae3f61c89ba78c667e685485e3dab tanto en env como --base, exige objeto existente y merge-base igual al SHA antes del gate. No cambia ni silencia el gate.
+
+Corregidos formato de tres archivos indicados por CI y llaves de parser/fixture. VoicePane conserva exactamente el mismo cleanup de onDownloadProgress mediante return directo, quitando variable redundante para cumplir400líneas sin elevar umbral. El test agent-terminal-presence.test.ts es idéntico al tag290 (blobdd3454feac2805d4f5132ed3236daf0a7b362e8a en ambos); no se toca por el ratchet derivado de base errónea.
+
+Checks básicos locales, herramientas existentes, foreground: timeout120 oxfmt --write --threads=2 sobre9archivos(doc3/workflow1/fuente5), éxito; timeout120 NODE_OPTIONS=--max-old-space-size=2048 oxlint --threads=2 sobre los5TS/TSX tocados, exit0; timeout30 parseDocument de yaml sobre hub-release.yml, sintaxis válida; git diff --check, éxito. Sin instalaciones ni tests funcionales/gate/typecheck amplio/build local. Próximo SHA requiere nueva revisión y autorización CI, sin retry del código anterior.
