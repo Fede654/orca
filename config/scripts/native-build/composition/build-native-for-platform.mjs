@@ -33,6 +33,7 @@ if (process.env.ORCA_REUSE_MACOS_NATIVE_HELPERS === '1') {
     'native/notification-status-macos/.build/release/orca-notification-status',
     'native/process-footprint-macos/.build/release/orca-process-footprint',
     'native/socket-owner-macos/.build/release/orca-socket-owner',
+    'native/dictation-playback-macos/.build/release/orca-dictation-playback',
     'native/worktree-cow-clone/.build/orca-worktree-cow-clone'
   ]
   if (cachedOutputs.every((rel) => existsSync(path.join(repoRoot, rel)))) {
@@ -71,6 +72,7 @@ const exitCodes = await Promise.all(
     'build:process-footprint-macos',
     'build:menu-bar-macos',
     'build:socket-owner-macos',
+    'build:dictation-playback-macos',
     'build:worktree-cow-clone'
   ].map((scriptName) => runPnpmScript(scriptName))
 )
