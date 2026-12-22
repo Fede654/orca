@@ -158,17 +158,28 @@ it.each([true, false])(
     }
     try {
       render(<Controller />)
-      const enter = { target: textarea } as unknown as KeyboardEvent
+      const pressEnter = (): boolean => {
+        let handled = false
+        textarea.addEventListener(
+          'keydown',
+          (event) => {
+            handled = queue.handleEnter(event)
+          },
+          { once: true }
+        )
+        textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+        return handled
+      }
       const beforeStop = new KeyboardEvent('keydown', { key: 'Enter' })
       expect(queue.handleEnter(beforeStop)).toBe(false)
       act(() => {
-        expect(queue.handleEnter(enter)).toBe(true)
+        expect(pressEnter()).toBe(true)
       })
       deliver('complete prompt', target)
       await act(async () => {
         const firstRelease = queue.release(1, true)
         await entering.promise
-        expect(queue.handleEnter(enter)).toBe(true)
+        expect(pressEnter()).toBe(true)
         await queue.release(1, true)
         if (cancel) {
           queue.clear()
