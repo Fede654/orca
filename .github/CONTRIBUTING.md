@@ -37,9 +37,9 @@ Put project-owned types in `.ts` files. `.d.ts` is reserved for ambient shims (e
 
 ## Checks Before Opening a PR
 
-Run formatting, syntax checks, and lint on touched files before pushing. Run all applicable local unit, integration, functional, fork tooling, and lightweight headless E2E tests and suites. Scope the checks to the change. For a documentation-only change, run documentation checks and any checks directly affected by the edit.
+Run formatting, syntax checks, and lint on touched files before pushing. On the shared laptop, run focused local tests for fork changes and integration risks. Include mobile tests only when the mobile client or its contract is affected. For a documentation-only change, run documentation checks and any checks directly affected by the edit.
 
-Use available tools in the foreground with `timeout 900` and bounded resources. Split larger applicable suites into batches. Record commands, scope, results, and any concrete prerequisite or resource limit that requires deferring a check. For a fork integration candidate, cover the full locally supported inventory and verify each retained topic through its real entry points. Follow the [fork validation policy](../FORK.md#política-de-validación-del-fork).
+Use available tools in the foreground with `timeout 900` and bounded resources. Never run the full test inventory locally, even in batches. Record commands, scope, results, and any concrete prerequisite or resource limit that requires deferring a check. For a fork integration candidate, verify affected fork behavior through its real entry points, reuse current evidence for unaffected topics, and check upstream CI evidence for the pinned base without assuming success. Follow the [fork validation policy](../FORK.md#política-de-validación-del-fork).
 
 CI runs the full `pnpm check:changed` gate, broad lint and typechecks, release builds, and platform smokes. Run complete Electron and golden journey matrices, native-focus, headful and computer-use tests, and large infrastructure or remote-hub matrices in CI or on an isolated runner. For an immutable hub tag published by a user-authorized agent through the integrator, Hub release CI verifies the Linux and macOS artifacts, receipts, and digests before publishing the GitHub Release as latest. Manual workflow runs stage artifacts for inspection.
 
