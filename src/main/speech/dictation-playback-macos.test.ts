@@ -13,7 +13,7 @@ function fixture() {
     if (args[0] === 'snapshot') {
       return { ...state }
     }
-    const expected = JSON.parse(args[1]) as MacOutputState
+    const expected: MacOutputState = JSON.parse(args[1])
     if (
       expected.id !== state.id ||
       expected.uid !== state.uid ||
