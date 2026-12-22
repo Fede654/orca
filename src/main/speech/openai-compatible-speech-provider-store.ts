@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { LEGACY_REMOTE_SPEECH_MODEL_ID } from '../../shared/speech/speech-types'
+import { readRemoteSttBaseUrl } from './remote-stt-endpoint-store'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { createEncryptedApiKeyFileStore } from '../credentials/encrypted-api-key-file-store'
 import { savedCredentialUnreadable } from '../credentials/saved-credential-readability'
@@ -28,7 +30,9 @@ const providerSchema = lazyZodSchema(
     z.object({
       baseUrl: z.string().catch(''),
       model: z.string().catch(''),
-      apiKey: z.string().catch('')
+      apiKey: z.string().catch(''),
+      incremental: z.boolean().optional(),
+      healthCheck: z.boolean().optional()
     }) satisfies z.ZodType<OpenAiCompatibleSpeechProvider>
 )
 
@@ -48,16 +52,39 @@ export async function canReadOpenAiCompatibleSpeechProvider(): Promise<boolean> 
   )
 }
 
-export async function summarizeOpenAiCompatibleSpeechProvider(): Promise<OpenAiCompatibleSpeechProviderSummary | null> {
-  const provider = await readOpenAiCompatibleSpeechProvider()
-  return provider
-    ? { baseUrl: provider.baseUrl, model: provider.model, hasApiKey: provider.apiKey !== '' }
+export async function readEffectiveOpenAiCompatibleSpeechProvider(
+  modelId: string = 'openai-compatible'
+): Promise<OpenAiCompatibleSpeechProvider | null> {
+  if (modelId !== LEGACY_REMOTE_SPEECH_MODEL_ID) {
+    return readOpenAiCompatibleSpeechProvider()
+  }
+  const baseUrl = await readRemoteSttBaseUrl()
+  return baseUrl
+    ? {
+        baseUrl: `${baseUrl}/v1`,
+        model: 'parakeet-tdt-0.6b-v3',
+        apiKey: '',
+        incremental: true,
+        healthCheck: true
+      }
     : null
+}
+
+export async function summarizeOpenAiCompatibleSpeechProvider(
+  modelId?: string
+): Promise<OpenAiCompatibleSpeechProviderSummary | null> {
+  const provider = await readEffectiveOpenAiCompatibleSpeechProvider(modelId)
+  if (!provider) {
+    return null
+  }
+  const { apiKey, ...summary } = provider
+  return { ...summary, hasApiKey: apiKey !== '' }
 }
 
 /** A blank key keeps the saved one only while the base URL reaches the same endpoint. */
 export async function resolveOpenAiCompatibleSpeechProviderInput(
-  input: OpenAiCompatibleSpeechProvider
+  input: OpenAiCompatibleSpeechProvider,
+  modelId?: string
 ): Promise<OpenAiCompatibleSpeechProvider> {
   const baseUrl = input.baseUrl.trim()
   const model = input.model.trim()
@@ -65,7 +92,15 @@ export async function resolveOpenAiCompatibleSpeechProviderInput(
   if (!model) {
     throw new Error('Enter the model name the provider expects')
   }
-  return { baseUrl, model, apiKey: input.apiKey.trim() || (await savedKeyFor(baseUrl)) }
+  return {
+    baseUrl,
+    model,
+    apiKey:
+      input.apiKey.trim() ||
+      (modelId === LEGACY_REMOTE_SPEECH_MODEL_ID ? '' : await savedKeyFor(baseUrl)),
+    incremental: input.incremental === true,
+    healthCheck: input.healthCheck === true
+  }
 }
 
 async function savedKeyFor(baseUrl: string): Promise<string> {

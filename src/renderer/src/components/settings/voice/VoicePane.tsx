@@ -1,18 +1,20 @@
 import { useInlineSuccess } from '@/hooks/use-inline-success'
-import { useRemoteSttEndpoint } from './use-remote-stt-endpoint'
 import { UnsealedCredentialNotice } from '../../provider-accounts/UnsealedCredentialNotice'
 import type { SecretAtRestProtection } from '../../../../../shared/secure-storage/secret-at-rest-protection'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { getDefaultVoiceSettings } from '../../../../../shared/orca-profiles/constants'
-import type { SpeechModelManifest, VoiceSettings } from '../../../../../shared/speech/speech-types'
+import {
+  LEGACY_REMOTE_SPEECH_MODEL_ID as legacyId,
+  type OpenAiCompatibleSpeechProviderSummary,
+  type SpeechModelManifest,
+  type VoiceSettings
+} from '../../../../../shared/speech/speech-types'
 import { toast } from 'sonner'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { OpenAiTranscriptionKeyDialog } from './OpenAiTranscriptionKeyDialog'
 import { OpenAiCompatibleProviderDialog } from './OpenAiCompatibleProviderDialog'
 import { OpenAiTranscriptionSettingsRow } from './OpenAiTranscriptionSettingsRow'
-import { RemoteSttEndpointDialog } from './RemoteSttEndpointDialog'
-import { RemoteSttEndpointSettingsRow } from './RemoteSttEndpointSettingsRow'
 import {
   handleVoiceDictationToggle,
   voiceDictationPermissionToasts
@@ -38,6 +40,8 @@ import {
 } from '../../../../../shared/speech/models/speech-model-suggestion'
 import { appStoreActions } from '@/store/actions'
 
+const compatibleId = 'openai-compatible'
+
 type VoicePaneProps = {
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void
@@ -57,7 +61,6 @@ export function VoicePane({
   const refreshModelStates = appStoreActions.refreshModelStates
   const markFeatureTipsSeen = appStoreActions.markFeatureTipsSeen
   const systemLanguageTag = useLanguageReadiness((s) => s.detection?.detectedTag)
-  // null until main answers, so the status and list never show a state the catalog would contradict.
   const [loadedCatalog, setCatalog] = useState<SpeechModelManifest[] | null>(null)
   const catalog = loadedCatalog ?? []
   const permission = useInlineSuccess()
@@ -93,24 +96,33 @@ export function VoicePane({
     [updateSettings]
   )
 
-  const selectedModel = catalog.find((m) => m.id === voiceSettings.sttModel)
-  const {
-    remoteUrl,
-    setRemoteUrl,
-    remoteDialogOpen,
-    setRemoteDialogOpen,
-    remoteUrlDraft,
-    setRemoteUrlDraft,
-    remotePending,
-    openRemoteDialog,
-    saveRemoteEndpoint,
-    clearRemoteEndpoint
-  } = useRemoteSttEndpoint({
-    selectedModelId: selectedModel?.id,
-    updateVoiceSettings,
-    refreshModelStates,
-    mountedRef
-  })
+  const isLegacySelected = voiceSettings.sttModel === legacyId
+  const displayedVoiceSettings = isLegacySelected
+    ? { ...voiceSettings, sttModel: compatibleId }
+    : voiceSettings
+  const selectedModel = catalog.find((m) => m.id === displayedVoiceSettings.sttModel)
+  const [compatibleSummary, setCompatibleSummary] =
+    useState<OpenAiCompatibleSpeechProviderSummary | null>(null)
+  const [compatibleSource, setCompatibleSource] = useState(compatibleId)
+  const [compatiblePending, setCompatiblePending] = useState(false)
+  const compatibleRequest = useRef(0)
+
+  const refreshCompatibleProvider = useCallback(async (): Promise<void> => {
+    const request = ++compatibleRequest.current
+    const [canonical, legacy] = await Promise.all([
+      window.api.speech.getOpenAiCompatibleProvider(compatibleId),
+      window.api.speech.getOpenAiCompatibleProvider(legacyId)
+    ])
+    const source = isLegacySelected || legacy?.managed ? legacyId : compatibleId
+    if (mountedRef.current && request === compatibleRequest.current) {
+      setCompatibleSource(source)
+      setCompatibleSummary(source === legacyId ? legacy : canonical)
+    }
+  }, [isLegacySelected])
+
+  useEffect(() => {
+    void refreshCompatibleProvider().catch(() => {})
+  }, [refreshCompatibleProvider])
 
   useEffect(() => {
     let cancelled = false
@@ -136,18 +148,10 @@ export function VoicePane({
         }
       })
       .catch(() => {})
-    void window.api.speech
-      .getRemoteEndpoint()
-      .then((endpoint) => {
-        if (!cancelled) {
-          setRemoteUrl(endpoint.url)
-        }
-      })
-      .catch(() => {})
     return () => {
       cancelled = true
     }
-  }, [refreshModelStates, updateVoiceSettings, voiceSettings.openAiApiKeyConfigured, setRemoteUrl])
+  }, [refreshModelStates, updateVoiceSettings, voiceSettings.openAiApiKeyConfigured])
 
   useEffect(() => {
     return window.api.speech.onDownloadProgress(() => {
@@ -173,11 +177,6 @@ export function VoicePane({
     })
   }
 
-  const compatibleModel = catalog.find((m) => m.id === 'openai-compatible')
-  const compatibleConfigured =
-    compatibleModel !== undefined &&
-    modelStates.some((s) => s.id === compatibleModel.id && s.status === 'ready')
-
   const openOpenAiDialog = (modelId: string | null = null): void => {
     setPendingCloudModelId(modelId)
     setOpenAiApiKeyDraft('')
@@ -190,30 +189,33 @@ export function VoicePane({
   }
 
   const openCloudSetup = (modelId: string): void => {
-    if (modelId === 'remote-parakeet-tdt-0.6b-v3') {
-      openRemoteDialog(modelId)
-    } else if (catalog.find((m) => m.id === modelId)?.provider === 'openai-compatible') {
-      openCompatibleDialog(modelId)
-    } else {
-      openOpenAiDialog(modelId)
-    }
+    const openDialog = modelId === compatibleId ? openCompatibleDialog : openOpenAiDialog
+    openDialog(modelId)
   }
 
-  const handleCompatibleSaved = (): void => {
-    if (pendingCloudModelId) {
-      updateVoiceSettings({ sttModel: pendingCloudModelId })
+  const handleCompatibleSaved = (
+    summary: OpenAiCompatibleSpeechProviderSummary,
+    sourceModelId: string
+  ): void => {
+    if (pendingCloudModelId || sourceModelId === legacyId) {
+      updateVoiceSettings({ sttModel: compatibleId })
     }
+    compatibleRequest.current += 1
+    setCompatibleSummary(summary)
+    setCompatibleSource(compatibleId)
     setPendingCloudModelId(null)
     refreshModelStates()
   }
 
   const removeCompatibleProvider = async (): Promise<void> => {
     try {
-      await window.api.speech.clearOpenAiCompatibleProvider()
-      if (selectedModel?.id === 'openai-compatible') {
+      setCompatiblePending(true)
+      await window.api.speech.clearOpenAiCompatibleProvider(compatibleSource)
+      if (selectedModel?.id === compatibleId) {
         updateVoiceSettings({ sttModel: '' })
       }
       refreshModelStates()
+      await refreshCompatibleProvider()
     } catch (err) {
       toast.error(
         readIpcErrorMessage(err) ??
@@ -222,6 +224,8 @@ export function VoicePane({
             'Could not update the provider'
           )
       )
+    } finally {
+      setCompatiblePending(false)
     }
   }
 
@@ -275,7 +279,12 @@ export function VoicePane({
     }
   }
 
-  const selectedState = modelStates.find((s) => s.id === voiceSettings.sttModel)
+  const visibleModelStates = isLegacySelected
+    ? modelStates
+        .filter((state) => state.id !== compatibleId)
+        .map((state) => (state.id === legacyId ? { ...state, id: compatibleId } : state))
+    : modelStates
+  const selectedState = visibleModelStates.find((s) => s.id === displayedVoiceSettings.sttModel)
   const ratingLanguage =
     speechModelRatingLanguage(
       voiceSettings.dictationLanguage,
@@ -302,7 +311,6 @@ export function VoicePane({
     }
   }
 
-  // Recommend a model only while dictation has none to use or already on its way.
   const setUpModelId =
     selectedState?.status === 'ready' ||
     selectedState?.needsUpdate ||
@@ -313,7 +321,7 @@ export function VoicePane({
   return (
     <div ref={handlePaneRef} className="flex flex-col gap-10">
       <VoiceDictationSettings
-        voiceSettings={voiceSettings}
+        voiceSettings={displayedVoiceSettings}
         catalogLoaded={loadedCatalog !== null}
         selectedModel={selectedModel}
         selectedState={selectedState}
@@ -325,9 +333,9 @@ export function VoicePane({
 
       {loadedCatalog ? (
         <VoiceSpeechModelSection
-          voiceSettings={voiceSettings}
+          voiceSettings={displayedVoiceSettings}
           catalog={catalog}
-          modelStates={modelStates}
+          modelStates={visibleModelStates}
           ratingLanguage={ratingLanguage}
           setUpModelId={setUpModelId}
           setUpPending={permissionPending}
@@ -356,24 +364,15 @@ export function VoicePane({
                   />
                 </>
               ) : null}
-              {compatibleConfigured ? (
+              {compatibleSummary ? (
                 <OpenAiTranscriptionSettingsRow
                   variant="compatible"
                   configured
-                  disabled={false}
+                  providerSummary={compatibleSummary}
+                  disabled={compatiblePending || compatibleSummary.managed === true}
                   onConfigure={() => openCompatibleDialog(null)}
                   onClear={() => void removeCompatibleProvider()}
                 />
-              ) : null}
-              {remoteUrl || selectedModel?.id === 'remote-parakeet-tdt-0.6b-v3' ? (
-                <div data-settings-row="" className="px-5">
-                  <RemoteSttEndpointSettingsRow
-                    url={remoteUrl}
-                    disabled={remotePending}
-                    onConfigure={() => openRemoteDialog(null)}
-                    onClear={() => void clearRemoteEndpoint()}
-                  />
-                </div>
               ) : null}
             </>
           }
@@ -414,17 +413,7 @@ export function VoicePane({
         open={compatibleDialogOpen}
         onOpenChange={setCompatibleDialogOpen}
         onSaved={handleCompatibleSaved}
-      />
-
-      <RemoteSttEndpointDialog
-        open={remoteDialogOpen}
-        configured={remoteUrl !== null}
-        urlDraft={remoteUrlDraft}
-        pending={remotePending}
-        onOpenChange={setRemoteDialogOpen}
-        onUrlDraftChange={setRemoteUrlDraft}
-        onSave={() => void saveRemoteEndpoint()}
-        onClear={() => void clearRemoteEndpoint()}
+        preferLegacy={isLegacySelected}
       />
 
       <OpenAiTranscriptionKeyDialog
