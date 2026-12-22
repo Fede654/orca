@@ -82,7 +82,7 @@ export function registerSpeechProviderHandlers(ipc: IpcHandleRegistrar): void {
     try {
       const target = await resolveCloudTranscriptionTarget(providerModelId(modelId))
       return target.healthBaseUrl
-        ? checkRemoteSttHealth(target.healthBaseUrl)
+        ? await checkRemoteSttHealth(target.healthBaseUrl)
         : { ok: false as const, error: 'health checks disabled' }
     } catch {
       return { ok: false as const, error: 'not configured' }
