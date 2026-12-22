@@ -177,6 +177,7 @@ export function createLinuxDictationPlayback(run: Command = command) {
       if (mode === 'pause') {
         return pause()
       }
+      return undefined
     }
   }
 }
