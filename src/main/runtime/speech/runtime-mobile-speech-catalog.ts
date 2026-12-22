@@ -1,4 +1,7 @@
-import type { VoiceSettings } from '../../../shared/speech/speech-types'
+import {
+  LEGACY_REMOTE_SPEECH_MODEL_ID,
+  type VoiceSettings
+} from '../../../shared/speech/speech-types'
 import { stopAfterSilenceSeconds } from '../../../shared/speech/dictation/dictation-silence-stop'
 import type {
   RuntimeSpeechModelSummary,
@@ -73,13 +76,24 @@ export class RuntimeMobileSpeechCatalog {
     const store = this.requireStore()
     const voice = store.getSettings().voice ?? getDefaultVoiceSettings()
     const pin = pinnedSpeechModelId()
+    const selectedModelId = pin.kind === 'none' ? (voice.sttModel ?? '') : pin.id
     const states = await getSpeechModelManager(store).getModelStates({
-      setup: pin ?? voice.sttModel ?? ''
+      setup: selectedModelId
     })
     const stateById = new Map(states.map((state) => [state.id, state]))
     const cloudBlocked = isCloudVoiceBlockedByTeam()
     // Omit unsupported status variants; older phones could treat them as pickable models.
-    const runnable = SPEECH_MODEL_CATALOG.filter(
+    const useLegacy =
+      selectedModelId === LEGACY_REMOTE_SPEECH_MODEL_ID ||
+      (selectedModelId !== 'openai-compatible' &&
+        stateById.get('openai-compatible')?.status !== 'ready' &&
+        stateById.get(LEGACY_REMOTE_SPEECH_MODEL_ID)?.status === 'ready')
+    const catalog = SPEECH_MODEL_CATALOG.map((manifest) =>
+      manifest.id === 'openai-compatible' && useLegacy
+        ? { ...manifest, id: LEGACY_REMOTE_SPEECH_MODEL_ID }
+        : manifest
+    )
+    const runnable = catalog.filter(
       (manifest) =>
         isOfferedSpeechModel(manifest) &&
         (isLocalSpeechModel(manifest) ? hasLocalSpeechRecognizer() : !cloudBlocked) &&
@@ -104,7 +118,7 @@ export class RuntimeMobileSpeechCatalog {
     })
     return {
       enabled: voice.enabled === true,
-      selectedModelId: pin.kind === 'none' ? (voice.sttModel ?? '') : pin.id,
+      selectedModelId,
       dictationMode: voice.dictationMode === 'hold' ? 'hold' : 'toggle',
       dictationHoldToRecord: voice.dictationHoldToRecord !== false,
       removeFillerWords: voice.removeFillerWords !== false,
