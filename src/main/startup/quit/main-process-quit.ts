@@ -1,3 +1,4 @@
+import { dictationPlayback } from '../../speech/dictation-playback'
 import { app, type Event } from 'electron'
 import {
   closeBrowserHubLoader,
@@ -248,6 +249,7 @@ function installWillQuitHandler(): void {
         const { teardownsFulfilled } = await finishQuitTeardown({
           teardowns: [
             ...coreTeardowns,
+            { name: 'dictation-playback', promise: dictationPlayback.shutdown() },
             // Set by afterPushStopped above; quit observes the helper's exit.
             { name: 'menu-bar-helper', promise: waitForMacMenuBarRetirement() },
             {
