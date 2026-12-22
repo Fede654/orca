@@ -23,14 +23,18 @@ export type SpeechApi = {
   saveOpenAiApiKey: (apiKey: string) => Promise<{ configured: boolean }>
   clearOpenAiApiKey: () => Promise<{ configured: boolean }>
   /** Never returns the saved key. */
-  getOpenAiCompatibleProvider: () => Promise<OpenAiCompatibleSpeechProviderSummary | null>
-  /** A blank key keeps the saved one while the base URL is unchanged. */
-  saveOpenAiCompatibleProvider: (provider: OpenAiCompatibleSpeechProvider) => Promise<void>
-  clearOpenAiCompatibleProvider: () => Promise<void>
-  getRemoteEndpoint: () => Promise<{ url: string | null }>
-  saveRemoteEndpoint: (url: string) => Promise<{ url: string }>
-  clearRemoteEndpoint: () => Promise<{ url: null }>
-  checkRemoteEndpoint: () => Promise<{ ok: true } | { ok: false; error: string }>
+  getOpenAiCompatibleProvider: (
+    modelId?: string
+  ) => Promise<OpenAiCompatibleSpeechProviderSummary | null>
+  /** A blank key keeps the saved one while the same provider reaches the same endpoint. */
+  saveOpenAiCompatibleProvider: (
+    provider: OpenAiCompatibleSpeechProvider,
+    modelId?: string
+  ) => Promise<void>
+  clearOpenAiCompatibleProvider: (modelId?: string) => Promise<void>
+  checkOpenAiCompatibleProvider: (
+    modelId?: string
+  ) => Promise<{ ok: true } | { ok: false; error: string }>
   downloadModel: (modelId: string) => Promise<void>
   cancelDownload: (modelId: string) => Promise<void>
   deleteModel: (modelId: string) => Promise<void>

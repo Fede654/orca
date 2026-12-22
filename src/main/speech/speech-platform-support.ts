@@ -1,4 +1,7 @@
-import type { SpeechModelManifest } from '../../shared/speech/speech-types'
+import {
+  LEGACY_REMOTE_SPEECH_MODEL_ID,
+  type SpeechModelManifest
+} from '../../shared/speech/speech-types'
 import transcribeCppPackages from '../../shared/speech/native-recognizer/transcribe-cpp-packages.json'
 
 export function supportsLocalSpeechRecognition(
@@ -30,7 +33,9 @@ export function getSupportedSpeechModelSelection(
     return ''
   }
   return getSupportedSpeechModels(models, platform, architecture).some(
-    (model) => model.id === selectedModelId
+    (model) =>
+      model.id ===
+      (selectedModelId === LEGACY_REMOTE_SPEECH_MODEL_ID ? 'openai-compatible' : selectedModelId)
   )
     ? selectedModelId
     : ''

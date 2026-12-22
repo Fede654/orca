@@ -1,14 +1,10 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { readFile, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 const REMOTE_STT_ENDPOINT_FILE = 'remote-stt-endpoint.json'
 const REMOTE_STT_URL_MAX_LENGTH = 2048
 const REMOTE_STT_HEALTH_TIMEOUT_MS = 3000
-
-export const REMOTE_TRANSCRIPTION_MODEL_BY_ID: Record<string, string> = {
-  'remote-parakeet-tdt-0.6b-v3': 'parakeet-tdt-0.6b-v3'
-}
 
 function getOrcaDir(): string {
   return join(homedir(), '.orca')
@@ -41,10 +37,6 @@ export function normalizeRemoteSttBaseUrl(input: string): string {
   return `${parsed.origin}${path}`
 }
 
-export function getRemoteTranscriptionUrl(baseUrl: string): string {
-  return `${baseUrl}/v1/audio/transcriptions`
-}
-
 let endpointOperations: Promise<void> = Promise.resolve()
 
 function queueEndpointOperation<T>(perform: () => Promise<T>): Promise<T> {
@@ -70,15 +62,6 @@ export function readRemoteSttBaseUrl(): Promise<string | null> {
 
 export async function hasRemoteSttEndpoint(): Promise<boolean> {
   return (await readRemoteSttBaseUrl()) !== null
-}
-
-export async function saveRemoteSttEndpoint(input: string): Promise<string> {
-  const url = normalizeRemoteSttBaseUrl(input)
-  return queueEndpointOperation(async () => {
-    await mkdir(getOrcaDir(), { recursive: true })
-    await writeFile(getRemoteSttEndpointPath(), JSON.stringify({ url }), { mode: 0o600 })
-    return url
-  })
 }
 
 export function clearRemoteSttEndpoint(): Promise<void> {

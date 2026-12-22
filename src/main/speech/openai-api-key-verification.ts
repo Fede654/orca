@@ -27,10 +27,11 @@ export async function saveVerifiedOpenAiSpeechApiKey(apiKey: string): Promise<vo
 
 /** Same check against the provider's own endpoint, which also catches a wrong base URL. */
 export async function saveVerifiedOpenAiCompatibleSpeechProvider(
-  input: OpenAiCompatibleSpeechProvider
+  input: OpenAiCompatibleSpeechProvider,
+  modelId?: string
 ): Promise<void> {
   assertTeamAllowsCloudVoice()
-  const provider = await resolveOpenAiCompatibleSpeechProviderInput(input)
+  const provider = await resolveOpenAiCompatibleSpeechProviderInput(input, modelId)
   const url = openAiCompatibleTranscriptionUrl(provider.baseUrl)
   await rejectUnauthorizedKey(url, provider.apiKey, new URL(url).host)
   await saveOpenAiCompatibleSpeechProvider(provider)
