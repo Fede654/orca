@@ -38,15 +38,20 @@ function isVolume(value: unknown): value is number {
 }
 
 function isOutputState(value: unknown): value is MacOutputState {
-  const state = value as Partial<MacOutputState> | null | undefined
-  return Boolean(
-    state &&
-    Number.isInteger(state.id) &&
-    typeof state.uid === 'string' &&
-    state.uid.length > 0 &&
-    Number.isInteger(state.selector) &&
-    isVolume(state.volume) &&
-    typeof state.muted === 'boolean'
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'id' in value &&
+    Number.isInteger(value.id) &&
+    'uid' in value &&
+    typeof value.uid === 'string' &&
+    value.uid.length > 0 &&
+    'selector' in value &&
+    Number.isInteger(value.selector) &&
+    'volume' in value &&
+    isVolume(value.volume) &&
+    'muted' in value &&
+    typeof value.muted === 'boolean'
   )
 }
 
