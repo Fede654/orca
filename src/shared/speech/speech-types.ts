@@ -1,4 +1,6 @@
 import type { DictationTerm } from './dictation/dictation-dictionary'
+
+export const LEGACY_REMOTE_SPEECH_MODEL_ID = 'remote-parakeet-tdt-0.6b-v3'
 export type SpeechModelType =
   | 'transducer'
   | 'paraformer'
@@ -60,6 +62,8 @@ export type OpenAiCompatibleSpeechProvider = {
   model: string
   /** Empty for servers that take no key. */
   apiKey: string
+  incremental?: boolean
+  healthCheck?: boolean
 }
 
 export type OpenAiCompatibleSpeechProviderSummary = Omit<
@@ -67,6 +71,7 @@ export type OpenAiCompatibleSpeechProviderSummary = Omit<
   'apiKey'
 > & {
   hasApiKey: boolean
+  managed?: boolean
 }
 
 export type SpeechModelStatus = 'not-downloaded' | 'downloading' | 'extracting' | 'ready' | 'error'

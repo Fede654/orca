@@ -2,7 +2,11 @@ import { mkdirSync } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { sharedPromiseSettlementWaiters } from '../../shared/concurrency/promise-settlement-waiters'
-import type { SpeechModelState, SpeechModelStatus } from '../../shared/speech/speech-types'
+import {
+  LEGACY_REMOTE_SPEECH_MODEL_ID,
+  type SpeechModelState,
+  type SpeechModelStatus
+} from '../../shared/speech/speech-types'
 import { SPEECH_MODEL_CATALOG, getCatalogModel, isLocalSpeechModel } from './model-catalog'
 import { SILERO_VAD_MODEL } from './model-download-catalog'
 import {
@@ -108,13 +112,14 @@ export class ModelManager extends SpeechModelDownloadTransport {
     if (record && migration?.get(record)) {
       await files.waitForRecordingModel(this, this.modelStates, record, models)
     }
-    return files.snapshotModels(
+    const states = await files.snapshotModels(
       models,
       this.modelStates,
       (id) => this.snapshots.run(id, () => this.getModelState(id, false)),
       (id) => this.activeDownloads.has(id) && !this.isModelDownloadBlocked(id),
       (id) => setup !== undefined && migration?.get(id)?.preparing(id === setup)
     )
+    return [...states, await this.getModelState(LEGACY_REMOTE_SPEECH_MODEL_ID)]
   }
 
   async getModelState(modelId: string, waitForMigration = true): Promise<SpeechModelState> {
@@ -125,7 +130,7 @@ export class ModelManager extends SpeechModelDownloadTransport {
 
     if (manifest.provider !== 'local') {
       const ready =
-        modelId === 'remote-parakeet-tdt-0.6b-v3'
+        modelId === LEGACY_REMOTE_SPEECH_MODEL_ID
           ? await hasRemoteSttEndpoint()
           : await this.hasCloudCredentials(manifest.provider)
       return { id: modelId, status: ready ? 'ready' : 'not-downloaded' }
