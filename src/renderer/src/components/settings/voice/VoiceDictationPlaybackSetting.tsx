@@ -71,9 +71,11 @@ export function VoiceDictationPlaybackSetting({
         <Select
           value={mode}
           disabled={!capabilities || (!available && mode === 'none')}
-          onValueChange={(value) =>
-            onUpdateVoiceSettings({ dictationPlaybackMode: value as DictationPlaybackMode })
-          }
+          onValueChange={(value) => {
+            if (value === 'none' || value === 'duck' || value === 'pause') {
+              onUpdateVoiceSettings({ dictationPlaybackMode: value })
+            }
+          }}
         >
           <SelectTrigger size="sm" className="min-w-32" aria-labelledby={labelId}>
             <SelectValue />
