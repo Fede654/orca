@@ -182,9 +182,9 @@ y el árbol resultantes antes de descartar el worktree.
    dentro del integrador requiere revisión y reproducción. `rerere` solo repite los
    hunks en conflicto.
 
-3. **Comportamiento y evidencia.** Verificar cada tema retenido a través de sus entradas
-   reales y ejecutar la cobertura local aplicable. Registrar la evidencia del agente
-   para el SHA exacto del candidato.
+3. **Comportamiento y evidencia.** Revisar el impacto en cada tema retenido y
+   probar sus entradas reales cuando el comportamiento pueda verse afectado. Registrar
+   las comprobaciones seleccionadas y la evidencia vigente para el SHA exacto del candidato.
    Ver [aceptación por tema](#aceptación-por-tema) y la [política de validación](#política-de-validación-del-fork).
 4. **Revisión y tag.** El agente autorizado por el usuario revisa y registra el
    candidato, pins, plan, reproducción y evidencia. Después genera `feat/integration`
@@ -277,7 +277,7 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
     existen en el fork por diseño, sin depender de `actions-guard.sh`.
   - Lo que no resuelve: un push usa los workflows del commit pusheado, no los de la rama
     por defecto. Por eso `main` se sigue sincronizando solo con `--sync-main`.
-- **Validación del fork.** Ejecutar las pruebas locales aplicables y conservar el gate
+- **Validación del fork.** Seleccionar las pruebas locales según el impacto y conservar el gate
   completo, los paquetes y los smokes en CI. Seguir la [política de validación](#política-de-validación-del-fork).
 
 ## 8. Serie actual
@@ -304,9 +304,12 @@ hubs y qué límites tienen. Se actualiza con el tema, en el mismo push.
 
 En cada preparación, comparar el comportamiento del candidato tanto con la última
 versión de trabajo revisada o publicada del fork como con la nueva base upstream.
-Ejercitar las entradas reales para comprobar las diferencias que el fork debe conservar.
-Los hashes, los archivos presentes y los paquetes que compilan sirven como controles de
-integridad. La aceptación requiere evidencia de comportamiento.
+Revisar los cambios de base, del tema y de sus dependencias para determinar qué
+comportamientos pueden verse afectados. Ejercitar las entradas reales correspondientes
+a esos comportamientos y reutilizar evidencia vigente para los demás. Los hashes, los
+archivos presentes y los paquetes que compilan sirven como controles de integridad.
+La aceptación requiere evidencia de comportamiento. La siguiente tabla orienta la
+selección de comprobaciones según el impacto de cada preparación.
 
 | Tema                               | Comportamiento que debe comprobarse                                                                                                                                                                                                                                                                                                                                                                |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -320,7 +323,8 @@ integridad. La aceptación requiere evidencia de comportamiento.
 | `fork/release-identity`            | Comprobar en About la identidad de la build del fork y, desde Updates, consultar el feed real del fork. Verificar la identidad de la release y de los assets ofrecidos.                                                                                                                                                                                                                            |
 
 Registrar por tema el SHA exacto, la referencia de comparación, plataforma o superficie,
-comando o pasos repetibles, resultado y evidencia. Identificar qué comprobaciones
+comando o pasos repetibles, resultado y evidencia, incluyendo la justificación de
+vigencia de las comprobaciones reutilizadas. Identificar qué comprobaciones
 dependen de CI, un runner aislado o el artefacto de staging. Bloquear el avance ante
 regresiones sin resolver o comportamiento pendiente de verificar en la etapa que
 corresponda. Retirar un tema por equivalencia upstream o cambiar a sabiendas un
@@ -738,15 +742,34 @@ en [fork/review-290.md](fork/review-290.md).
 ## Política de validación del fork
 
 - Antes del push, revisar el diff y ejecutar formato, sintaxis y lint básicos sobre
-  los archivos tocados. Ejecutar todas las pruebas y suites locales aplicables,
-  incluidas las unitarias, de integración, funcionales, de tooling del fork y E2E
-  livianas en modo headless. En cambios solo de documentación, hacer las comprobaciones
-  de documentación y las directamente afectadas por la edición.
-- Para un candidato de integración, cubrir el inventario completo que admita el entorno
-  local en lotes acotados. Usar las herramientas disponibles, recursos limitados y
-  ejecución en foreground con `timeout 900`. Informar comandos, alcance, resultados y
-  el límite concreto de plataforma, dependencias o recursos de cada comprobación que
-  quede pendiente. Evitar instalar o reparar un toolchain grande.
+  los archivos tocados. Seleccionar las pruebas locales unitarias, de integración,
+  funcionales, de tooling del fork y E2E livianas en modo headless que aporten
+  evidencia sobre el comportamiento afectado. En cambios solo de documentación, hacer
+  las comprobaciones de documentación y las directamente afectadas por la edición.
+- En una release de escritorio, limitar la validación local al delta del candidato
+  respecto del tag base upstream y a los cambios de base que afecten los temas
+  retenidos, sus dependencias, las resoluciones de conflictos y los contratos que
+  utiliza o modifica el fork. Elegir pruebas por su capacidad de detectar una
+  regresión en esos comportamientos. El inventario completo local y su ejecución
+  por lotes quedan fuera del proceso de preparación de releases. Para agilizar el
+  despacho, evitar duplicar localmente las pruebas que CI ya exige, salvo que
+  permitan resolver un riesgo concreto antes del push.
+- Comprobar qué cobertura de upstream corresponde al commit base y a las superficies
+  afectadas. Revisar los resultados y el alcance real de los workflows o checks
+  disponibles, incluyendo omisiones y fallos. Reutilizar resultados de upstream y
+  evidencia de preparaciones anteriores cuando el comportamiento, las dependencias,
+  los contratos y el entorno relevantes sigan siendo equivalentes. Registrar la
+  referencia original y la razón de vigencia para el candidato. Seleccionar
+  comprobaciones adicionales si la evidencia disponible deja un riesgo del fork
+  sin cubrir.
+- Incluir comprobaciones mobile focalizadas cuando el delta o los cambios de base
+  afecten el cliente móvil, sus contratos compartidos o la compatibilidad con el
+  escritorio y los hosts. Omitir la validación local de mobile cuando esas superficies
+  no se vean afectadas.
+- Usar las herramientas disponibles, recursos limitados y ejecución en foreground con
+  `timeout 900`. Informar comandos, alcance, resultados y el límite concreto de
+  plataforma, dependencias o recursos de cada comprobación seleccionada que quede
+  pendiente. Evitar instalar o reparar un toolchain grande.
 - Usar CI o un runner aislado para E2E pesadas, incluidas las matrices completas de
   Electron y golden journeys, las pruebas de foco nativo, headful o computer-use y
   las matrices grandes con infraestructura o hubs remotos. El inventario dedicado de
