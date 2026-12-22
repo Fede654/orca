@@ -47,16 +47,23 @@ const DEV_SWIFT_CLI_HELPERS = [
     'shifted Option composition stays conservative'
   ],
   ['process-footprint-macos', 'orca-process-footprint', 'memory panel falls back to top'],
-  ['socket-owner-macos', 'orca-socket-owner', 'paired port forwards refuse to start']
+  ['socket-owner-macos', 'orca-socket-owner', 'paired port forwards refuse to start'],
+  [
+    'dictation-playback-macos',
+    'orca-dictation-playback',
+    'dictation playback ducking is unavailable',
+    '13.4'
+  ]
 ]
 
 /** Dev bundles build each helper for the host arch; a missing swiftc only degrades that helper's feature. */
 export function buildDevSwiftCliHelpers(macOsDir) {
-  for (const [nativeDir, executable, fallback] of DEV_SWIFT_CLI_HELPERS) {
+  for (const [nativeDir, executable, fallback, minimumMacOSVersion] of DEV_SWIFT_CLI_HELPERS) {
     try {
       buildSwiftCliHelper({
         nativeDir,
         executable,
+        minimumMacOSVersion,
         argv: ['--single-arch', '--output', path.join(macOsDir, executable)]
       })
     } catch (error) {
