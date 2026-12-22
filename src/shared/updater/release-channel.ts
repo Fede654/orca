@@ -165,10 +165,10 @@ export function getVersionChannel(version: string): ReleaseChannel | null {
   return normalized.includes('-') ? 'rc' : 'stable'
 }
 
-/** Hourly and adhoc releases publish no server build, so a server can only install stable or RC versions. */
+/** Hourly, adhoc and fork releases publish no standalone server build. */
 export function publishesServerBuild(version: string): boolean {
   const channel = getVersionChannel(version)
-  return channel !== null && !hasDedicatedReleaseRepo(channel)
+  return channel !== null && !hasDedicatedReleaseRepo(channel) && !isForkReleaseVersion(version)
 }
 
 /** Dev tags need their publishing repo or links 404. Missing versions use the releases list; latest can fail during GitHub API degradation. */
