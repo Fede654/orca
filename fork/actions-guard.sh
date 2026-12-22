@@ -38,11 +38,33 @@ check_policy() {
   [ "$got" = "$want" ]
 }
 
+sync_main_ssh() {
+  local upstream_sha fork_sha
+  # Only the known upstream and fork SSH remotes are allowed in this recovery.
+  [ "$REPO_SLUG" = "Fede654/orca" ] &&
+    [ "$(git remote get-url --all origin)" = "git@github.com:stablyai/orca.git" ] &&
+    [ "$(git remote get-url --all pr-fede654-orca)" = "git@github.com:Fede654/orca.git" ] &&
+    [ "$(git remote get-url --push --all pr-fede654-orca)" = "git@github.com:Fede654/orca.git" ] ||
+    { echo "actions-guard: remotes SSH no coinciden con upstream y fork" >&2; return 1; }
+
+  git fetch --no-tags --no-recurse-submodules --refmap='' origin refs/heads/main
+  upstream_sha="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
+  git fetch --no-tags --no-recurse-submodules --refmap='' pr-fede654-orca refs/heads/main
+  fork_sha="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
+  git merge-base --is-ancestor "$fork_sha" "$upstream_sha" ||
+    { echo "actions-guard: main del fork diverge de upstream" >&2; return 1; }
+
+  git push --no-force --no-mirror --no-follow-tags --recurse-submodules=no pr-fede654-orca "$upstream_sha:refs/heads/main"
+}
+
 if [ "$MODE" = "--sync-main" ]; then
   gh api -X PUT "$API" -F enabled=false >/dev/null
   trap 'apply_policy; echo "Actions reactivado"' EXIT
   echo "Actions apagado; sincronizando main de $REPO_SLUG con upstream…"
-  gh repo sync "$REPO_SLUG" --branch main
+  if ! gh repo sync "$REPO_SLUG" --branch main; then
+    echo "actions-guard: gh repo sync falló; intentando avance rápido por SSH…" >&2
+    sync_main_ssh
+  fi
 fi
 
 [ "$MODE" = "--check" ] || apply_policy
