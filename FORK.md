@@ -249,7 +249,9 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
   es un push a `main`, y en upstream hay workflows que corren con push a `main`
   (`ci-cache-warmup*`, `ci-xterm-cache`, `cloud-verify`, `mobile`). GitHub los dispara en
   el mismo push que los registra, así que desactivarlos después llega tarde. `--sync-main`
-  apaga Actions, sincroniza y lo vuelve a prender con la política de abajo. Nada del fork
+  apaga Actions, sincroniza y lo vuelve a prender con la política de abajo. Si la API de
+  sincronización falla, comprueba los remotos SSH de upstream y del fork y permite
+  únicamente un avance rápido de `main`. Nada del fork
   depende de `main`: `integrate.sh` lee upstream directo, así que puede quedar atrasada sin
   costo. El evento `release` puede disparar workflows de upstream donde existan.
 - **Política de acciones del fork: `selected`.** Se permiten las acciones de GitHub
