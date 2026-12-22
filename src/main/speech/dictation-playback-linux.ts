@@ -10,7 +10,8 @@ type Restore = () => Promise<void>
 
 const command: Command = async (program, args) => {
   try {
-    const result = await runProcess({ program, args, timeoutMs: 1200 })
+    // The current desktop session may differ from the process launcher's inherited environment.
+    const result = await runProcess({ program, args, env: { ...process.env }, timeoutMs: 1200 })
     if (result.timedOut || result.signal) {
       return undefined
     }
