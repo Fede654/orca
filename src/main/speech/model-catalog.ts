@@ -1,4 +1,7 @@
-import type { SpeechModelManifest } from '../../shared/speech/speech-types'
+import {
+  LEGACY_REMOTE_SPEECH_MODEL_ID,
+  type SpeechModelManifest
+} from '../../shared/speech/speech-types'
 import {
   DICTATION_LANGUAGES,
   NEMOTRON_DICTATION_LANGUAGES,
@@ -15,17 +18,6 @@ const legacy = (id: Parameters<typeof getSpeechModelDownloadMetadata>[0]) => ({
 })
 
 export const SPEECH_MODEL_CATALOG: SpeechModelManifest[] = [
-  {
-    id: 'remote-parakeet-tdt-0.6b-v3',
-    label: 'Remote Parakeet TDT v3',
-    type: 'openai',
-    provider: 'openai-compatible',
-    language: 'multilingual',
-    dictationLanguages: DICTATION_LANGUAGES,
-    languages: DICTATION_LANGUAGES,
-    sampleRate: 16000,
-    streaming: false
-  },
   {
     id: 'parakeet-tdt-0.6b-v3-int8',
     label: 'Parakeet TDT v3',
@@ -257,7 +249,10 @@ export const SPEECH_MODEL_CATALOG: SpeechModelManifest[] = [
 ]
 
 export function getCatalogModel(id: string): SpeechModelManifest | undefined {
-  return SPEECH_MODEL_CATALOG.find((m) => m.id === id)
+  const model = SPEECH_MODEL_CATALOG.find(
+    (m) => m.id === (id === LEGACY_REMOTE_SPEECH_MODEL_ID ? 'openai-compatible' : id)
+  )
+  return model && id === LEGACY_REMOTE_SPEECH_MODEL_ID ? { ...model, id } : model
 }
 
 export function isLocalSpeechModel(manifest: SpeechModelManifest): boolean {

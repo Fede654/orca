@@ -13,21 +13,28 @@ import {
 } from '../../ui/dialog'
 import { Input } from '../../ui/input'
 import { Label } from '../../ui/label'
+import { Switch } from '../../ui/switch'
 import { useTranslate } from '@/i18n/use-translate'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
+import { LEGACY_REMOTE_SPEECH_MODEL_ID } from '../../../../../shared/speech/speech-types'
 import type { OpenAiCompatibleSpeechProviderSummary } from '../../../../../shared/speech/speech-types'
 import { isSameOpenAiCompatibleEndpoint } from '../../../../../shared/speech/openai-compatible-endpoint'
+
+const PRESET_BASE_URL = 'http://10.10.9.1:8091/v1'
+const PRESET_MODEL = 'parakeet-tdt-0.6b-v3'
 
 type OpenAiCompatibleProviderDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSaved: () => void
+  onSaved: (summary: OpenAiCompatibleSpeechProviderSummary, sourceModelId: string) => void
+  preferLegacy: boolean
 }
 
 export function OpenAiCompatibleProviderDialog({
   open,
   onOpenChange,
-  onSaved
+  onSaved,
+  preferLegacy
 }: OpenAiCompatibleProviderDialogProps): React.JSX.Element {
   const t = useTranslate()
   const [baseUrl, setBaseUrl] = useState('')
@@ -35,6 +42,12 @@ export function OpenAiCompatibleProviderDialog({
   const [apiKey, setApiKey] = useState('')
   const [saved, setSaved] = useState<OpenAiCompatibleSpeechProviderSummary | null>(null)
   const [pending, setPending] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [incrementalOverride, setIncremental] = useState<boolean | undefined>()
+  const [healthOverride, setHealthCheck] = useState<boolean | undefined>()
+  const [confirmReplace, setConfirmReplace] = useState(false)
+  const [sourceModelId, setSourceModelId] = useState('openai-compatible')
+  const [replacesExisting, setReplacesExisting] = useState(false)
 
   useEffect(() => {
     if (!open) {
@@ -42,26 +55,58 @@ export function OpenAiCompatibleProviderDialog({
     }
     let cancelled = false
     setApiKey('')
-    void window.api.speech
-      .getOpenAiCompatibleProvider()
-      .then((summary) => {
+    setLoading(true)
+    setConfirmReplace(false)
+    void Promise.all([
+      window.api.speech.getOpenAiCompatibleProvider('openai-compatible'),
+      window.api.speech.getOpenAiCompatibleProvider(LEGACY_REMOTE_SPEECH_MODEL_ID)
+    ])
+      .then(([canonical, legacy]) => {
         if (cancelled) {
           return
         }
-        setBaseUrl(summary?.baseUrl ?? '')
-        setModel(summary?.model ?? '')
+        const useLegacy =
+          preferLegacy || (!canonical && legacy !== null) || legacy?.managed === true
+        const summary = useLegacy ? legacy : canonical
+        setSourceModelId(useLegacy ? LEGACY_REMOTE_SPEECH_MODEL_ID : 'openai-compatible')
+        setReplacesExisting(useLegacy && canonical !== null)
+        setBaseUrl(summary?.baseUrl ?? PRESET_BASE_URL)
+        setModel(summary?.model ?? PRESET_MODEL)
+        setIncremental(summary ? summary.incremental === true : undefined)
+        setHealthCheck(summary ? summary.healthCheck === true : undefined)
         setSaved(summary)
+        setLoading(false)
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (!cancelled) {
+          toast.error(
+            readIpcErrorMessage(err) ??
+              t(
+                'components.settings.voice.openAiCompatible.updateFailed',
+                'Could not update the provider'
+              )
+          )
+          onOpenChange(false)
+        }
+      })
     return () => {
       cancelled = true
     }
-  }, [open])
+  }, [open, preferLegacy, onOpenChange, t])
 
+  const usesPreset =
+    isSameOpenAiCompatibleEndpoint(PRESET_BASE_URL, baseUrl) && model.trim() === PRESET_MODEL
+  const incremental = incrementalOverride ?? usesPreset
+  const healthCheck = healthOverride ?? usesPreset
   const [attempted, setAttempted] = useSubmitAttempt(open)
   const urlError = useFieldError(attempted && !baseUrl.trim())
   const modelError = useFieldError(attempted && !model.trim())
-  const canSave = !pending && baseUrl.trim() !== '' && model.trim() !== ''
+  const disabled = pending || loading || saved?.managed === true
+  const canSave =
+    !disabled &&
+    baseUrl.trim() !== '' &&
+    model.trim() !== '' &&
+    (!replacesExisting || confirmReplace)
   const keepsSavedKey =
     saved?.hasApiKey === true && isSameOpenAiCompatibleEndpoint(saved.baseUrl, baseUrl)
 
@@ -73,8 +118,36 @@ export function OpenAiCompatibleProviderDialog({
     }
     setPending(true)
     try {
-      await window.api.speech.saveOpenAiCompatibleProvider({ baseUrl, model, apiKey })
-      onSaved()
+      await window.api.speech.saveOpenAiCompatibleProvider(
+        { baseUrl, model, apiKey, incremental, healthCheck },
+        sourceModelId
+      )
+      const summary = await window.api.speech.getOpenAiCompatibleProvider('openai-compatible')
+      if (!summary) {
+        throw new Error('Could not load saved provider')
+      }
+      if (healthCheck) {
+        const health = await window.api.speech
+          .checkOpenAiCompatibleProvider('openai-compatible')
+          .catch((err) => ({ ok: false as const, error: readIpcErrorMessage(err) ?? '' }))
+        if (!health.ok) {
+          toast.warning(
+            t(
+              'components.settings.voice.openAiCompatible.savedUnreachable',
+              'Saved, but the server did not answer /health'
+            ),
+            { description: health.error }
+          )
+        } else {
+          toast.success(
+            t(
+              'components.settings.voice.openAiCompatible.saved',
+              'OpenAI-compatible provider saved'
+            )
+          )
+        }
+      }
+      onSaved(summary, sourceModelId)
       onOpenChange(false)
     } catch (err) {
       toast.error(
@@ -90,7 +163,7 @@ export function OpenAiCompatibleProviderDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent scrollable>
         <DialogHeader>
           <DialogTitle>
             {t('components.settings.voice.openAiCompatible.title', 'OpenAI-compatible provider')}
@@ -116,7 +189,7 @@ export function OpenAiCompatibleProviderDialog({
                 'https://api.groq.com/openai/v1'
               )}
               spellCheck={false}
-              disabled={pending}
+              disabled={disabled}
               onChange={(event) => setBaseUrl(event.target.value)}
             />
             {urlError.hint}
@@ -134,7 +207,7 @@ export function OpenAiCompatibleProviderDialog({
                 'whisper-large-v3-turbo'
               )}
               spellCheck={false}
-              disabled={pending}
+              disabled={disabled}
               onChange={(event) => setModel(event.target.value)}
             />
             {modelError.hint}
@@ -155,11 +228,68 @@ export function OpenAiCompatibleProviderDialog({
                       'Optional for local servers'
                     )
               }
-              disabled={pending}
+              disabled={disabled}
               onChange={(event) => setApiKey(event.target.value)}
             />
           </div>
-          <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground/70">
+          <div className="flex items-center justify-between gap-4">
+            <div className="space-y-1">
+              <Label htmlFor="openai-compatible-incremental">
+                {t(
+                  'components.settings.voice.openAiCompatible.incremental',
+                  'Incremental transcription'
+                )}
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  'components.settings.voice.openAiCompatible.incrementalDescription',
+                  'Send Opus audio segments during dictation. The server must accept Ogg Opus audio.'
+                )}
+              </p>
+            </div>
+            <Switch
+              id="openai-compatible-incremental"
+              checked={incremental}
+              onCheckedChange={setIncremental}
+              disabled={disabled}
+            />
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <div className="space-y-1">
+              <Label htmlFor="openai-compatible-health">
+                {t('components.settings.voice.openAiCompatible.healthCheck', 'Check server health')}
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  'components.settings.voice.openAiCompatible.healthDescription',
+                  'Test the server using its /health endpoint.'
+                )}
+              </p>
+            </div>
+            <Switch
+              id="openai-compatible-health"
+              checked={healthCheck}
+              onCheckedChange={setHealthCheck}
+              disabled={disabled}
+            />
+          </div>
+          {replacesExisting ? (
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor="openai-compatible-replace">
+                {t(
+                  'components.settings.voice.openAiCompatible.replaceExisting',
+                  'Replace the other saved OpenAI-compatible provider and its API key.'
+                )}
+              </Label>
+              <Switch
+                id="openai-compatible-replace"
+                checked={confirmReplace}
+                onCheckedChange={setConfirmReplace}
+                disabled={disabled}
+              />
+            </div>
+          ) : null}
+          <p className="flex items-center gap-1.5 text-2xs text-muted-foreground/70">
             <Lock className="size-3 shrink-0" />
             {t(
               'auto.components.settings.OpenAiTranscriptionKeyDialog.d246b2bdb3',
@@ -167,9 +297,11 @@ export function OpenAiCompatibleProviderDialog({
             )}
           </p>
           <DialogFooter>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" disabled={disabled || (replacesExisting && !confirmReplace)}>
               {pending ? <Loader2 className="size-4 animate-spin" /> : null}
-              {t('components.settings.voice.openAiCompatible.save', 'Save')}
+              {healthCheck
+                ? t('components.settings.voice.openAiCompatible.saveAndTest', 'Save and test')
+                : t('components.settings.voice.openAiCompatible.save', 'Save')}
             </Button>
           </DialogFooter>
         </form>

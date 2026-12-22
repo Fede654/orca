@@ -8,14 +8,9 @@ import {
 import {
   canReadOpenAiCompatibleSpeechProvider,
   hasOpenAiCompatibleSpeechProvider,
-  readOpenAiCompatibleSpeechProvider
+  readEffectiveOpenAiCompatibleSpeechProvider
 } from './openai-compatible-speech-provider-store'
 import { openAiCompatibleTranscriptionUrl } from '../../shared/speech/openai-compatible-endpoint'
-import {
-  getRemoteTranscriptionUrl,
-  readRemoteSttBaseUrl,
-  REMOTE_TRANSCRIPTION_MODEL_BY_ID
-} from './remote-stt-endpoint-store'
 
 export const OPENAI_TRANSCRIPTION_URL = 'https://api.openai.com/v1/audio/transcriptions'
 
@@ -32,6 +27,8 @@ export type CloudTranscriptionTarget = {
   label: string
   /** Only built-in OpenAI gpt-transcribe targets accept `keywords[]`; compatible servers keep their existing form. */
   supportsKeywords?: boolean
+  incremental?: boolean
+  healthBaseUrl?: string
 }
 
 export async function hasCloudSpeechCredentials(provider: SpeechModelProvider): Promise<boolean> {
@@ -49,29 +46,30 @@ export async function canReadCloudSpeechCredentials(
     : await canReadOpenAiSpeechApiKey()
 }
 
-/** Reads the key (and the compatible provider's URL) only when audio is ready to upload. */
+/** Resolves the selected service and its bundled credentials. */
 export async function resolveCloudTranscriptionTarget(
   modelId: string
 ): Promise<CloudTranscriptionTarget> {
-  if (modelId in REMOTE_TRANSCRIPTION_MODEL_BY_ID) {
-    const baseUrl = await readRemoteSttBaseUrl()
-    if (!baseUrl) {
-      throw new Error('The remote speech server is not set up')
-    }
-    return {
-      url: getRemoteTranscriptionUrl(baseUrl),
-      model: REMOTE_TRANSCRIPTION_MODEL_BY_ID[modelId],
-      apiKey: '',
-      label: 'Remote'
-    }
-  }
   if (getCatalogModel(modelId)?.provider === 'openai-compatible') {
-    const provider = await readOpenAiCompatibleSpeechProvider()
+    const provider = await readEffectiveOpenAiCompatibleSpeechProvider(modelId)
     if (!provider) {
       throw new Error('The OpenAI-compatible speech provider is not set up')
     }
     const url = openAiCompatibleTranscriptionUrl(provider.baseUrl)
-    return { url, model: provider.model, apiKey: provider.apiKey, label: new URL(url).host }
+    const healthUrl = new URL(url)
+    healthUrl.pathname = healthUrl.pathname
+      .replace(/\/audio\/transcriptions$/, '')
+      .replace(/\/v1$/, '')
+    healthUrl.search = ''
+    healthUrl.hash = ''
+    return {
+      url,
+      model: provider.model,
+      apiKey: provider.apiKey,
+      label: new URL(url).host,
+      incremental: provider.incremental,
+      healthBaseUrl: provider.healthCheck ? healthUrl.toString().replace(/\/$/, '') : undefined
+    }
   }
   // Settings load already moves retired ids; this catches a caller still holding one.
   const model = OPENAI_TRANSCRIPTION_MODEL_BY_ID[replaceRetiredSpeechModelId(modelId)]

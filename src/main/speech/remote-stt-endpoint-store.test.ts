@@ -1,9 +1,5 @@
 import { describe, expect, it, vi, afterEach } from 'vitest'
-import {
-  checkRemoteSttHealth,
-  getRemoteTranscriptionUrl,
-  normalizeRemoteSttBaseUrl
-} from './remote-stt-endpoint-store'
+import { checkRemoteSttHealth, normalizeRemoteSttBaseUrl } from './remote-stt-endpoint-store'
 import { OpenAiTranscriptionSession } from './openai-transcription-client'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -31,7 +27,7 @@ describe('remote transcription', () => {
     vi.stubGlobal('fetch', fetchMock)
     const session = new OpenAiTranscriptionSession(
       () => ({
-        url: getRemoteTranscriptionUrl('http://192.0.2.10:8000'),
+        url: 'http://192.0.2.10:8000/v1/audio/transcriptions',
         model: 'parakeet-tdt-0.6b-v3',
         apiKey: '',
         label: 'Remote'
@@ -43,7 +39,7 @@ describe('remote transcription', () => {
     await expect(session.finish()).resolves.toBe('hola')
 
     const [url, init] = fetchMock.mock.calls[0]
-    expect(url).toBe(getRemoteTranscriptionUrl('http://192.0.2.10:8000'))
+    expect(url).toBe('http://192.0.2.10:8000/v1/audio/transcriptions')
     expect(init.headers).toEqual({})
     expect(init.body).toBeInstanceOf(FormData)
     if (!(init.body instanceof FormData)) {
