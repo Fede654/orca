@@ -2563,23 +2563,6 @@
     "voice": {
       "cleanup": {
         "recipeDescription": "Clean up dictated text before it lands."
-      },
-      "remoteEndpoint": {
-        "title": "Remote speech server",
-        "dialogDescription": "Dictation audio is sent to this server when the remote model is selected. It must expose POST /v1/audio/transcriptions and GET /health.",
-        "urlLabel": "Server URL",
-        "urlPlaceholder": "http://stt-server:8000",
-        "remove": "Remove",
-        "save": "Save and test",
-        "configured": "Configured",
-        "emptyHint": "Set the URL of an OpenAI-compatible transcription server before selecting the remote model.",
-        "edit": "Edit",
-        "disconnect": "Remove remote speech server",
-        "add": "Set server URL",
-        "savedReachable": "Remote speech server saved",
-        "savedUnreachable": "Saved, but the server did not answer /health",
-        "saveFailed": "Failed to save remote speech server",
-        "clearFailed": "Failed to remove remote speech server"
       }
     },
     "groupHooks": {
@@ -26101,6 +26084,15 @@
           "keySaved": "Saved key kept",
           "keyOptional": "Optional for local servers",
           "save": "Save",
+          "saved": "OpenAI-compatible provider saved",
+          "saveAndTest": "Save and test",
+          "savedUnreachable": "Saved, but the server did not answer /health",
+          "incremental": "Incremental transcription",
+          "incrementalDescription": "Send Opus audio segments during dictation. The server must accept Ogg Opus audio.",
+          "healthCheck": "Check server health",
+          "healthDescription": "Test the server using its /health endpoint.",
+          "replaceExisting": "Replace the other saved OpenAI-compatible provider and its API key.",
+          "managed": "Managed by the host configuration.",
           "rowConfigured": "Base URL and model saved for the OpenAI-compatible model.",
           "rowMissing": "Add a base URL and model before selecting the OpenAI-compatible model.",
           "edit": "Edit",

@@ -3,11 +3,13 @@ import { Button } from '../../ui/button'
 import { Label } from '../../ui/label'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import type { OpenAiCompatibleSpeechProviderSummary } from '../../../../../shared/speech/speech-types'
 
 type OpenAiTranscriptionSettingsRowProps = {
   /** 'compatible' is the base URL + model provider, set up in its own dialog. */
   variant?: 'openai' | 'compatible'
   configured: boolean
+  providerSummary?: OpenAiCompatibleSpeechProviderSummary
   disabled: boolean
   onConfigure: () => void
   onClear: () => void
@@ -17,6 +19,7 @@ type OpenAiTranscriptionSettingsRowProps = {
 export function OpenAiTranscriptionSettingsRow({
   variant = 'openai',
   configured,
+  providerSummary,
   disabled,
   onConfigure,
   onClear,
@@ -89,7 +92,19 @@ export function OpenAiTranscriptionSettingsRow({
           )}
         </div>
         <p className="text-xs text-muted-foreground">
-          {configured ? copy.configured : copy.missing}
+          {providerSummary
+            ? `${providerSummary.model} · ${providerSummary.baseUrl}`
+            : configured
+              ? copy.configured
+              : copy.missing}
+          {providerSummary?.managed ? (
+            <span className="block">
+              {t(
+                'components.settings.voice.openAiCompatible.managed',
+                'Managed by the host configuration.'
+              )}
+            </span>
+          ) : null}
         </p>
       </div>
       {configured ? (

@@ -1,7 +1,11 @@
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { join, relative, resolve } from 'node:path'
-import type { SpeechModelState, SpeechModelStatus } from '../../shared/speech/speech-types'
+import {
+  LEGACY_REMOTE_SPEECH_MODEL_ID,
+  type SpeechModelState,
+  type SpeechModelStatus
+} from '../../shared/speech/speech-types'
 import { SPEECH_MODEL_CATALOG, getCatalogModel, isLocalSpeechModel } from './model-catalog'
 import type { SpeechModelDownload } from './model-download-catalog'
 import { downloadSileroVadInBackground, speechModelDownload } from './speech-vad-model'
@@ -88,7 +92,7 @@ export class ModelManager extends SpeechModelDownloadTransport {
       const state = await this.getModelState(manifest.id)
       states.push(state)
     }
-    return states
+    return [...states, await this.getModelState(LEGACY_REMOTE_SPEECH_MODEL_ID)]
   }
 
   async getModelState(modelId: string): Promise<SpeechModelState> {
@@ -105,7 +109,7 @@ export class ModelManager extends SpeechModelDownloadTransport {
 
     if (manifest.provider !== 'local') {
       const ready =
-        modelId === 'remote-parakeet-tdt-0.6b-v3'
+        modelId === LEGACY_REMOTE_SPEECH_MODEL_ID
           ? await hasRemoteSttEndpoint()
           : await this.hasCloudCredentials(manifest.provider)
       return { id: modelId, status: ready ? 'ready' : 'not-downloaded' }
