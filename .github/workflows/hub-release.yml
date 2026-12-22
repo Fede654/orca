@@ -379,7 +379,7 @@ jobs:
           if [ -f "$GITHUB_WORKSPACE/fork/series" ] && grep -q dictation-playback-priority "$GITHUB_WORKSPACE/fork/series"; then
             helper="$app/Contents/MacOS/orca-dictation-playback"
             test -x "$helper"
-            lipo -verify_arch arm64 "$helper"
+            lipo "$helper" -verify_arch arm64
             "$helper" --self-test
           fi
           res="$app/Contents/Resources"
