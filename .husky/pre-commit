@@ -1,2 +1,12 @@
 #!/usr/bin/env sh
+branch=$(git symbolic-ref --quiet HEAD) || branch=
+case "$branch" in
+  refs/heads/main|refs/heads/feat/integration)
+    if git cat-file -e HEAD:fork/integration-plan.json 2>/dev/null; then
+      printf 'Direct commits to %s are blocked in the fork. Commit on a topic branch.\n' "${branch#refs/heads/}" >&2
+      exit 1
+    fi
+    ;;
+esac
+
 lint-staged --quiet
