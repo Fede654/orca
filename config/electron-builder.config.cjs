@@ -897,6 +897,21 @@ module.exports = {
         'orca-socket-owner',
         context.packager
       )
+      const dictationPlaybackHelper = join(resourcesDir, '..', 'MacOS', 'orca-dictation-playback')
+      if (!existsSync(dictationPlaybackHelper)) {
+        throw new Error('Missing macOS dictation playback helper')
+      }
+      execFileSync('/usr/bin/lipo', [
+        dictationPlaybackHelper,
+        '-verify_arch',
+        macSliceArch(context.arch, 'dictation playback') === 'x64' ? 'x86_64' : 'arm64'
+      ])
+      await signMacStandaloneHelper(
+        dictationPlaybackHelper,
+        'orca-dictation-playback',
+        context.packager
+      )
+      execFileSync(dictationPlaybackHelper, ['--self-test'], { timeout: 5_000 })
       await signMacStandaloneHelper(
         finalizePackagedProviderExec(resourcesDir, 'darwin'),
         'orca-provider-exec',
@@ -1015,7 +1030,7 @@ module.exports = {
       '/Contents/Resources/Orca Menu Bar\\.app(?:/|$)',
       // afterPack signs these with their own entitlements; osx-sign would replace them with entitlementsInherit (#27320).
       '/Contents/Resources/Orca Computer Use\\.app(?:/|$)',
-      '/Contents/MacOS/orca-(notification-status|keyboard-layout|process-footprint|socket-owner|provider-exec)$',
+      '/Contents/MacOS/orca-(notification-status|keyboard-layout|process-footprint|socket-owner|dictation-playback|provider-exec)$',
       ...macTerminalHostSignIgnore
     ],
     extendInfo: macUsageDescriptions,
@@ -1063,6 +1078,10 @@ module.exports = {
       {
         from: 'native/socket-owner-macos/.build/release/orca-socket-owner',
         to: 'MacOS/orca-socket-owner'
+      },
+      {
+        from: 'native/dictation-playback-macos/.build/release/orca-dictation-playback',
+        to: 'MacOS/orca-dictation-playback'
       },
       // Nested executables belong in Contents/MacOS, where afterPack signs them before the app.
       {
