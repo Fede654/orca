@@ -2,9 +2,11 @@
 # <tipo>	<ref>	<upstream>	<nota>
 # tipo: topic <rama>[@<rama adaptada al tag>] | backport <sha de upstream main>[@<rama adaptada al tag>].
 # La adaptada se usa solo si está basada en el tag que se integra; si no, vale la rama de tema. El orden importa: fork/tooling va primero.
-topic	fork/tooling@adapt/tooling-v1.4.281-r2	fork-only	doctrina, integrate.sh, actions-guard.sh, hub-release.yml
-topic	fork/partial-orcad-template@adapt/partial-orcad-template-v1.4.281	fork-only	ORCA_ORCAD_TEMPLATE_TARGETS: el AppImage del hub lleva y verifica solo el template linux-x64
-topic	feat/persistent-browser-profile@adapt/persistent-browser-profile-v1.4.281	proponer	ORCA_BROWSER_PROFILE_DIR: perfil persistente del sidecar Electron en headless
-topic	feat/stt-remote-endpoint@adapt/stt-remote-endpoint-v1.4.281	fork-only	STT remoto sobre el proveedor OpenAI-compatible de upstream: conserva el modelo y archivo del hub, ORCA_SPEECH_MODEL y tramos Ogg Opus
-topic	fix/markdown-footnotes@adapt/markdown-footnotes-v1.4.281	proponer	footnotes GFM en el editor Markdown
-topic	fork/release-identity@adapt/release-identity-v1.4.281	fork-only	sello X.Y.Z-hub.N + repo (lo escribe hub-release.yml): About muestra el tag y el updater del escritorio sigue las releases del fork, nunca las de upstream
+topic	fork/tooling@adapt/tooling-v1.4.321	fork-only	doctrina, integrate.sh, actions-guard.sh, hub-release.yml
+topic	fork/partial-orcad-template@adapt/partial-orcad-template-v1.4.321	fork-only	ORCA_ORCAD_TEMPLATE_TARGETS: incluir y verificar solo los targets Linux seleccionados del hub
+topic	feat/persistent-browser-profile@adapt/persistent-browser-profile-v1.4.321	proponer	ORCA_BROWSER_PROFILE_DIR: perfil persistente del sidecar Electron headless
+topic	feat/stt-unified-provider@adapt/stt-unified-provider-v1.4.321	fork-only	Un proveedor OpenAI-compatible con opciones de tramos Opus y health; preserva configuraciones previas y pin del hub
+topic	fix/markdown-footnotes@adapt/markdown-footnotes-v1.4.321	proponer	footnotes GFM en el editor Markdown
+topic	fork/release-identity@adapt/release-identity-v1.4.321	fork-only	sello X.Y.Z-hub.N y repo; About y updater siguen el fork y los hubs conservan su circuito
+topic	fix/dictation-enter-submit	fork-only	Enter en dictado de terminal: esperar pegado confirmado y despachar una sola vez; Ctrl+E conserva borrador
+topic	feat/dictation-playback-priority@adapt/dictation-playback-priority-v1.4.321	fork-only	Prioridad de captura: atenuación al 50% en Linux y macOS, pausa MPRIS en Linux, restauración segura
