@@ -29,7 +29,7 @@
       "selector": "feat/stt-unified-provider@adapt/stt-unified-provider-v1.4.323",
       "refs": {
         "feat/stt-unified-provider": "308c18b9b14c40fd8ea99420734378c999648bc9",
-        "adapt/stt-unified-provider-v1.4.323": "27fd3291fbed308e660d1ec2ef35f59e383c0a10"
+        "adapt/stt-unified-provider-v1.4.323": "aaef9b315092d49904c774434217d1045bf0c5fa"
       }
     },
     {
@@ -128,7 +128,7 @@
     "src/main/speech/model-manager.ts": "b290a7eaffc3695604e5ae9a293d7f8574bbd55bdbc6443c14f4991e92c2be1e",
     "src/main/speech/openai-api-key-verification.ts": "d39af3e8f78adba08585dc4ef49a5e0d440b2f975872545026d0647431ad15c7",
     "src/main/speech/openai-compatible-speech-provider-store.ts": "153d1acb2dc032115e10a53af0822810e9f41f76a0387d03a8a7dd3aa813778c",
-    "src/main/speech/openai-transcription-client.ts": "0747bfc72ccadda9479e15a1509ffa74c0a4cd46c9618e3c09622028966dc5be",
+    "src/main/speech/openai-transcription-client.ts": "9b6531b5c322ab5d4110d77f767f7d2944ae6c80e3f0c65c53b70c0feb85391b",
     "src/main/speech/remote-stt-endpoint-store.test.ts": "c6aa7b5278fe0c578f8e75242a5c40397ff080b1b55174390fa2d4119435f7f7",
     "src/main/speech/remote-stt-endpoint-store.ts": "242c78a1998bd0aeff390ec05781fbf118aab3bb646cff3b16473c5d5187a0f3",
     "src/main/speech/remote-stt-ogg-opus.ts": "439b5fa5ddbc419454fb22cd0f977a1f44f00d5a2627bd52b915f621d3275b96",
