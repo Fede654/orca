@@ -154,12 +154,9 @@ export const getVoicePaneSearchEntries = createLocalizedCatalog(() => [
       'components.settings.voice.playback.description',
       'Reduce playback to half its previous volume or pause supported media while the microphone is recording.'
     ),
-    keywords: [
-      ...translateSearchKeyword(
-        'components.settings.voice.playback.keyword',
-        'volume media pause duck'
-      )
-    ]
+    keywords: searchKeywords([
+      ['components.settings.voice.playback.keyword', 'volume media pause duck']
+    ])
   },
   {
     title: translate(
