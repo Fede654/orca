@@ -1,4 +1,9 @@
-import type { SpeechModelProvider } from '../../shared/speech/speech-types'
+import {
+  LEGACY_REMOTE_SPEECH_MODEL_ID,
+  type SpeechModelProvider,
+  type SpeechModelState
+} from '../../shared/speech/speech-types'
+import { hasRemoteSttEndpoint } from './remote-stt-endpoint-store'
 import { getCatalogModel, replaceRetiredSpeechModelId } from './model-catalog'
 import {
   canReadOpenAiSpeechApiKey,
@@ -30,6 +35,17 @@ export type CloudTranscriptionTarget = {
   supportsKeywords?: boolean
   incremental?: boolean
   healthBaseUrl?: string
+}
+
+export async function cloudModelState(
+  { id, provider }: { id: string; provider: SpeechModelProvider },
+  hasCredentials: typeof hasCloudSpeechCredentials
+): Promise<SpeechModelState> {
+  const ready =
+    id === LEGACY_REMOTE_SPEECH_MODEL_ID
+      ? await hasRemoteSttEndpoint()
+      : await hasCredentials(provider)
+  return { id, status: ready ? 'ready' : 'not-downloaded' }
 }
 
 export async function hasCloudSpeechCredentials(provider: SpeechModelProvider): Promise<boolean> {
