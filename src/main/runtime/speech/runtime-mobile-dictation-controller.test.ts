@@ -11,14 +11,19 @@ it('a late model check cannot discard the next phone recording', async () => {
   // Keep the path ASCII so Windows cannot redirect a temporary model to ProgramData.
   const cache = mkdtempSync('orca-speech-')
   const ready = Promise.withResolvers<boolean>()
+  let firstCheck = true
   const unexpected = (): never => {
     throw new Error('Unexpected download or local recognizer')
   }
   setSpeechServiceFactories({
     createModelManager: () =>
-      new ModelManager(cache, unexpected, async (provider) =>
-        provider === 'openai' ? ready.promise : true
-      ),
+      new ModelManager(cache, unexpected, async () => {
+        if (firstCheck) {
+          firstCheck = false
+          return ready.promise
+        }
+        return true
+      }),
     createSttService: (models) => new SttService(models, unexpected)
   })
   const store = partialRuntimeStore({
@@ -26,7 +31,7 @@ it('a late model check cannot discard the next phone recording', async () => {
   })
   const host = new RuntimeMobileDictationController(() => store)
   const first = { clientId: 'phone', dictationId: 'first', modelId: 'openai-gpt-transcribe' }
-  const next = { clientId: 'phone', dictationId: 'next', modelId: 'openai-compatible' }
+  const next = { clientId: 'phone', dictationId: 'next', modelId: first.modelId }
   try {
     const retired = expect(host.start(first)).rejects.toThrow('dictation_canceled')
     await host.start(next)
