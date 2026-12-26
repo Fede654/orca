@@ -3,20 +3,15 @@ import { mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { sharedPromiseSettlementWaiters } from '../../shared/concurrency/promise-settlement-waiters'
 import {
-  LEGACY_REMOTE_SPEECH_MODEL_ID,
+  LEGACY_REMOTE_SPEECH_MODEL_ID as legacyId,
   type SpeechModelState,
   type SpeechModelStatus
 } from '../../shared/speech/speech-types'
 import { SPEECH_MODEL_CATALOG, getCatalogModel, isLocalSpeechModel } from './model-catalog'
 import { SILERO_VAD_MODEL } from './model-download-catalog'
-import {
-  downloadSileroVadInBackground,
-  requireSpeechModelDownload,
-  speechModelDownload
-} from './speech-vad-model'
-import { hasCloudSpeechCredentials } from './cloud-transcription-target'
+import * as vad from './speech-vad-model'
+import { hasCloudSpeechCredentials, cloudModelState } from './cloud-transcription-target'
 import { getSupportedSpeechModels } from './speech-platform-support'
-import { hasRemoteSttEndpoint } from './remote-stt-endpoint-store'
 import {
   getSpeechModelCacheDirCandidates,
   speechModelCachePath,
@@ -69,7 +64,7 @@ export class ModelManager extends SpeechModelDownloadTransport {
         if (current && download && !this.isModelDownloadBlocked(id)) {
           // The offline copy satisfied this download. Still prepare the detector for dictation.
           download.controller.abort()
-          downloadSileroVadInBackground(this, id)
+          vad.downloadSileroVadInBackground(this, id)
         }
         if ((current || !download) && !this.deletions.has(id)) {
           this.updateState(id, current ? 'ready' : 'not-downloaded')
@@ -119,21 +114,17 @@ export class ModelManager extends SpeechModelDownloadTransport {
       (id) => this.activeDownloads.has(id) && !this.isModelDownloadBlocked(id),
       (id) => setup !== undefined && migration?.get(id)?.preparing(id === setup)
     )
-    return [...states, await this.getModelState(LEGACY_REMOTE_SPEECH_MODEL_ID)]
+    return [...states, await this.getModelState(legacyId)]
   }
 
   async getModelState(modelId: string, waitForMigration = true): Promise<SpeechModelState> {
-    const manifest = speechModelDownload(modelId)
+    const manifest = vad.speechModelDownload(modelId)
     if (!manifest) {
       return { id: modelId, status: 'error', error: 'Unknown model' }
     }
 
     if (manifest.provider !== 'local') {
-      const ready =
-        modelId === LEGACY_REMOTE_SPEECH_MODEL_ID
-          ? await hasRemoteSttEndpoint()
-          : await this.hasCloudCredentials(manifest.provider)
-      return { id: modelId, status: ready ? 'ready' : 'not-downloaded' }
+      return cloudModelState(manifest, this.hasCloudCredentials)
     }
 
     if (waitForMigration && this.migration) {
@@ -185,7 +176,7 @@ export class ModelManager extends SpeechModelDownloadTransport {
       return
     }
 
-    const manifest = requireSpeechModelDownload(modelId)
+    const manifest = vad.requireSpeechModelDownload(modelId)
     const modelDir = this.getModelDir(modelId)
     const migration = this.migration?.get(modelId)
     migration?.beginDownload()
@@ -230,7 +221,7 @@ export class ModelManager extends SpeechModelDownloadTransport {
       await (migration ? migration.install(signal, swap, settled.promise) : swap())
       ownsStaging = false
       this.updateState(modelId, 'ready')
-      downloadSileroVadInBackground(this, modelId)
+      vad.downloadSileroVadInBackground(this, modelId)
     } catch (err) {
       // Only coalesce with a transfer that can still succeed.
       handle.closing = true
