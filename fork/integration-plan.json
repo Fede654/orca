@@ -57,7 +57,7 @@
       "selector": "feat/dictation-playback-priority@adapt/dictation-playback-priority-v1.4.323",
       "refs": {
         "feat/dictation-playback-priority": "fd3261bd271f87c96d56ddce221445abcfb40393",
-        "adapt/dictation-playback-priority-v1.4.323": "2ca4b85ef43faf59fba021111ff5717e7e38bdd3"
+        "adapt/dictation-playback-priority-v1.4.323": "f9aeeef597ffa840f486cc154b5ef8312046edae"
       }
     }
   ],
@@ -198,7 +198,7 @@
     "src/renderer/src/components/settings/voice/VoiceDictationPlaybackSetting.tsx": "ca346e2a3373255f1ad8511b44ebefe806678cbd8f174e5c07df3998f8430616",
     "src/renderer/src/components/settings/voice/VoiceInputSettings.tsx": "4457e72f80217bc1880e4fc7c5f7885c3d8ac6a8021583f81f1ccce2262d969a",
     "src/renderer/src/components/settings/voice/VoicePane.tsx": "29ae3db16888e857eba6fb5c670f808217e38c0f388d82358bf1f5380902098d",
-    "src/renderer/src/components/settings/voice/voice-pane-search.ts": "3aa134bd5694c52e1ca75041f74c5d4ab7d4102682edb4557a5ca4b789a88508",
+    "src/renderer/src/components/settings/voice/voice-pane-search.ts": "28d88fb5b442748f98554adb9d50f90b99e9863fb74b3325c759dcb587f906f4",
     "src/renderer/src/components/settings/voice/voice-speech-model-rows.ts": "54fbda980a70e34a7c134ae768d9c9e06cfbf676e91401b9fb3f2db71fcbecdf",
     "src/renderer/src/components/status-bar/AntigravityRelease.fixture.tsx": "5c6ee615a131b4157db20d14a899d997cfde58131d0099408322d368cc3a7fdd",
     "src/renderer/src/components/terminal-pane/input/paste/terminal-bracketed-paste.ts": "c76962bf2f980f2737c951ec38f78ec442203bb8c1e35117c9dd5abcb420640f",
