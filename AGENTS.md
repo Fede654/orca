@@ -19,7 +19,7 @@ This laptop is shared with other agents. The fork's `hub-release.yml` CI runs on
 # Fork Integration
 
 - Develop changes on topic branches and fixes specific to a base on the corresponding adaptation or backport branch. Use a `prepare/*` branch for the candidate, series, and pinned plan. Keep `main` as the upstream mirror and `feat/integration` as integrator output. Never commit directly to either branch or move refs to bypass the integration and review process.
-- Review the pinned plan, reproduce the full candidate tree with the integrator dry-run, verify the retained behavior, and record evidence. The user-authorized agent publishes the immutable hub tag through the integrator. Hub release CI verifies both platforms and their artifacts before publishing the GitHub Release as latest. Follow the [integration procedure](FORK.md#6-integración).
+- Review the pinned plan, reproduce the full candidate tree with the integrator dry-run, verify the retained behavior, and record evidence. The user-authorized agent publishes the immutable hub tag through the integrator. Hub release CI verifies and publishes Linux as latest, then attaches the verified macOS DMG independently. Follow the [integration procedure](FORK.md#6-integración).
 
 # Architecture
 
