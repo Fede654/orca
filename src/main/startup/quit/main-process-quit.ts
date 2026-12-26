@@ -6,11 +6,7 @@ import {
   type BrowserHub
 } from '../../browser/hub/browser-hub-loader'
 import { isDesktopCoreOwnerBackend } from '../../../shared/backend/desktop-core-owner-switch'
-import {
-  clearHostQuitPending,
-  markHostQuitPending,
-  markHostShuttingDown
-} from './host-shutdown-state'
+import * as hostShutdown from './host-shutdown-state'
 import {
   finishQuitTeardown,
   quitDiagnosticsDeadlineMs,
@@ -51,7 +47,7 @@ import { installedBundleRestart } from './installed-bundle-restart'
 let daemonDisconnectDone = false
 
 export function abortMainProcessQuit(): void {
-  clearHostQuitPending()
+  hostShutdown.clearHostQuitPending()
   state.isQuitting = false
   quitAttemptCoordinator.abortAttempt()
   clearExpectedRendererReload()
@@ -72,7 +68,7 @@ function installBeforeQuitHandler(): void {
         message: 'before-quit allowed for update install'
       })
     }
-    markHostQuitPending()
+    hostShutdown.markHostQuitPending()
     state.isQuitting = true
     if (isNativeUpdateInstallUnderWay() || isSystemSessionEnding()) {
       quitAttemptCoordinator.clearActiveAttempt()
@@ -232,7 +228,7 @@ function installWillQuitHandler(): void {
           )
         } else {
           // Backend-owned or early pre-store quit: avoid desktop-core chunks and keep any startup admission held until exit.
-          markHostShuttingDown()
+          hostShutdown.markHostShuttingDown()
           stopNativeObserversAndTray(updateQuitInProgress)
           const pendingCheckpoint = state.awaitPendingBackendShutdownCheckpoint
           state.awaitPendingBackendShutdownCheckpoint = null
