@@ -24,7 +24,8 @@ RELEASE = f'{REPO}/releases/42'
 
 class GitHub:
     def __init__(self):
-        self.release = dict(id=42, tag_name=TAG, prerelease=False, draft=True, published_at=None,
+        self.release = dict(id=42, tag_name=TAG, target_commitish=COMMIT,
+                            body=f'Candidate {COMMIT}; verified run https://github.com/Fede654/orca/actions/runs/31', prerelease=False, draft=True, published_at=None,
                             html_url='https://github.com/Fede654/orca/releases/tag/' + TAG, assets=[])
         self.created = False
         self.newer = []
@@ -56,7 +57,7 @@ class GitHub:
             url = urlsplit(endpoint)
             assert url.netloc == 'uploads.github.com' and url.path == f'/{RELEASE}/assets'
             name = parse_qs(url.query)['name'][0]
-            assert self.created and self.release['draft']
+            assert self.created and (self.release['draft'] == (name != 'orca-macos-arm64.dmg'))
             assert name not in {asset['name'] for asset in self.release['assets']}
             data = Path(args[-1]).read_bytes()
             assert f'Content-Length: {len(data)}' in args
@@ -65,7 +66,7 @@ class GitHub:
             self.mutations.append(name)
         elif method == 'PATCH' and endpoint == RELEASE:
             assert args[5:] == ('-F', 'draft=false', '-f', 'make_latest=true')
-            assert self.release['draft'] and len(self.release['assets']) == 3
+            assert self.release['draft'] and len(self.release['assets']) == 2
             self.release.update(draft=False, published_at='today')
             self.mutations.append('publish')
         else:
@@ -104,13 +105,47 @@ class PublishCIReleaseTest(unittest.TestCase):
         })
         self.assertFalse(publisher.publish(self.root, ENV)['draft'])
         publisher.publish(self.root, ENV)
-        self.assertEqual(self.github.mutations, ['latest-linux.yml', 'orca-macos-arm64.dmg', 'publish'])
+        self.assertEqual(self.github.mutations, ['latest-linux.yml', 'publish'])
 
     def test_initial_publish_uses_verified_assets_under_the_new_draft_id(self):
+        (self.root / 'macos.json').unlink()
+        (self.root / 'orca-macos-arm64.dmg').unlink()
         self.assertEqual(publisher.publish(self.root, ENV)['id'], 42)
         self.assertEqual(self.github.mutations, [
-            'draft', 'latest-linux.yml', 'orca-linux.AppImage', 'orca-macos-arm64.dmg', 'publish'
+            'draft', 'latest-linux.yml', 'orca-linux.AppImage', 'publish'
         ])
+
+    def test_late_attachment_after_newer_release_never_republishes_or_overwrites(self):
+        publisher.publish(self.root, ENV)
+        self.github.mutations.clear()
+        self.github.newer.append(dict(tag_name='v1.4.292-hub.10', draft=False, prerelease=False))
+        publisher.publish(self.root, ENV, attach_to=42)
+        publisher.publish(self.root, ENV, attach_to=42)
+        publisher.publish(self.root, ENV)
+        self.github.release['assets'][-1]['digest'] = 'sha256:wrong'
+        with self.assertRaisesRegex(ValueError, 'remote asset integrity mismatch'):
+            publisher.publish(self.root, ENV, attach_to=42)
+        with self.assertRaisesRegex(ValueError, 'invalid existing DMG metadata'):
+            publisher.publish(self.root, ENV)
+        self.assertEqual(self.github.mutations, ['orca-macos-arm64.dmg'])
+
+    def test_attachment_requires_original_public_release_run_and_verified_linux_bytes(self):
+        with self.assertRaisesRegex(ValueError, 'Linux release ID'):
+            publisher.publish(self.root, ENV, attach_to=42)
+        self.github.created = True
+        with self.assertRaisesRegex(ValueError, 'public Linux release'):
+            publisher.publish(self.root, ENV, attach_to=42)
+        publisher.publish(self.root, ENV)
+        self.github.mutations.clear()
+        with self.assertRaisesRegex(ValueError, 'Linux release ID'):
+            publisher.publish(self.root, ENV, attach_to=43)
+        self.github.release['assets'][0]['digest'] = 'sha256:wrong'
+        with self.assertRaisesRegex(ValueError, 'remote asset integrity mismatch'):
+            publisher.publish(self.root, ENV, attach_to=42)
+        self.github.release['body'] = 'other run'
+        with self.assertRaisesRegex(ValueError, 'identity'):
+            publisher.publish(self.root, ENV, attach_to=42)
+        self.assertEqual(self.github.mutations, [])
 
     def test_rejects_draft_with_mismatched_asset_before_mutation(self):
         self.github.created = True
@@ -128,7 +163,7 @@ class PublishCIReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'hub tag push workflow'):
             publisher.publish(self.root, dict(ENV, GITHUB_EVENT_NAME='workflow_dispatch'))
         with self.assertRaisesRegex(ValueError, 'invalid receipt attempt'):
-            publisher.publish(self.root, dict(ENV, GITHUB_RUN_ATTEMPT='1'))
+            publisher.publish(self.root, dict(ENV, GITHUB_RUN_ATTEMPT='1'), attach_to=42)
         self.assertEqual(self.github.mutations, [])
 
 

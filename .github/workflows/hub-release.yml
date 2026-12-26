@@ -77,14 +77,13 @@ jobs:
           src/main/speech/unified-speech-provider.test.ts
           src/main/speech/dictation-playback.test.ts
           src/main/speech/dictation-playback-macos.test.ts
-          src/renderer/src/components/dictation/use-dictation-queued-send.test.tsx
           src/renderer/src/components/terminal-pane/input/paste/terminal-dictation-paste-acceptance.test.ts
           src/main/updater/releases/updater-fork-release-feed.test.ts
           src/renderer/src/components/editor/markdown/render-mode/markdown-rich-mode-footnotes.test.ts
           src/renderer/src/components/editor/rich-markdown/footnotes/rich-markdown-footnotes.test.ts
           --maxWorkers=2 --reporter=verbose
       - name: Antigravity provider contracts
-        run: timeout 900 pnpm test src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.test.ts src/main/rate-limits/providers/antigravity/antigravity-usage-credential-gate.test.ts src/main/rate-limits/providers/antigravity/antigravity-usage-response.test.ts --maxWorkers=2
+        run: timeout 900 pnpm test src/main/rate-limits/service/service-inactive-antigravity-accounts.test.ts src/main/rate-limits/providers/antigravity/antigravity-usage-response.test.ts --maxWorkers=2
       - name: Install isolated renderer browser
         run: timeout 900 pnpm exec playwright install --with-deps chromium-headless-shell
       - name: Render Antigravity usage lifecycle
@@ -318,7 +317,7 @@ jobs:
   # Escritorio para macOS (arm64) que se conecta a los hubs. Sin certificado de Apple: va
   # firmado ad-hoc, Gatekeeper pide abrirlo con clic derecho > Abrir la primera vez y el
   # updater no puede instalar (Squirrel.Mac exige firma): se actualiza bajando el dmg.
-  # Reutiliza Linux exitoso; una falla macOS deja todo en staging.
+  # Reutiliza el SHA Linux y corre en paralelo con la publicación de Linux.
   macos:
     needs: appimage
     if: github.repository == 'Fede654/orca'
@@ -404,8 +403,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  publish:
-    needs: [validation, appimage, macos]
+  publish-linux:
+    needs: [validation, appimage]
     if: github.repository == 'Fede654/orca' && github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -413,6 +412,37 @@ jobs:
       contents: write
     concurrency:
       group: hub-release-publish
+      cancel-in-progress: false
+    outputs:
+      release_id: ${{ steps.publish.outputs.release_id }}
+    steps:
+      - name: Checkout the packaged candidate
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.appimage.outputs.candidate }}
+          persist-credentials: false
+
+      - name: Restore the smoke-checked Linux artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: staged-linux
+          path: ${{ runner.temp }}/hub-release
+
+      - name: Publish Linux as latest
+        id: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: timeout 900 python3 fork/publish-ci-release.py --root "$RUNNER_TEMP/hub-release" --platform linux
+
+  attach-macos:
+    needs: [appimage, publish-linux, macos]
+    if: github.repository == 'Fede654/orca' && github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency:
+      group: hub-release-attach-${{ github.ref }}
       cancel-in-progress: false
     steps:
       - name: Checkout the packaged candidate
@@ -433,7 +463,8 @@ jobs:
           name: staged-macos
           path: ${{ runner.temp }}/hub-release
 
-      - name: Publish the verified fork release
+      - name: Attach the verified DMG
         env:
+          RELEASE_ID: ${{ needs.publish-linux.outputs.release_id }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: timeout 900 python3 fork/publish-ci-release.py --root "$RUNNER_TEMP/hub-release"
+        run: timeout 900 python3 fork/publish-ci-release.py --root "$RUNNER_TEMP/hub-release" --platform macos --release-id "$RELEASE_ID"

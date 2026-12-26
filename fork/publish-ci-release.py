@@ -48,10 +48,16 @@ def reject_newer_release(releases, version):
                 raise ValueError(f'newer hub release is already public: {release["tag_name"]}')
 
 
-def verify_remote_assets(release, expected):
+def verify_remote_assets(release, expected, *, linux_retry=False):
     names = set()
     for asset in release['assets']:
         name = asset['name']
+        if linux_retry and name in promoter.assets.ASSETS['macos'] and name not in names:
+            if (asset['state'] != 'uploaded' or asset['size'] <= 0
+                    or not re.fullmatch(r'sha256:[0-9a-f]{64}', asset.get('digest') or '')):
+                raise ValueError(f'invalid existing DMG metadata: {name}')
+            names.add(name)
+            continue
         if name in names or name not in expected:
             raise ValueError(f'unexpected release asset: {name}')
         names.add(name)
@@ -61,7 +67,10 @@ def verify_remote_assets(release, expected):
     return expected.keys() - names
 
 
-def publish(root, env):
+def publish(root, env, *, attach_to=None):
+    attaching = attach_to is not None
+    if attaching and (type(attach_to) is not int or attach_to <= 0):
+        raise ValueError('expected Linux release ID')
     ref = env.get('GITHUB_REF', '')
     tag = ref.removeprefix('refs/tags/')
     match = TAG.fullmatch(tag)
@@ -74,11 +83,8 @@ def publish(root, env):
             or not all(re.fullmatch(r'[1-9][0-9]*', value) for value in (run, attempt))):
         raise ValueError('expected authenticated Fede654/orca hub tag push workflow')
 
-    for platform in promoter.assets.ASSETS:
-        receipt = json.loads((root / f'{platform}.json').read_text())
-        if type(receipt.get('attempt')) is not int or not 1 <= receipt['attempt'] <= int(attempt):
-            raise ValueError(f'invalid receipt attempt: {platform}')
-    digests = promoter.assets.verify(root, commit, tag, run)
+    digests = promoter.assets.verify(root, commit, tag, run, linux_only=not attaching,
+                                     max_attempt=int(attempt))
     expected = {name: ((root / name).stat().st_size, digest) for name, digest in digests.items()}
     if promoter.api(REPO_API)['id'] != REPO_ID:
         raise ValueError('unexpected GitHub repository ID')
@@ -88,33 +94,46 @@ def publish(root, env):
     matches = [release for release in releases if release['tag_name'] == tag]
     if len(matches) > 1:
         raise ValueError('ambiguous release')
+    if attaching and (not matches or matches[0]['id'] != attach_to):
+        raise ValueError('expected the published Linux release ID')
+    body = f'Candidate {commit}; verified run https://github.com/{REPO}/actions/runs/{run}'
     if not matches:
         reject_newer_release(releases, version)
         created = json.loads(promoter.command(
             'gh', 'api', '-X', 'POST', f'{REPO_API}/releases',
             '-f', f'tag_name={tag}', '-f', f'target_commitish={commit}', '-f', f'name={tag}',
             '-F', 'draft=true', '-F', 'prerelease=false',
-            '-f', f'body=Candidate {commit}; verified run https://github.com/{REPO}/actions/runs/{run}'
+            '-f', f'body={body}'
         ))
         matches = [created]
 
     release_id = matches[0]['id']
+    if type(release_id) is not int or release_id <= 0:
+        raise ValueError('invalid release ID')
     endpoint = f'{REPO_API}/releases/{release_id}'
 
     def read_release():
         release = promoter.api(endpoint)
-        if release['id'] != release_id or release['tag_name'] != tag or release['prerelease']:
+        if (release['id'] != release_id or release['tag_name'] != tag or release['prerelease']
+                or release['target_commitish'] != commit or release['body'] != body):
             raise ValueError('unexpected GitHub release identity')
         return release
 
     release = read_release()
-    missing = verify_remote_assets(release, expected)
-    if not release['draft']:
+    missing = verify_remote_assets(release, expected, linux_retry=not attaching and not release['draft'])
+    if attaching:
+        if (release['draft'] or not release['published_at']
+                or missing.intersection(promoter.assets.ASSETS['linux'])):
+            raise ValueError('expected complete public Linux release')
+    elif not release['draft']:
         if missing or not release['published_at']:
             raise ValueError('public release is incomplete')
         return release
+    else:
+        reject_newer_release(releases, version)
 
-    reject_newer_release(releases, version)
+    if tag_object(tag, commit) != original_tag_object:
+        raise ValueError('hub tag changed before upload')
     for name in sorted(missing):
         size, _ = expected[name]
         query = urlencode({'name': name})
@@ -125,6 +144,11 @@ def publish(root, env):
         )
 
     release = read_release()
+    if attaching:
+        if (release['draft'] or not release['published_at'] or verify_remote_assets(release, expected)
+                or tag_object(tag, commit) != original_tag_object):
+            raise ValueError('DMG attachment could not be confirmed')
+        return release
     if not release['draft'] or verify_remote_assets(release, expected):
         raise ValueError('draft release assets are incomplete or draft changed')
     reject_newer_release(list_releases(), version)
@@ -140,8 +164,16 @@ def publish(root, env):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True)
+    parser.add_argument('--platform', required=True, choices=promoter.assets.ASSETS)
+    parser.add_argument('--release-id', type=int)
     args = parser.parse_args()
-    print(publish(args.root, os.environ)['html_url'])
+    if (args.platform == 'macos') != (args.release_id is not None):
+        parser.error('--release-id is required exclusively for macOS')
+    release = publish(args.root, os.environ, attach_to=args.release_id)
+    if args.platform == 'linux':
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+            print(f'release_id={release["id"]}', file=output)
+    print(release['html_url'])
 
 
 if __name__ == '__main__':
