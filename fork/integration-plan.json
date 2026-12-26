@@ -57,7 +57,7 @@
       "selector": "feat/dictation-playback-priority@adapt/dictation-playback-priority-v1.4.323",
       "refs": {
         "feat/dictation-playback-priority": "fd3261bd271f87c96d56ddce221445abcfb40393",
-        "adapt/dictation-playback-priority-v1.4.323": "fcdb35030224b047d28bd743f104f15bdce65f97"
+        "adapt/dictation-playback-priority-v1.4.323": "2ca4b85ef43faf59fba021111ff5717e7e38bdd3"
       }
     }
   ],
@@ -144,7 +144,7 @@
     "src/main/speech/stt-session-start.ts": "4206f7e43bda2078463ac4b136e9d33744d27972bb8fcb6beaaf0b72f69052a6",
     "src/main/speech/unified-speech-provider.test.ts": "ac0ce45dbdd49fe1e51a012cfdcc4e3093d012604cc956cf683c0107fc2addaa",
     "src/main/startup/gpu-recovery/gpu-lifecycle.ts": "72c3c12bc58806a392d0528696554566f711155e58b0705dc3c89e1037b325de",
-    "src/main/startup/quit/main-process-quit.ts": "dc8b4134990a11d278a52afbaf89dbc7c6b6c4478ee026f0ef1984de8fc21c2e",
+    "src/main/startup/quit/main-process-quit.ts": "996fec1efab0dcc07fc902e56271708fa610b9f4602ce13c55a86e90287856db",
     "src/main/updater/electron-updater-loader.test.ts": "07125e9f523bdf481ed23bc4934dc42d4bb62ee8d7016ffbdd6e47b1ff5becf0",
     "src/main/updater/electron-updater-loader.ts": "8dccd957ad808087b1d139414408d85055fe6f68b618c1119c13f22dd04c717d",
     "src/main/updater/lifecycle/updater-download-install.ts": "ed3f6722ddffcc3ddf2f212313dd1b325d114724ca6699d01d489bc533a56b1d",
