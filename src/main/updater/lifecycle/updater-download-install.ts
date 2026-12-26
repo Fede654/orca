@@ -1,4 +1,10 @@
-import { app } from 'electron'
+import { app, shell } from 'electron'
+import {
+  FORK_MAC_DMG,
+  getAppReleaseRepo,
+  isForkMac,
+  isForkReleaseVersion
+} from '../../../shared/fork-build'
 import {
   beginMacUpdateDownload,
   deferMacQuitUntilInstallerReady,
@@ -189,7 +195,7 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
     )
   }
 
-  protected downloadUpdate(automatic = false): void {
+  protected downloadUpdate(automatic = false, source?: 'menu'): void {
     if (
       this.localBuildSelectionInProgress ||
       this.pinnedBuildSelectionInProgress ||
@@ -211,6 +217,20 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
     const version =
       this.currentStatus.state === 'available' ? this.currentStatus.version : this.availableVersion
     if (!version || this.holdUpdateForTeamPolicy(version)) {
+      return
+    }
+    if (isForkMac() && this.activeUpdateSource === 'release' && !this.isPinnedBuildActive) {
+      if (
+        source === 'menu' &&
+        !automatic &&
+        this.currentStatus.state === 'available' &&
+        isForkReleaseVersion(version)
+      ) {
+        const url = `https://github.com/${getAppReleaseRepo()}/releases/download/v${version}/${FORK_MAC_DMG}`
+        if (url === this.availableReleaseUrl) {
+          void shell.openExternal(url).catch((error) => this.sendErrorStatus(String(error), true))
+        }
+      }
       return
     }
     // Enforce host installability in main for older renderers and direct IPC callers.

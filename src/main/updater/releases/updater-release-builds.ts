@@ -1,4 +1,9 @@
-import { FORK_BUILD, getAppReleaseRepo, isForkReleaseVersion } from '../../../shared/fork-build'
+import {
+  FORK_BUILD,
+  FORK_MAC_DMG,
+  getAppReleaseRepo,
+  isForkReleaseVersion
+} from '../../../shared/fork-build'
 import {
   findInstallerAssetName,
   getReleaseRepoForChannel,
@@ -101,6 +106,7 @@ type GitHubReleaseEntry = {
   tag_name?: unknown
   name?: unknown
   draft?: unknown
+  prerelease?: unknown
   published_at?: unknown
   html_url?: unknown
   assets?: unknown
@@ -135,15 +141,41 @@ function parseReleaseEntry(
     return null
   }
   // Platform release legs publish independently; offer only artifacts that actually exist.
+  const manualMac =
+    FORK_BUILD !== null && repo === getAppReleaseRepo() && platform === 'darwin' && !requiredAsset
+  if (
+    manualMac &&
+    (arch !== 'arm64' ||
+      entry.prerelease === true ||
+      tag !== `v${version}` ||
+      !Array.isArray(entry.assets) ||
+      !entry.assets.some(
+        (asset: unknown) =>
+          asset !== null &&
+          typeof asset === 'object' &&
+          'name' in asset &&
+          asset.name === FORK_MAC_DMG &&
+          'state' in asset &&
+          asset.state === 'uploaded' &&
+          'size' in asset &&
+          typeof asset.size === 'number' &&
+          Number.isSafeInteger(asset.size) &&
+          asset.size > 0
+      ))
+  ) {
+    return null
+  }
   const assetNames = readAssetNames(entry.assets)
   if (
     requiredAsset
       ? !assetNames.includes(requiredAsset)
-      : !hasInstallableArtifactForPlatform(platform, assetNames, arch, channel)
+      : !manualMac && !hasInstallableArtifactForPlatform(platform, assetNames, arch, channel)
   ) {
     return null
   }
-  const installerAsset = findInstallerAssetName(platform, assetNames, arch)
+  const installerAsset = manualMac
+    ? FORK_MAC_DMG
+    : findInstallerAssetName(platform, assetNames, arch)
   const name = typeof entry.name === 'string' ? entry.name.trim() : ''
   return {
     tag,
@@ -152,7 +184,7 @@ function parseReleaseEntry(
     name: name && name !== tag ? name : null,
     publishedAt: typeof entry.published_at === 'string' ? entry.published_at : null,
     releaseUrl:
-      typeof entry.html_url === 'string'
+      !manualMac && typeof entry.html_url === 'string'
         ? entry.html_url
         : `https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`,
     installerUrl: installerAsset
