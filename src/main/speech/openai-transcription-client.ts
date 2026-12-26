@@ -1,3 +1,4 @@
+import { errorMessage } from '../../shared/errors/error-message'
 import { getMainHttpClient } from '../network/http-client'
 import { resampleToRate } from './stt-audio-resample'
 import { assertTeamAllowsCloudVoice } from './voice-team-policy'
@@ -206,7 +207,7 @@ export class OpenAiTranscriptionSession {
       } catch (error) {
         this.segmentFailed = true
         if (!this.abortController.signal.aborted) {
-          this.remoteSegments?.onError(error instanceof Error ? error.message : String(error))
+          this.remoteSegments?.onError(errorMessage(error))
         }
       }
     })
