@@ -1,6 +1,8 @@
 import { readFile, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { getMainHttpClient } from '../network/http-client'
+import { assertTeamAllowsCloudVoice } from './voice-team-policy'
 
 const REMOTE_STT_ENDPOINT_FILE = 'remote-stt-endpoint.json'
 const REMOTE_STT_URL_MAX_LENGTH = 2048
@@ -74,9 +76,12 @@ export async function checkRemoteSttHealth(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const timeout = AbortSignal.timeout(REMOTE_STT_HEALTH_TIMEOUT_MS)
   try {
-    const response = await fetch(`${baseUrl}/health`, {
+    const response = await getMainHttpClient().fetch(`${baseUrl}/health`, {
+      credentials: 'omit',
+      beforeSend: assertTeamAllowsCloudVoice,
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout
     })
+    await response.body?.cancel()
     return response.ok ? { ok: true } : { ok: false, error: `HTTP ${response.status}` }
   } catch (error) {
     return {
