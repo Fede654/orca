@@ -122,7 +122,7 @@ export async function startSttDictation(
         () => (target ? Promise.resolve(target) : resolveCloudTranscriptionTarget(modelId)),
         engineDictationLanguage(manifest, language),
         vocabulary,
-        target?.incremental ? await remoteSegmentOptions(sink) : undefined
+        target?.incremental ? await remoteSegmentOptions((event) => session.sink(event)) : undefined
       )
     }
     throwIfCanceled(state, session)
