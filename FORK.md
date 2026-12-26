@@ -193,11 +193,11 @@ y el árbol resultantes antes de descartar el worktree.
    con `fork/integrate.sh --publish <tag-hub>`. El integrador comprueba el árbol de nuevo
    y actualiza la rama remota con lease. Si cambia un insumo o el árbol resultante,
    preparar, validar y revisar de nuevo. El integrador rechaza `--push`.
-5. **Release en CI.** El tag dispara `hub-release.yml`. Tras la validación y los
-   smokes de Linux y macOS, el mismo workflow verifica las identidades, los recibos,
-   digests y manifiestos de ambos paquetes y publica la GitHub Release como latest.
-   El agente sigue el run y verifica el resultado en el feed publicado. El flujo
-   automático completa la publicación en CI.
+5. **Release en CI.** El tag dispara `hub-release.yml`. Tras la validación y el
+   smoke de Linux, CI publica el AppImage y su manifiesto como latest. macOS se
+   empaqueta en paralelo a esa publicación. Tras su propio smoke, CI agrega el DMG
+   a la misma release pública. El agente verifica el feed Linux y sigue el run
+   hasta confirmar el adjunto o registrar el fallo pendiente de macOS.
 
 `main` se actualiza como espejo con `fork/actions-guard.sh --sync-main` y
 `feat/integration` se genera con el integrador. Se prohíben commits directos, cambios
@@ -223,8 +223,12 @@ caché vive en `.git/rr-cache` del clon local y no viaja con el push.
 - `.github/workflows/hub-release.yml` es **el único workflow del fork**. En el push
   de un tag `v*-hub.*`, valida el commit etiquetado y prepara `orca-linux.AppImage`,
   `latest-linux.yml` y `orca-macos-arm64.dmg` en staging privado con sus recibos de
-  smoke. CI verifica esos artefactos y publica esos mismos bytes como GitHub Release
-  latest. `workflow_dispatch` permite validar o dejar artefactos en staging.
+  smoke. `publish-linux` publica los bytes verificados de Linux como latest sin esperar
+  a macOS. `attach-macos` usa el ID de esa release, comprueba de nuevo los dos archivos
+  Linux y adjunta el DMG verificado sin editar la release. Si falla macOS, Linux queda
+  disponible. Reintentar los jobs fallidos del mismo run conserva el candidato y
+  los recibos exitosos. Un archivo existente con otro digest bloquea el reintento.
+  `workflow_dispatch` solo valida o deja artefactos en staging.
   El AppImage x64 lleva el template de orcad para `linux-x64-glibc`.
 - La app con sello del fork consulta el feed publicado de `Fede654/orca`. En Linux el
   updater usa `latest-linux.yml` y el AppImage de esa release. `orca-ctl` verifica el
@@ -780,11 +784,12 @@ en [fork/review-290.md](fork/review-290.md).
 - CI ejecuta la cobertura configurada, los checks transitivos, el gate completo
   (`pnpm check:changed`), lint y typechecks amplios, paquetes y smokes. El único
   `hub-release` mantiene `validation`, `validation_only` y builds dependientes con
-  `contents:read`. Solo el job que publica la release del tag necesita
-  `contents:write`. Instalar en CI las dependencias que requiera, incluidas mobile
+  `contents:read`. Solo `publish-linux` y `attach-macos` reciben
+  `contents:write` en pushes de tags del fork. Instalar en CI las dependencias que requiera, incluidas mobile
   y Chromium para fixtures. Evitar restaurar workflows upstream o multiplicar pipelines.
-- Tras los smokes de Linux y macOS, CI verifica los recibos, las identidades del
-  run, tag y SHA, y los digests y manifiestos del AppImage, `latest-linux.yml` y
-  DMG ARM64. Publica esos mismos artefactos del candidato etiquetado como latest.
+- Cada publicación exige el smoke de su plataforma, recibos del mismo run, tag y
+  SHA, y digests coincidentes. Linux verifica además el manifiesto y es el único
+  que establece latest. macOS agrega el DMG ARM64 incluso si ya hay otra versión
+  más reciente, sin cambiar latest ni reemplazar archivos.
   La descarga e inspección local de artefactos y la promoción manual quedan
   como procedimientos históricos.

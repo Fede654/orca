@@ -20,8 +20,12 @@ class StagedAssetsTests(unittest.TestCase):
             import json
             linux = module.receipt(root, 'linux', 'a' * 40, 'v1.4.281-hub.1', '99', 1)
             (root / 'linux.json').write_text(json.dumps(linux))
+            self.assertEqual(set(module.verify(root, 'a' * 40, 'v1.4.281-hub.1', '99', linux_only=True)),
+                             {'orca-linux.AppImage', 'latest-linux.yml'})
             with self.assertRaises(FileNotFoundError):
                 module.verify(root, 'a' * 40, 'v1.4.281-hub.1', '99')
+            with self.assertRaisesRegex(ValueError, 'mismatch'):
+                module.verify(root, 'a' * 40, 'v1.4.281-hub.1', '100', linux_only=True)
             macos = module.receipt(root, 'macos', 'a' * 40, 'v1.4.281-hub.1', '99', 2)
             (root / 'macos.json').write_text(json.dumps(macos))
             self.assertEqual(set(module.verify(root, 'a' * 40, 'v1.4.281-hub.1', '99')),
