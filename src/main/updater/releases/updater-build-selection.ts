@@ -1,4 +1,6 @@
 import { app } from 'electron'
+import { isForkMac } from '../../../shared/fork-build'
+import { managesUpdates } from './updater-release-policy'
 import {
   getVersionChannel,
   hasDedicatedReleaseRepo,
@@ -94,6 +96,9 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
     channel: ReleaseChannel,
     options?: ReleaseBuildListOptions
   ): Promise<ReleaseBuild[]> {
+    if (isForkMac() && channel === 'stable' && managesUpdates(this.getTeamUpdatePolicy?.())) {
+      return []
+    }
     return this.releaseBuildCache.list(channel, options)
   }
 

@@ -76,7 +76,7 @@ export function applyAutomaticUpdatesSetting(): void {
 }
 
 export function downloadUpdate(): void {
-  updater.downloadUpdate()
+  updater.downloadUpdate(false, 'menu')
 }
 
 export function quitAndInstall(): QuitAndInstallAdmission {

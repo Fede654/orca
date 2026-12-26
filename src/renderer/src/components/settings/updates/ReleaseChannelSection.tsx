@@ -12,6 +12,7 @@ import { ReleaseChannelRow } from './ReleaseChannelRow'
 import { updaterMessageText } from '@/app-shell/updates/updater-message-copy'
 import { errorMessage } from '../../../../../shared/errors/error-message'
 import type { UpdaterCodedMessage } from '../../../../../shared/updater/updater-failure-copy'
+import { FORK_BUILD, forkAwareAppVersion } from '../../../../../shared/fork-build'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import {
   getVersionChannel,
@@ -83,7 +84,7 @@ export function ReleaseChannelSection(): React.JSX.Element {
         (version) => {
           if (current()) {
             setLoadError(null)
-            setAppVersion(version)
+            setAppVersion(forkAwareAppVersion(version))
             if (getVersionChannel(version) === null) {
               setRowRetryActive(false)
               clearPendingFocus()
@@ -199,11 +200,14 @@ export function ReleaseChannelSection(): React.JSX.Element {
 
   const isRunningBuild = selectedBuild?.version === appVersion
   // Signed Windows builds reject unsigned dev installers through publisher validation; entry to dev requires manual download, while returns work normally.
-  const needsManualInstall = requiresManualDevChannelInstall({
-    platform,
-    runningChannel,
-    targetChannel: activeChannel
-  })
+  const manualForkMac = FORK_BUILD !== null && platform === 'darwin' && activeChannel === 'stable'
+  const needsManualInstall =
+    manualForkMac ||
+    requiresManualDevChannelInstall({
+      platform,
+      runningChannel,
+      targetChannel: activeChannel
+    })
 
   const handleDownloadInstaller = (build: ReleaseBuild): void => {
     // Fall back to release assets when installer naming is unexpected.
@@ -343,7 +347,9 @@ export function ReleaseChannelSection(): React.JSX.Element {
         </div>
         <ReleaseBuildNotice
           errorText={errorText}
-          manualInstallChannel={needsManualInstall && selectedBuild ? activeChannel : null}
+          manualInstallChannel={
+            !manualForkMac && needsManualInstall && selectedBuild ? activeChannel : null
+          }
           switchable={selectedBuild !== null && !isRunningBuild && !busy}
         />
       </div>
