@@ -30,12 +30,18 @@ def receipt(root, platform, commit, tag, run, attempt):
                 attempt=int(attempt), repoId=1432470272, smoke=True, files=files)
 
 
-def verify(root, commit, tag, run):
-    for platform in ASSETS:
+def verify(root, commit, tag, run, *, linux_only=False, max_attempt=None):
+    platforms = ('linux',) if linux_only else tuple(ASSETS)
+    verified = {}
+    for platform in platforms:
         saved = json.loads((root / (platform + '.json')).read_text())
+        if (type(saved.get('attempt')) is not int or saved['attempt'] < 1
+                or (max_attempt is not None and saved['attempt'] > max_attempt)):
+            raise ValueError(f'invalid receipt attempt: {platform}')
         actual = receipt(root, platform, commit, tag, run, saved['attempt'])
-        if saved != actual or saved['attempt'] < 1:
+        if saved != actual:
             raise ValueError('candidate/run/integrity mismatch: ' + platform)
+        verified.update({name: data['sha256'] for name, data in actual['files'].items()})
     text = (root / 'latest-linux.yml').read_text()
     sha = base64.b64encode(digest(root / 'orca-linux.AppImage', 'sha512')).decode()
     if (re.findall(r'^version: (.+)$', text, re.M) != [tag.removeprefix('v')]
@@ -43,7 +49,7 @@ def verify(root, commit, tag, run):
             or re.findall(r'^\s*- url: (.+)$', text, re.M) != ['orca-linux.AppImage']
             or set(re.findall(r'^\s*sha512: (.+)$', text, re.M)) != {sha}):
         raise ValueError('manifest does not describe the staged AppImage')
-    return {name: digest(root / name).hex() for names in ASSETS.values() for name in names}
+    return verified
 
 
 def main():
