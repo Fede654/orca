@@ -74,8 +74,8 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     super.checkForUpdatesFromMenu(options)
   }
 
-  downloadUpdate(automatic = false): void {
-    super.downloadUpdate(automatic)
+  downloadUpdate(automatic = false, source?: 'menu'): void {
+    super.downloadUpdate(automatic, source)
   }
 
   applyAutomaticUpdatesSetting(): void {

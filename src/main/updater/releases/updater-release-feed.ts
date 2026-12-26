@@ -1,5 +1,9 @@
 import { app } from 'electron'
-import { forkAwareAppVersion } from '../../../shared/fork-build'
+import { updateDelayDaysToMs } from '../../../shared/updater/update-delay'
+import { compareVersions } from './updater-fallback'
+import { listReleaseBuilds } from './updater-release-builds'
+import { releaseSelectionPolicy, meetsReleaseMinimumVersion } from './updater-release-policy'
+import { forkAwareAppVersion, isForkMac } from '../../../shared/fork-build'
 import { holdForDaemonProtocol } from './updater-daemon-protocol-hold'
 import { getReleaseDownloadUrl } from './updater-release-readiness'
 import { resolveDefaultReleaseFeed } from './resolve-default-release-feed'
@@ -16,6 +20,53 @@ export abstract class UpdaterReleaseFeed extends UpdaterInstallExecution {
     // Pin the concrete tag because latest/download can move between check and download; stable checks exclude prereleases.
     const currentVersion = forkAwareAppVersion(app.getVersion())
     const team = this.getTeamUpdatePolicy?.()
+    // Ad-hoc Mac builds use a browser download. They have neither a signed ZIP nor a Squirrel feed.
+    if (isForkMac()) {
+      const { delayDays, minimumVersion } = releaseSelectionPolicy({
+        team,
+        variant,
+        version: currentVersion,
+        includePrerelease: false,
+        ignoreDelay: this.ignoreUpdateDelayOnce,
+        getUpdateDelayDays: this.getUpdateDelayDays
+      })
+      this.ignoreUpdateDelayOnce = false
+      const builds = await listReleaseBuilds('stable')
+      if (attemptId === null || !this.checkAttempts.isActive(attemptId)) {
+        return 'not-available'
+      }
+      const cutoff = Date.now() - updateDelayDaysToMs(delayDays)
+      const offer = builds.find(
+        (build) =>
+          compareVersions(build.version, currentVersion) > 0 &&
+          (!minimumVersion || meetsReleaseMinimumVersion(build.version, minimumVersion)) &&
+          (!delayDays || (build.publishedAt && Date.parse(build.publishedAt) <= cutoff))
+      )
+      if (!this.getSettledCheckUserInitiated() && !this.areBackgroundUpdateChecksEnabled()) {
+        return 'not-available'
+      }
+      this.teamUpdateApproval = { policy: team, tags: offer ? [offer.tag] : [] }
+      this.delayedUpdate = null
+      const userInitiated = this.getSettledCheckUserInitiated()
+      this.checkAttempts.finish()
+      this.clearBackgroundCheckLaunchPending()
+      this.backgroundCheckPromotedToUserInitiated = false
+      this.userInitiatedCheck = false
+      this.completeSilentUpdateCheck(userInitiated)
+      if (!offer || !this.allowsCurrentTeamUpdate(offer.version)) {
+        this.sendStatus({ state: 'not-available', userInitiated })
+        return 'not-available'
+      }
+      this.availableVersion = offer.version
+      this.availableReleaseUrl = offer.installerUrl
+      this.sendStatus({
+        state: 'available',
+        version: offer.version,
+        releaseUrl: offer.releaseUrl,
+        changelog: null
+      })
+      return 'not-available'
+    }
     let resolved
     try {
       resolved = await resolveDefaultReleaseFeed({
