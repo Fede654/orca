@@ -37,17 +37,13 @@ describe('rich Markdown footnote eligibility', () => {
     '> 1. > [^id]: note\n\nUses [^id].',
     '[^direct]: Safe.\n\n> [^nested]: Keep.\n\nUses [^direct] and [^nested].'
   ])('keeps footnote definitions outside the rich parser in Source mode: %j', (content) => {
-    expect(getMarkdownRichModeUnsupportedReason(content)).toBe(
-      'footnotes'
-    )
+    expect(getMarkdownRichModeUnsupportedReason(content)).toBe('footnotes')
   })
 
   it.each(['[^id with spaces]: /x', '[^]: /x'])(
     'keeps caret reference definitions in Source mode: %j',
     (content) => {
-      expect(getMarkdownRichModeUnsupportedReason(content)).toBe(
-        'reference-links'
-      )
+      expect(getMarkdownRichModeUnsupportedReason(content)).toBe('reference-links')
     }
   )
 
@@ -60,9 +56,7 @@ describe('rich Markdown footnote eligibility', () => {
 
   it('keeps a nested definition protected above the parser size bound', () => {
     const content = `[^direct]: Safe.\n\n> [^nested]: Keep.\n\n${'x'.repeat(50_001)}`
-    expect(getMarkdownRichModeUnsupportedReason(content)).toBe(
-      'footnotes'
-    )
+    expect(getMarkdownRichModeUnsupportedReason(content)).toBe('footnotes')
   })
 
   it.each([
