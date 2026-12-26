@@ -23,7 +23,12 @@ import { VoiceWordsSettings } from './VoiceWordsSettings'
 import { VoiceCleanupSettings } from './VoiceCleanupSettings'
 import type { SourceControlAiSettingsPatch } from '../../../../../shared/source-control/ai/settings/source-control-ai-settings-types'
 import { VoiceInputSettings } from './VoiceInputSettings'
-import { isSpeechModelDownloading } from './voice-speech-model-rows'
+import {
+  isSpeechModelDownloading,
+  visibleSpeechModelStates,
+  loadCompatibleProvider,
+  compatibleId
+} from './voice-speech-model-rows'
 import { VoiceDictationSettings } from './VoiceDictationSettings'
 import { startSpeechModelDownload } from './speech-model-download'
 import { VoiceModelUnloadSetting } from './VoiceModelUnloadSetting'
@@ -41,8 +46,6 @@ import {
 import { appStoreActions } from '@/store/actions'
 import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
-
-const compatibleId = 'openai-compatible'
 
 type VoicePaneProps = {
   settings: GlobalSettings
@@ -112,14 +115,10 @@ export function VoicePane({
 
   const refreshCompatibleProvider = useCallback(async (): Promise<void> => {
     const request = ++compatibleRequest.current
-    const [canonical, legacy] = await Promise.all([
-      window.api.speech.getOpenAiCompatibleProvider(compatibleId),
-      window.api.speech.getOpenAiCompatibleProvider(legacyId)
-    ])
-    const source = isLegacySelected || legacy?.managed ? legacyId : compatibleId
+    const { source, summary } = await loadCompatibleProvider(isLegacySelected)
     if (mountedRef.current && request === compatibleRequest.current) {
       setCompatibleSource(source)
-      setCompatibleSummary(source === legacyId ? legacy : canonical)
+      setCompatibleSummary(summary)
     }
   }, [isLegacySelected])
 
@@ -186,14 +185,12 @@ export function VoicePane({
     setOpenAiDialogOpen(true)
   }
 
-  const openCompatibleDialog = (modelId: string | null): void => {
+  const openCloudSetup = (modelId: string | null): void => {
+    if (modelId && modelId !== compatibleId) {
+      return openOpenAiDialog(modelId)
+    }
     setPendingCloudModelId(modelId)
     setCompatibleDialogOpen(true)
-  }
-
-  const openCloudSetup = (modelId: string): void => {
-    const openDialog = modelId === compatibleId ? openCompatibleDialog : openOpenAiDialog
-    openDialog(modelId)
   }
 
   const handleCompatibleSaved = (
@@ -280,14 +277,8 @@ export function VoicePane({
     }
   }
 
-  const visibleModelStates = isLegacySelected
-    ? modelStates
-        .filter((state) => state.id !== compatibleId)
-        .map((state) => (state.id === legacyId ? { ...state, id: compatibleId } : state))
-    : modelStates
-  const selectedState = selectedModel
-    ? visibleModelStates.find((s) => s.id === displayedVoiceSettings.sttModel)
-    : undefined
+  const visibleModelStates = visibleSpeechModelStates(modelStates, isLegacySelected)
+  const selectedState = visibleModelStates.find((state) => state.id === selectedModel?.id)
   const ratingLanguage =
     speechModelRatingLanguage(
       voiceSettings.dictationLanguage,
@@ -374,7 +365,7 @@ export function VoicePane({
                   configured
                   providerSummary={compatibleSummary}
                   disabled={compatiblePending || compatibleSummary.managed === true}
-                  onConfigure={() => openCompatibleDialog(null)}
+                  onConfigure={() => openCloudSetup(null)}
                   onClear={() =>
                     void removeCompatibleProvider().finally(() => setCompatiblePending(false))
                   }
