@@ -15,6 +15,9 @@ export type ForkBuild = {
   repo: string
 }
 
+export const FORK_MAC_DMG = 'orca-macos-arm64.dmg'
+export const isForkMac = (): boolean => FORK_BUILD !== null && process.platform === 'darwin'
+
 const UPSTREAM_RELEASE_REPO = 'stablyai/orca'
 const FORK_VERSION_RE = /^(\d+\.\d+\.\d+)-hub\.(\d+)$/
 const REPO_RE = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/

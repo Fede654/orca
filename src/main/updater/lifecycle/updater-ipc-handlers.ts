@@ -1,4 +1,5 @@
 import { app, ipcMain } from 'electron'
+import { isForkMac } from '../../../shared/fork-build'
 import type { IpcMainInvokeEvent } from 'electron'
 import type {
   ReleaseBuildListResult,
@@ -37,7 +38,12 @@ export function registerUpdaterHandlers(): void {
     await ensureAutoUpdaterConfigured()
     return (await loadUpdaterService()).checkForUpdatesFromMenu(options)
   })
-  ipcMain.handle('updater:download', async () => (await loadUpdaterService()).downloadUpdate())
+  ipcMain.handle('updater:download', async (event) => {
+    if (isForkMac()) {
+      assertTrustedUpdaterRecoverySender(event)
+    }
+    return (await loadUpdaterService()).downloadUpdate()
+  })
   ipcMain.handle('updater:quitAndInstall', async () =>
     (await loadUpdaterService()).quitAndInstall()
   )

@@ -85,6 +85,34 @@ describe('updater release feed in a fork build', () => {
     Object.defineProperty(process, 'platform', { value: ORIGINAL_PLATFORM })
   })
 
+  it('keeps the previous ARM64 DMG until a nonempty upload completes without holding Linux', async () => {
+    const dmg = { name: 'orca-macos-arm64.dmg', state: 'uploaded', size: 124 }
+    const releases: {
+      tag_name: string
+      assets: { name: string; state?: string; size?: number }[]
+    }[] = [
+      { tag_name: 'v1.4.254-hub.4', assets: [{ name: 'latest-linux.yml' }] },
+      { tag_name: 'v1.4.254-hub.3', assets: [{ ...dmg, state: 'starter' }] },
+      { tag_name: 'v1.4.254-hub.2', assets: [{ ...dmg, size: 0 }] },
+      { tag_name: 'v1.4.254-hub.1', assets: [{ ...dmg, name: 'other.dmg' }] },
+      { tag_name: 'v1.4.253-hub.5', assets: [dmg] }
+    ]
+    netFetchMock.mockImplementation(async () => ({ ok: true, json: async () => releases }))
+    const { listReleaseBuilds } = await import('./updater-release-builds')
+    expect(await listReleaseBuilds('stable', 'darwin', 'arm64')).toMatchObject([
+      {
+        version: '1.4.253-hub.5',
+        installerUrl: `${FORK}/releases/download/v1.4.253-hub.5/orca-macos-arm64.dmg`
+      }
+    ])
+    expect(await listReleaseBuilds('stable', 'darwin', 'x64')).toEqual([])
+    expect(await listReleaseBuilds('stable', 'linux', 'x64')).toMatchObject([
+      { version: '1.4.254-hub.4' }
+    ])
+    releases.splice(0, 1, { tag_name: 'v1.4.254-hub.4', assets: [dmg] })
+    expect((await listReleaseBuilds('stable', 'darwin', 'arm64'))[0]?.version).toBe('1.4.254-hub.4')
+  })
+
   it('offers the next fork release of the same base from the fork repo', async () => {
     serveForkReleases(['v1.4.253-hub.5', 'v1.4.253-hub.4', 'v1.4.253-hub.3'], 'v1.4.253-hub.5')
     const { fetchNewerReleaseTagsWithReadiness } = await import('./updater-prerelease-feed')
