@@ -8,7 +8,7 @@
       "selector": "fork/tooling@adapt/tooling-v1.4.323",
       "refs": {
         "fork/tooling": "702abdbc4f92b483233976dc4b116795e4074641",
-        "adapt/tooling-v1.4.323": "3229b22528b15407e49baafa866b3cf678e20a7b"
+        "adapt/tooling-v1.4.323": "dd6086561b7353ee547db84d612fcfc9aca00a0e"
       }
     },
     {
@@ -100,6 +100,7 @@
     "fork/stamp-fork-build.sh": "bbdd08c75ca18ac13afaf8a03fa8d591ba99f60444670ed9229a5f0e2048ab7f",
     "fork/verify-integration-plan.py": "c8dbd7e05a7a0a21755617fc4c9d4a026e1c095f7f65aeb3cfa2f172ba64106a",
     "fork/verify-packaged-fork-identity.mjs": "807ce6d26795f14cceebac33c72e5a75651c692ea674d6a533437f6d83f771bb",
+    "mobile/README.md": "1d4f1754854ecc11aec014f9586ae2c9a145b0519a252bc3690deaea7e2a080f",
     "native/dictation-playback-macos/main.swift": "c96c3531a059a88879f5bbf9a79f3b776846588e4ee048c2bc50e278b00bfcff",
     "package.json": "3320cf28ec85e7cd7031acf2d0b0634f82fbd8a8912a7a2ee1de10a11a1cd294",
     "pnpm-lock.yaml": "0794d02a57e20ad1e52f7fab12fb38ba5ccd78e6664a0c3a6f0a065d4e5af36f",
